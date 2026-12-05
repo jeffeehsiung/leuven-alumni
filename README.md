@@ -90,7 +90,7 @@ npm run verify   # 类型 + 单测 + 导入器测试 + 构建
 npm run gen:canonical  # 改完英文译法后同步服务端映射
 npm run gen:types      # 改完 db/schema.sql 后重新生成 TS 类型
 npm run build    # 生产构建（不含测试），产物在 dist/
-npm test         # 127 个单元测试（vitest）
+npm test         # 121 个单元测试（vitest）
 npm run test:server  # 7 个导入器单测（node:test，不联网）
 npm run preview  # 预览构建结果，http://localhost:4173
 ```
