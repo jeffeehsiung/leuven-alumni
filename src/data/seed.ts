@@ -1,19 +1,25 @@
 /**
  * 演示数据（fixtures）。
- * 注意：这里只是"D 阶数据"，不含任何真实个人信息，可以直接清空。
+ * 注意：这里只是"演示数据"，不含任何真实个人信息，可以直接清空。
  */
-import { DEFAULT_EVENT, NO_CONTRIB_FORM, STORAGE, type ContribType } from '../domain/config'
+import { DEFAULT_EVENT, NO_CONTRIB_FORM, STORAGE, type CompanyStage, type ContribType } from '../domain/config'
 import { formatRegistrationCode, isoNow, newNeedId, newParticipantId, newSuggestionId } from '../domain/ids'
-import type { AppSnapshot, Contribution, NeedPost, Participant, Suggestion } from '../domain/models'
+import type { AppSnapshot, Contribution, Interests, NeedPost, Participant, Suggestion } from '../domain/models'
 
 interface SeedPerson {
   readonly name: string
   readonly cohort: string
   readonly program: string
+  readonly title: string
   readonly company: string
+  readonly companyStage: CompanyStage
+  readonly isFounder?: boolean
+  readonly hasStartupIdea?: boolean
+  readonly startupIdeaNote?: string
   readonly city: string
   readonly industry: Participant['industry']
   readonly keywords: readonly string[]
+  readonly interests: Partial<Interests>
   readonly needTypes: Participant['needTypes']
   readonly needText: string
   readonly contact: string
@@ -25,18 +31,18 @@ interface SeedPerson {
 const EMPTY_CONTRIB: Contribution = { types: [], form: NO_CONTRIB_FORM, note: '' }
 
 const PEOPLE: readonly SeedPerson[] = [
-  { name: '陈思远', cohort: '2012', program: '材料科学与工程', company: '中芯国际', city: '上海', industry: '半导体/集成电路', keywords: ['光刻胶', '薄膜工艺'], needTypes: ['找技术伙伴'], needText: '在找做先进封装材料的高校课题组，想联合申报项目。', contact: 'chen_sy_demo', kids: 0, dietary: '', contrib: { types: ['行业资源引荐', '技术咨询'], note: '可以帮忙对接中芯的封装材料验证线，前提是技术指标对得上。' } },
-  { name: '林雨桐', cohort: '2015', program: '生物医药', company: '药明康德', city: '苏州', industry: '生物医药/医疗', keywords: ['临床前', 'CRO'], needTypes: ['找合作'], needText: '希望对接做 ADC 药物偶联的早期团队。', contact: 'lin_yt_demo', kids: 1, dietary: '素食', contrib: { types: ['客户 / 渠道对接'], note: '可以开放临床前 CRO 的绿色通道，按项目报价。' } },
-  { name: '周子航', cohort: '2010', program: '经济学/金融', company: '中金公司', city: '上海', industry: '金融/投资', keywords: ['并购', '二级市场'], needTypes: ['找投资'], needText: '在看半导体设备赛道的成长期项目。', contact: 'zhou_zh_demo', kids: 2, dietary: '' },
-  { name: '王可欣', cohort: '2018', program: '计算机科学', company: '字节跳动', city: '上海', industry: '人工智能/数据', keywords: ['推荐系统', 'LLM 应用'], needTypes: ['招人'], needText: '团队在招多模态算法工程师，欢迎校友内推。', contact: 'wang_kx_demo', kids: 0, dietary: '', contrib: { types: ['招聘岗位'], note: '内推不看简历池，校友直接进面。' } },
-  { name: '赵一鸣', cohort: '2008', program: '机械工程', company: '上汽集团', city: '上海', industry: '制造业/工业', keywords: ['新能源', '供应链'], needTypes: ['找合作'], needText: '在找汽车电子领域的二级供应商。', contact: 'zhao_ym_demo', kids: 1, dietary: '不吃海鲜' },
-  { name: '孙梦琪', cohort: '2016', program: '能源工程', company: '宁德时代', city: '宁德', industry: '能源/碳中和', keywords: ['储能', '电池管理'], needTypes: ['找技术伙伴'], needText: '储能 BMS 方向，希望找算法背景的校友合作。', contact: 'sun_mq_demo', kids: 0, dietary: '', contrib: { types: ['技术咨询', '行业资源引荐'], note: '如果方向契合，可以谈联合开发与分成。' } },
-  { name: '李明轩', cohort: '2013', program: '法学', company: '君合律师事务所', city: '上海', industry: '咨询/法律', keywords: ['跨境合规', 'GDPR'], needTypes: ['找客户'], needText: '为中资企业出海提供数据合规服务。', contact: 'li_mx_demo', kids: 0, dietary: '', contrib: { types: ['技术咨询'], note: '校友首次咨询免费 30 分钟。' } },
-  { name: '何雨萱', cohort: '2019', program: '传媒/传播', company: '小红书', city: '上海', industry: '文化/传媒', keywords: ['内容运营', '品牌'], needTypes: ['找工作'], needText: '在看品牌市场方向的机会，消费品行业优先。', contact: 'he_yx_demo', kids: 0, dietary: '' },
-  { name: '郑凯文', cohort: '2011', program: '电子工程/微电子', company: 'ASML', city: '上海', industry: '半导体/集成电路', keywords: ['光刻', '设备'], needTypes: ['找合作'], needText: '关注国内光刻配套产业链，愿意做技术顾问。', contact: 'zheng_kw_demo', kids: 2, dietary: '' },
-  { name: '吴静怡', cohort: '2017', program: '教育学', company: '华东师范大学', city: '上海', industry: '教育/培训', keywords: ['国际教育', '课程设计'], needTypes: [], needText: '', contact: 'wu_jy_demo', kids: 1, dietary: '素食' },
-  { name: '冯浩然', cohort: '2009', program: '化学工程', company: '巴斯夫', city: '上海', industry: '制造业/工业', keywords: ['材料', '化工'], needTypes: ['招人'], needText: '招高分子材料方向的研发工程师。', contact: 'feng_hr_demo', kids: 0, dietary: '', contrib: { types: ['招聘岗位', '行业资源引荐'], note: '可以带校友参观巴斯夫上海创新园。' } },
-  { name: '许清越', cohort: '2020', program: '数学/统计', company: '蚂蚁集团', city: '杭州', industry: '人工智能/数据', keywords: ['风控', '数据治理'], needTypes: ['找合作'], needText: '在做跨境支付风控，想认识银行侧校友。', contact: 'xu_qy_demo', kids: 0, dietary: '' },
+  { name: '陈思远', cohort: '2012', program: '材料科学与工程', title: '先进封装研发工程师', company: '中芯国际', companyStage: '大型企业', city: '上海', industry: '半导体/集成电路', keywords: ['光刻胶', '薄膜工艺'], interests: { bizCollab: ['技术合作', '联合研发'], bizEvent: ['技术沙龙'], socialCollab: ['学术交流'], socialEvent: ['徒步 / 跑步', '摄影'] }, needTypes: ['找技术伙伴'], needText: '在找做先进封装材料的高校课题组，想联合申报项目。', contact: 'chen_sy_demo', kids: 0, dietary: '', contrib: { types: ['行业资源引荐', '技术咨询'], note: '可以帮忙对接中芯的封装材料验证线，前提是技术指标对得上。' } },
+  { name: '林雨桐', cohort: '2015', program: '生物医药', title: '临床前项目负责人', company: '药明康德', companyStage: '大型企业', city: '苏州', industry: '生物医药/医疗', keywords: ['临床前', 'CRO'], interests: { bizCollab: ['客户引荐', '项目外包'], bizEvent: ['行业闭门会'], socialCollab: ['行业导师'], socialEvent: ['亲子活动', '美食探店'] }, needTypes: ['找合作'], needText: '希望对接做 ADC 药物偶联的早期团队。', contact: 'lin_yt_demo', kids: 1, dietary: '素食', contrib: { types: ['客户 / 渠道对接'], note: '可以开放临床前 CRO 的绿色通道，按项目报价。' } },
+  { name: '周子航', cohort: '2010', program: '经济学/金融', title: '投资经理', company: '中金公司', companyStage: '投资机构', city: '上海', industry: '金融/投资', keywords: ['并购', '二级市场'], interests: { bizCollab: ['投资 / 融资', '并购'], bizEvent: ['投融资对接', '创业路演'], socialCollab: ['行业导师'], socialEvent: ['球类运动'] }, needTypes: ['找投资'], needText: '在看半导体设备赛道的成长期项目。', contact: 'zhou_zh_demo', kids: 2, dietary: '' },
+  { name: '王可欣', cohort: '2018', program: '计算机科学', title: '高级算法工程师', company: '字节跳动', companyStage: '大型企业', hasStartupIdea: true, startupIdeaNote: '在做面向中小企业的 AI 客服 agent，想找懂销售的同学合伙', city: '上海', industry: '人工智能/数据', keywords: ['推荐系统', 'LLM 应用'], interests: { bizCollab: ['技术合作', 'IP 授权'], bizEvent: ['创业路演'], socialCollab: ['开源项目'], socialEvent: ['桌游', '音乐 / 戏剧'] }, needTypes: ['招人'], needText: '团队在招多模态算法工程师，欢迎校友内推。', contact: 'wang_kx_demo', kids: 0, dietary: '', contrib: { types: ['招聘岗位'], note: '内推不看简历池，校友直接进面。' } },
+  { name: '赵一鸣', cohort: '2008', program: '机械工程', title: '供应链总监', company: '上汽集团', companyStage: '大型企业', city: '上海', industry: '制造业/工业', keywords: ['新能源', '供应链'], interests: { bizCollab: ['供应链', '渠道代理'], bizEvent: ['企业参访'], socialCollab: ['校友会共建'], socialEvent: ['骑行'] }, needTypes: ['找合作'], needText: '在找汽车电子领域的二级供应商。', contact: 'zhao_ym_demo', kids: 1, dietary: '不吃海鲜' },
+  { name: '孙梦琪', cohort: '2016', program: '能源工程', title: '储能系统工程师', company: '宁德时代', companyStage: '大型企业', hasStartupIdea: true, startupIdeaNote: '想做工商业储能 EMS 的轻量产品，正在验证需求', city: '宁德', industry: '能源/碳中和', keywords: ['储能', '电池管理'], interests: { bizCollab: ['技术合作', '联合研发'], bizEvent: ['技术沙龙'], socialCollab: [], socialEvent: ['徒步 / 跑步'] }, needTypes: ['找技术伙伴'], needText: '储能 BMS 方向，希望找算法背景的校友合作。', contact: 'sun_mq_demo', kids: 0, dietary: '', contrib: { types: ['技术咨询', '行业资源引荐'], note: '如果方向契合，可以谈联合开发与分成。' } },
+  { name: '李明轩', cohort: '2013', program: '法学', title: '合伙人', company: '君合律师事务所', companyStage: '中小企业', city: '上海', industry: '咨询/法律', keywords: ['跨境合规', 'GDPR'], interests: { bizCollab: ['出海合作', '客户引荐'], bizEvent: ['培训 / 工作坊'], socialCollab: ['行业导师', '写作 / 出版'], socialEvent: ['读书会'] }, needTypes: ['找客户'], needText: '为中资企业出海提供数据合规服务。', contact: 'li_mx_demo', kids: 0, dietary: '', contrib: { types: ['技术咨询'], note: '校友首次咨询免费 30 分钟。' } },
+  { name: '何雨萱', cohort: '2019', program: '传媒/传播', title: '品牌市场经理', company: '小红书', companyStage: '大型企业', city: '上海', industry: '文化/传媒', keywords: ['内容运营', '品牌'], interests: { bizCollab: ['渠道代理'], bizEvent: ['产业峰会'], socialCollab: [], socialEvent: ['摄影', '美食探店', '音乐 / 戏剧'] }, needTypes: ['找工作'], needText: '在看品牌市场方向的机会，消费品行业优先。', contact: 'he_yx_demo', kids: 0, dietary: '' },
+  { name: '郑凯文', cohort: '2011', program: '电子工程/微电子', title: '光刻设备技术专家', company: 'ASML', companyStage: '大型企业', city: '上海', industry: '半导体/集成电路', keywords: ['光刻', '设备'], interests: { bizCollab: ['联合研发', '技术合作'], bizEvent: ['技术沙龙', '企业参访'], socialCollab: ['学术交流'], socialEvent: ['旅行'] }, needTypes: ['找合作'], needText: '关注国内光刻配套产业链，愿意做技术顾问。', contact: 'zheng_kw_demo', kids: 2, dietary: '' },
+  { name: '吴静怡', cohort: '2017', program: '教育学', title: '副教授', company: '华东师范大学', companyStage: '高校 / 科研', city: '上海', industry: '教育/培训', keywords: ['国际教育', '课程设计'], interests: { bizCollab: ['联合研发'], bizEvent: ['培训 / 工作坊'], socialCollab: ['学术交流', '公益项目'], socialEvent: ['亲子活动', '读书会'] }, needTypes: [], needText: '', contact: 'wu_jy_demo', kids: 1, dietary: '素食' },
+  { name: '冯浩然', cohort: '2009', program: '化学工程', title: '研发经理', company: '巴斯夫', companyStage: '大型企业', city: '上海', industry: '制造业/工业', keywords: ['材料', '化工'], interests: { bizCollab: ['供应链', '联合研发'], bizEvent: ['企业参访'], socialCollab: ['行业导师'], socialEvent: ['球类运动'] }, needTypes: ['招人'], needText: '招高分子材料方向的研发工程师。', contact: 'feng_hr_demo', kids: 0, dietary: '', contrib: { types: ['招聘岗位', '行业资源引荐'], note: '可以带校友参观巴斯夫上海创新园。' } },
+  { name: '许清越', cohort: '2020', program: '数学/统计', title: '创始人 / CEO', company: '清越智能', companyStage: '自己创业', isFounder: true, hasStartupIdea: true, startupIdeaNote: '跨境支付风控 SaaS，正在找天使轮', city: '杭州', industry: '人工智能/数据', keywords: ['风控', '数据治理'], interests: { bizCollab: ['投资 / 融资', '技术合作'], bizEvent: ['创业路演', '投融资对接'], socialCollab: ['开源项目'], socialEvent: ['桌游'] }, needTypes: ['找投资'], needText: '在做跨境支付风控 SaaS，想认识银行侧校友和天使投资人。', contact: 'xu_qy_demo', kids: 0, dietary: '', contrib: { types: ['技术咨询', '行业资源引荐'], note: '可以分享出海合规与风控建模的踩坑经验。' } },
 ]
 
 interface SeedSuggestion {
@@ -61,6 +67,13 @@ const SUGGESTIONS: readonly SeedSuggestion[] = [
 const HOUR_MS = 3600_000
 const DAY_MS = 86_400_000
 
+const normalizeInterests = (partial: Partial<Interests>): Interests => ({
+  bizCollab: partial.bizCollab ?? [],
+  bizEvent: partial.bizEvent ?? [],
+  socialCollab: partial.socialCollab ?? [],
+  socialEvent: partial.socialEvent ?? [],
+})
+
 /** 时间 O(N+K)，空间 O(N+K) */
 export function createSeedSnapshot(now: Date = new Date()): AppSnapshot {
   const base = now.getTime()
@@ -71,10 +84,16 @@ export function createSeedSnapshot(now: Date = new Date()): AppSnapshot {
     name: person.name,
     cohort: person.cohort,
     program: person.program,
+    title: person.title,
     company: person.company,
+    companyStage: person.companyStage,
+    isFounder: person.isFounder === true,
+    hasStartupIdea: person.hasStartupIdea === true,
+    startupIdeaNote: person.startupIdeaNote ?? '',
     city: person.city,
     industry: person.industry,
     keywords: person.keywords,
+    interests: normalizeInterests(person.interests),
     needTypes: person.needTypes,
     needText: person.needText,
     contact: person.contact,

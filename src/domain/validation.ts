@@ -2,7 +2,7 @@
  * 领域校验：把关卡放在领域层，而不是散落在各个表单里。
  * 返回 Result，调用方必须处理失败分支。
  */
-import { INDUSTRIES, LIMITS, type Industry } from './config'
+import { COMPANY_STAGES, INDUSTRIES, LIMITS, type CompanyStage, type Industry } from './config'
 import type { RegisterInput } from './models'
 import { fail, ok, type Result } from './result'
 
@@ -11,7 +11,7 @@ export interface ValidationIssue {
   readonly message: string
 }
 
-/** 校验通过后的窄化类型：industry 一定是合法枚举，keywords 已切分 */
+/** 校验通过后的窄化类型：industry / companyStage 一定是合法枚举，keywords 已切分 */
 export type ValidRegistration = Omit<RegisterInput, 'industry' | 'keywords'> & {
   readonly industry: Industry
   readonly keywords: readonly string[]
@@ -20,6 +20,9 @@ export type ValidRegistration = Omit<RegisterInput, 'industry' | 'keywords'> & {
 const isIndustry = (value: string): value is Industry =>
   (INDUSTRIES as readonly string[]).includes(value)
 
+const isCompanyStage = (value: string): value is CompanyStage =>
+  (COMPANY_STAGES as readonly string[]).includes(value)
+
 const splitKeywords = (raw: string): readonly string[] =>
   raw
     .split(/[,，、\s]+/)
@@ -27,7 +30,7 @@ const splitKeywords = (raw: string): readonly string[] =>
     .filter(Boolean)
     .slice(0, LIMITS.keywords.max)
 
-/** 时间 O(k)，空间 O(k)，k = 关键词个数 */
+/** 时间 O(k + t)，空间 O(k + t)，t = 兴趣标签总数 */
 export function validateRegistration(
   input: RegisterInput,
 ): Result<ValidRegistration, readonly ValidationIssue[]> {
@@ -48,6 +51,18 @@ export function validateRegistration(
   if (!input.industry) issues.push({ field: 'industry', message: '请选择行业' })
   else if (!isIndustry(input.industry)) {
     issues.push({ field: 'industry', message: '行业不在可选范围内' })
+  }
+
+  if (!isCompanyStage(input.companyStage)) {
+    issues.push({ field: 'companyStage', message: '请选择公司阶段' })
+  }
+
+  if (input.title.length > LIMITS.title.max) {
+    issues.push({ field: 'title', message: `职位不能超过 ${LIMITS.title.max} 字` })
+  }
+
+  if (input.startupIdeaNote.length > LIMITS.ideaNote.max) {
+    issues.push({ field: 'ideaNote', message: `创业想法不能超过 ${LIMITS.ideaNote.max} 字` })
   }
 
   if (input.needText.length > LIMITS.needText.max) {

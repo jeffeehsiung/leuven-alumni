@@ -40,6 +40,11 @@ create type suggest_cat_t as enum (
 
 create type suggest_status_t as enum ('待处理', '计划中', '已采纳', '暂不采纳');
 
+create type company_stage_t as enum (
+  '大型企业', '中小企业', '初创公司', '自己创业', '投资机构',
+  '高校 / 科研', '政府 / 非营利', '自由职业', '学生'
+);
+
 -- ---------------------------------------------------------------------
 -- 活动（多届支持：每年一行，历史数据不覆盖）
 -- ---------------------------------------------------------------------
@@ -76,6 +81,21 @@ create table participants (
   need_types     need_type_t[] not null default '{}',
   need_text      text not null default '',
   contact        text not null default '',
+  -- 电子名片：身份维度
+  title            text not null default '',
+  company_stage    company_stage_t not null default '大型企业',
+  is_founder       boolean not null default false,
+  has_startup_idea boolean not null default false,
+  startup_idea_note text not null default '',
+  -- 电子名片：四个兴趣维度（两个有目的、两个没目的）
+  biz_collab       text[] not null default '{}',
+  biz_event        text[] not null default '{}',
+  social_collab    text[] not null default '{}',
+  social_event     text[] not null default '{}',
+  -- 生成列：四维合并，供标签筛选统一走一个 GIN 索引
+  interests_all    text[] generated always as (
+    biz_collab || biz_event || social_collab || social_event
+  ) stored,
   -- 展示授权（GDPR / 个人信息保护法）：默认最小暴露
   publish_industry boolean not null default true,
   publish_company  boolean not null default true,
@@ -154,6 +174,10 @@ create index participants_keywords_gin on participants using gin (keywords);
 -- 需求 / 贡献筛选
 create index participants_needs_gin on participants using gin (need_types);
 create index participants_contrib_gin on participants using gin (contrib_types);
+-- 兴趣标签任一维度的集合匹配：interests_all && array['徒步 / 跑步']
+create index participants_interests_gin on participants using gin (interests_all);
+-- 只看创始人
+create index participants_founders_idx on participants (event_id) where is_founder;
 -- 签到台按编号查人
 create index participants_code_idx on participants (event_id, code);
 -- 未签到的人
@@ -260,6 +284,8 @@ select
   case when publish_industry then keywords else '{}'::text[] end as keywords,
   need_types, contrib_types, contrib_form,
   case when publish_contact then contact else '' end as contact,
+  title, company_stage, is_founder, has_startup_idea, startup_idea_note,
+  biz_collab, biz_event, social_collab, social_event,
   checked_in_at
 from participants;
 

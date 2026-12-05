@@ -5,6 +5,7 @@ import Register from './pages/Register'
 import Wall from './pages/Wall'
 import Needs from './pages/Needs'
 import Feedback from './pages/Feedback'
+import Cards from './pages/Cards'
 import CheckIn from './pages/CheckIn'
 import Seating from './pages/Seating'
 import Admin from './pages/Admin'
@@ -13,6 +14,7 @@ const TABS = [
   { id: 'home', label: '概览', icon: '◎' },
   { id: 'register', label: '报名', icon: '＋' },
   { id: 'wall', label: '名帖墙', icon: '▦' },
+  { id: 'cards', label: '电子名片', icon: '▤' },
   { id: 'needs', label: '需求墙', icon: '≡' },
   { id: 'feedback', label: '建议区', icon: '✎' },
   { id: 'checkin', label: '现场签到', icon: '✓' },
@@ -74,6 +76,7 @@ export default function App() {
         {tab === 'home' && <Dashboard go={go} />}
         {tab === 'register' && <Register go={go} />}
         {tab === 'wall' && <Wall />}
+        {tab === 'cards' && <Cards />}
         {tab === 'needs' && <Needs />}
         {tab === 'feedback' && <Feedback />}
         {tab === 'checkin' && <CheckIn />}

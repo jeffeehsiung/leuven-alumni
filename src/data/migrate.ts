@@ -21,8 +21,23 @@ function normalizeParticipant(raw: unknown): Participant | null {
       }
     : { types: [], form: '' as const, note: '' }
 
+  const interests = isRecord(raw.interests)
+    ? {
+        bizCollab: Array.isArray(raw.interests.bizCollab) ? (raw.interests.bizCollab as string[]) : [],
+        bizEvent: Array.isArray(raw.interests.bizEvent) ? (raw.interests.bizEvent as string[]) : [],
+        socialCollab: Array.isArray(raw.interests.socialCollab) ? (raw.interests.socialCollab as string[]) : [],
+        socialEvent: Array.isArray(raw.interests.socialEvent) ? (raw.interests.socialEvent as string[]) : [],
+      }
+    : { bizCollab: [], bizEvent: [], socialCollab: [], socialEvent: [] }
+
   return {
     ...(raw as unknown as Participant),
+    title: typeof raw.title === 'string' ? raw.title : '',
+    companyStage: typeof raw.companyStage === 'string' ? (raw.companyStage as Participant['companyStage']) : '大型企业',
+    isFounder: raw.isFounder === true,
+    hasStartupIdea: raw.hasStartupIdea === true,
+    startupIdeaNote: typeof raw.startupIdeaNote === 'string' ? raw.startupIdeaNote : '',
+    interests,
     contrib,
   }
 }

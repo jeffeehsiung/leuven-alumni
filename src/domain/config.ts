@@ -153,6 +153,8 @@ export const LIMITS = {
   tables: { min: 1, max: 30 },
   seats: { min: 2, max: 12 },
   rounds: { min: 1, max: 6 },
+  title: { max: 40 },
+  ideaNote: { max: 200 },
   suggestion: { max: 600 },
   reply: { max: 600 },
 } as const
@@ -204,3 +206,107 @@ export const DEFAULT_EVENT = {
   seatsPerTable: 4,
   rounds: 3,
 } as const
+
+/* ---------------- 电子名片 ---------------- */
+
+export const COMPANY_STAGES = [
+  '大型企业',
+  '中小企业',
+  '初创公司',
+  '自己创业',
+  '投资机构',
+  '高校 / 科研',
+  '政府 / 非营利',
+  '自由职业',
+  '学生',
+] as const
+
+export type CompanyStage = (typeof COMPANY_STAGES)[number]
+
+/** 被视为「新创」的阶段 */
+export const STARTUP_STAGES: readonly CompanyStage[] = ['初创公司', '自己创业']
+
+/** 有目的的连接：商务合作方向 */
+export const BIZ_COLLAB_TAGS = [
+  '技术合作',
+  '联合研发',
+  '供应链',
+  '渠道代理',
+  '客户引荐',
+  '投资 / 融资',
+  '并购',
+  '项目外包',
+  '出海合作',
+  'IP 授权',
+] as const
+
+/** 有目的的连接：商业活动 */
+export const BIZ_EVENT_TAGS = [
+  '行业闭门会',
+  '创业路演',
+  '技术沙龙',
+  '企业参访',
+  '招聘专场',
+  '投融资对接',
+  '产业峰会',
+  '培训 / 工作坊',
+] as const
+
+/** 没有目的的连接：非商务合作 */
+export const SOCIAL_COLLAB_TAGS = [
+  '学术交流',
+  '公益项目',
+  '校友会共建',
+  '行业导师',
+  '写作 / 出版',
+  '开源项目',
+  '跨界共创',
+] as const
+
+/** 没有目的的连接：非商业活动 */
+export const SOCIAL_EVENT_TAGS = [
+  '徒步 / 跑步',
+  '骑行',
+  '球类运动',
+  '亲子活动',
+  '读书会',
+  '桌游',
+  '音乐 / 戏剧',
+  '美食探店',
+  '摄影',
+  '旅行',
+] as const
+
+/** 兴趣维度定义：一处配置，四处复用（表单、筛选、名片、匹配） */
+export const INTEREST_DIMENSIONS = [
+  { key: 'bizCollab', label: '有興趣的商務合作', short: '商务合作', tone: 'blue', tags: BIZ_COLLAB_TAGS },
+  { key: 'bizEvent', label: '有興趣的商業活動', short: '商业活动', tone: 'violet', tags: BIZ_EVENT_TAGS },
+  { key: 'socialCollab', label: '有興趣的非商務合作', short: '非商务合作', tone: 'green', tags: SOCIAL_COLLAB_TAGS },
+  { key: 'socialEvent', label: '有興趣的非商業活動', short: '非商业活动', tone: 'amber', tags: SOCIAL_EVENT_TAGS },
+] as const
+
+export type InterestKey = (typeof INTEREST_DIMENSIONS)[number]['key']
+
+/** 匹配打分权重 */
+export const MATCH_WEIGHTS = {
+  sharedBizCollab: 3,
+  sharedBizEvent: 1.5,
+  sharedSocialCollab: 2,
+  sharedSocialEvent: 1,
+  /** 你的需求 ↔ 对方能提供的贡献 */
+  complementary: 4,
+  sameIndustry: 2,
+  sameProgram: 1,
+  /** 创始人与投资人 */
+  founderInvestor: 3,
+} as const
+
+/** 需求类型 → 能解决它的贡献类型 */
+export const NEED_TO_CONTRIB: Record<string, string> = {
+  找合作: '行业资源引荐',
+  找技术伙伴: '技术咨询',
+  找投资: '投融资资源',
+  找客户: '客户 / 渠道对接',
+  招人: '招聘岗位',
+  找工作: '招聘岗位',
+}

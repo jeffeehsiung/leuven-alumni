@@ -3,6 +3,7 @@
  * 全部 immutable：任何"修改"都产生新对象，便于 React 做引用比较与快照回放。
  */
 import type {
+  CompanyStage,
   ContribForm,
   ContribType,
   Industry,
@@ -12,7 +13,7 @@ import type {
 } from './config'
 import type { NeedId, ParticipantId, RegistrationCode, SuggestionId } from './ids'
 
-export type { ContribForm, ContribType, Industry, NeedType, SuggestCat, SuggestStatus }
+export type { CompanyStage, ContribForm, ContribType, Industry, NeedType, SuggestCat, SuggestStatus }
 
 export interface Consent {
   readonly publishIndustry: boolean
@@ -26,16 +27,38 @@ export interface Contribution {
   readonly note: string
 }
 
+/** 四个兴趣维度：两个有目的、两个没目的 */
+export interface Interests {
+  readonly bizCollab: readonly string[]
+  readonly bizEvent: readonly string[]
+  readonly socialCollab: readonly string[]
+  readonly socialEvent: readonly string[]
+}
+
+export const EMPTY_INTERESTS: Interests = {
+  bizCollab: [],
+  bizEvent: [],
+  socialCollab: [],
+  socialEvent: [],
+}
+
 export interface Participant {
   readonly id: ParticipantId
   readonly code: RegistrationCode
   readonly name: string
   readonly cohort: string
   readonly program: string
+  /** 职位 */
+  readonly title: string
   readonly company: string
+  readonly companyStage: CompanyStage
+  readonly isFounder: boolean
+  readonly hasStartupIdea: boolean
+  readonly startupIdeaNote: string
   readonly city: string
   readonly industry: Industry
   readonly keywords: readonly string[]
+  readonly interests: Interests
   readonly needTypes: readonly NeedType[]
   readonly needText: string
   readonly contact: string
@@ -97,10 +120,16 @@ export interface RegisterInput {
   readonly name: string
   readonly cohort: string
   readonly program: string
+  readonly title: string
   readonly company: string
+  readonly companyStage: CompanyStage
+  readonly isFounder: boolean
+  readonly hasStartupIdea: boolean
+  readonly startupIdeaNote: string
   readonly city: string
   readonly industry: string
   readonly keywords: string
+  readonly interests: Interests
   readonly needTypes: readonly NeedType[]
   readonly needText: string
   readonly contact: string

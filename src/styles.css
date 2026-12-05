@@ -515,3 +515,114 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .reply-editor { margin-top: 10px; }
 .input-sm { width: auto; font-size: 12.5px; padding: 5px 10px; }
 .filter-bar-2 { grid-template-columns: 1fr 1fr; max-width: 460px; }
+
+/* ---------- 电子名片 ---------- */
+.cards-layout { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 24px; align-items: start; }
+.card-actions { display: flex; flex-direction: column; gap: 12px; }
+.card-hint {
+  font-size: 12.5px; color: var(--muted); background: #f7f7f4;
+  border-radius: 10px; padding: 10px 12px; line-height: 1.6;
+}
+.small { font-size: 12.5px; }
+
+.ecard {
+  position: relative;
+  border-radius: 16px;
+  padding: 20px 20px 18px;
+  background: linear-gradient(155deg, #ffffff 0%, #f4f6fd 55%, #eef1fa 100%);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 22px rgba(20, 22, 30, 0.07);
+  overflow: hidden;
+}
+.ecard::before {
+  content: '';
+  position: absolute; inset: 0 auto 0 0;
+  width: 5px;
+  background: linear-gradient(180deg, var(--brand), #3f68c9);
+}
+.ecard-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+.ecard-brand { font-size: 11px; letter-spacing: 0.14em; color: var(--gold); font-weight: 650; }
+.ecard-code { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--muted); }
+.ecard-name { font-size: 25px; font-weight: 700; letter-spacing: -0.02em; }
+.ecard-role { font-size: 14px; color: var(--ink-2); margin-top: 3px; font-weight: 550; }
+.ecard-org { color: var(--brand); }
+.ecard-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.ecard-idea {
+  margin-top: 12px; font-size: 12.5px; color: #7a5210;
+  background: #fdf6e7; border: 1px solid #f3e4c6; border-radius: 9px;
+  padding: 7px 10px; line-height: 1.55;
+}
+.ecard-interests { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.ecard-interest-row { display: flex; gap: 10px; align-items: baseline; }
+.ecard-interest-label { flex: none; width: 66px; font-size: 11.5px; color: var(--muted); }
+.ecard-interest-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.ecard-foot {
+  margin-top: 14px; padding-top: 12px; border-top: 1px dashed #d9dbe6;
+  font-size: 12.5px; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px;
+}
+.ecard-foot b { color: var(--brand); font-weight: 650; margin-right: 6px; }
+.ecard-lg { padding: 32px; }
+.ecard-lg .ecard-name { font-size: 40px; }
+.ecard-lg .ecard-role { font-size: 18px; }
+.ecard-lg .ecard-sub { font-size: 14px; }
+.ecard-lg .ecard-interest-label { width: 84px; font-size: 13px; }
+.ecard-lg .ecard-interests { gap: 12px; }
+.ecard-lg .tag { font-size: 13px; padding: 3px 11px; }
+.ecard-lg .ecard-foot { font-size: 14px; }
+
+/* ---------- 匹配列表 ---------- */
+.match-list { display: flex; flex-direction: column; gap: 8px; }
+.match-row {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; text-align: left; font: inherit; color: inherit;
+  background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 14px; cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.match-row:hover { border-color: #c3c8d2; box-shadow: 0 4px 14px rgba(20, 22, 30, 0.06); }
+.match-rank {
+  flex: none; width: 22px; text-align: center;
+  font-size: 12px; font-weight: 700; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.match-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.match-name { font-size: 14px; font-weight: 600; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.match-role { font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.match-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.match-score { flex: none; width: 96px; display: flex; align-items: center; gap: 8px; }
+.match-bar { flex: 1; height: 6px; background: #eeece6; border-radius: 999px; overflow: hidden; }
+.match-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2f56b5, var(--brand)); }
+.match-num { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; width: 26px; text-align: right; }
+
+.filter-bar-4 { grid-template-columns: 1.6fr 1fr 1fr 1fr; }
+.identity-row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 4px 0 16px; }
+
+.chip-on-blue { background: var(--brand); border-color: var(--brand); color: #fff; }
+.chip-on-violet { background: #553a9e; border-color: #553a9e; color: #fff; }
+.chip-on-green { background: #17694a; border-color: #17694a; color: #fff; }
+.chip-on-amber { background: #8a5a10; border-color: #8a5a10; color: #fff; }
+
+@media print {
+  body * { visibility: hidden; }
+  .printable, .printable * { visibility: visible; }
+  .printable { position: absolute; left: 0; top: 0; width: 100%; }
+  .ecard { box-shadow: none; }
+}
+
+@media (max-width: 900px) {
+  .cards-layout { grid-template-columns: 1fr; }
+  .filter-bar-4 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 620px) {
+  .filter-bar-4 { grid-template-columns: 1fr; }
+  .match-score { width: 64px; }
+  .ecard-interest-label { width: 58px; }
+}
+
+.card-spec { display: flex; flex-direction: column; gap: 8px; }
+.card-spec-row { display: flex; gap: 12px; font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+.card-spec-key {
+  flex: none; width: 48px; text-align: center;
+  font-size: 11.5px; color: var(--brand); background: var(--brand-50);
+  border-radius: 6px; padding: 1px 0; height: 21px;
+}
