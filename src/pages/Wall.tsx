@@ -83,7 +83,7 @@ export default function Wall() {
             ))}
           </select>
           <button className={'btn btn-sm ' + (starredOnly ? 'btn-primary' : 'btn-ghost')} onClick={() => setStarredOnly((v) => !v)}>
-            ★ 我的收藏 {stars.length}
+            ★ {tr('我的收藏')} {stars.length}
           </button>
         </div>
 
@@ -101,13 +101,13 @@ export default function Wall() {
                       {p.checkedInAt ? <span className="badge-ok">{tr("已签到")}</span> : null}
                     </div>
                     <div className="person-meta">
-                      {p.cohort} 届 · {p.program || '—'}
+                      {tr('Class of')} {p.cohort} · {tr(p.program) || '—'}
                     </div>
                   </div>
                 </div>
                 <div className="person-meta">{p.consent.publishCompany ? p.company || '—' : '公司未公开'}</div>
                 <div className="tag-row">
-                  {p.consent.publishIndustry ? <span className="tag tag-blue">{p.industry}</span> : null}
+                  {p.consent.publishIndustry ? <span className="tag tag-blue">{tr(p.industry)}</span> : null}
                   {p.keywords.slice(0, 3).map((k) => (
                     <span className="tag tag-gray" key={k}>
                       {k}
@@ -118,13 +118,16 @@ export default function Wall() {
                   <div className="tag-row">
                     {p.needTypes.map((n) => (
                       <span className={'tag tag-' + (NEED_COLOR[n] ?? 'gray')} key={n}>
-                        {n}
+                        {tr(n)}
                       </span>
                     ))}
                   </div>
                 ) : null}
                 {(p.contrib?.types?.length ?? 0) > 0 ? (
-                  <div className="contrib-line">愿贡献：{p.contrib.types.slice(0, 2).join('、')}</div>
+                  <div className="contrib-line">
+                    {tr('愿贡献：')}
+                    {p.contrib.types.slice(0, 2).map((type) => tr(type)).join(' / ')}
+                  </div>
                 ) : null}
               </button>
             ))}
@@ -140,7 +143,7 @@ export default function Wall() {
               <div>
                 <div className="person-name big">{active.name}</div>
                 <div className="person-meta">
-                  {active.cohort} 届 · {active.program || '—'} · {active.city}
+                  {tr('Class of')} {active.cohort} · {tr(active.program) || '—'} · {tr(active.city)}
                 </div>
               </div>
             </div>
@@ -154,7 +157,7 @@ export default function Wall() {
             </div>
             <div className="kv">
               <span>{tr("行业")}</span>
-              <b>{active.industry}</b>
+              <b>{tr(active.industry)}</b>
             </div>
             <div className="kv">
               <span>{tr("关键词")}</span>

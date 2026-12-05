@@ -29,7 +29,7 @@ export default function Needs() {
         />
 
         <div className="form-grid">
-          <Field label="需求类型">
+          <Field label={tr("需求类型")}>
             <select className="input" value={type} onChange={(e) => setType(e.target.value as NeedType)}>
               {NEED_TYPES.map((t) => (
                 <option key={t} value={t}>{tr(t)}</option>

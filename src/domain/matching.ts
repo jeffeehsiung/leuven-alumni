@@ -11,11 +11,21 @@
 import { MATCH_WEIGHTS, NEED_TO_CONTRIB, STARTUP_STAGES, type CompanyStage } from './config'
 import type { Participant } from './models'
 
+export type MatchReasonKind = 'bizCollab' | 'bizEvent' | 'socialCollab' | 'socialEvent' | 'canHelp'
+
+export interface MatchReason {
+  readonly kind: MatchReasonKind
+  /** 共享的标签或能力，展示时再翻译 */
+  readonly tag: string
+}
+
 export interface MatchResult {
   readonly score: number
   readonly businessScore: number
   readonly socialScore: number
   readonly reasons: readonly string[]
+  /** 结构化版本：展示层按语言渲染 */
+  readonly reasonDetails: readonly MatchReason[]
 }
 
 const overlap = (a: readonly string[], b: readonly string[]): readonly string[] => {
@@ -46,10 +56,24 @@ export function scoreMatch(me: Participant, other: Participant): MatchResult {
   const socialCollab = overlap(me.interests.socialCollab, other.interests.socialCollab)
   const socialEvent = overlap(me.interests.socialEvent, other.interests.socialEvent)
 
-  for (const tag of bizCollab) reasons.push(`都想做「${tag}」`)
-  for (const tag of bizEvent) reasons.push(`都想参加「${tag}」`)
-  for (const tag of socialCollab) reasons.push(`共同关注「${tag}」`)
-  for (const tag of socialEvent) reasons.push(`都爱「${tag}」`)
+  // 结构化理由：展示层按语言翻译，避免把中文文案写死在算法里
+  const reasonDetails: MatchReason[] = []
+  for (const tag of bizCollab) {
+    reasons.push(`都想做「${tag}」`)
+    reasonDetails.push({ kind: 'bizCollab', tag })
+  }
+  for (const tag of bizEvent) {
+    reasons.push(`都想参加「${tag}」`)
+    reasonDetails.push({ kind: 'bizEvent', tag })
+  }
+  for (const tag of socialCollab) {
+    reasons.push(`共同关注「${tag}」`)
+    reasonDetails.push({ kind: 'socialCollab', tag })
+  }
+  for (const tag of socialEvent) {
+    reasons.push(`都爱「${tag}」`)
+    reasonDetails.push({ kind: 'socialEvent', tag })
+  }
 
   // 互补：我要的，正好是 TA 能给的
   const myNeeds = new Set<string>(me.needTypes)
@@ -58,6 +82,7 @@ export function scoreMatch(me: Participant, other: Participant): MatchResult {
     const solvingContrib = NEED_TO_CONTRIB[need]
     if (solvingContrib && otherContrib.has(solvingContrib)) {
       reasons.push(`TA 能提供你正在找的「${solvingContrib}」`)
+      reasonDetails.push({ kind: 'canHelp', tag: solvingContrib })
     }
   }
 
@@ -89,6 +114,7 @@ export function scoreMatch(me: Participant, other: Participant): MatchResult {
     businessScore: Math.round(businessScore * 10) / 10,
     socialScore: Math.round(socialScore * 10) / 10,
     reasons,
+    reasonDetails,
   }
 }
 

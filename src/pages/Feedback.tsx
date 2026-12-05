@@ -108,7 +108,7 @@ export default function Feedback() {
         </Field>
 
         <div className="form-grid">
-          <Field label="署名" hint={anonymous ? '已选择匿名，这里不用填' : '留空也可以，默认显示「未署名」'}>
+          <Field label={tr('署名')} hint={anonymous ? tr('已选择匿名，这里不用填') : tr('留空也可以，默认显示「未署名」')}>
             <input
               className="input"
               value={anonymous ? '' : author}
@@ -136,7 +136,7 @@ export default function Feedback() {
       <Card className="pad">
         <SectionHead
           title="所有建议"
-          desc="按赞同数排序。「我也这么觉得」让一个人的抱怨变成一群人的需求。"
+          desc={tr('按赞同数排序。「我也这么觉得」让一个人的抱怨变成一群人的需求。')}
           action={<span className="muted">{list.length} / {suggestions.length} 条</span>}
         />
 
@@ -167,10 +167,10 @@ export default function Feedback() {
                     className={'vote-btn' + (hasVoted ? ' on' : '')}
                     onClick={() => vote(s.id)}
                     disabled={hasVoted}
-                    title={hasVoted ? '你已经赞同过了' : '我也这么觉得'}
+                    title={hasVoted ? tr('你已经赞同过了') : tr('我也这么觉得')}
                   >
                     <span className="vote-num">{s.votes}</span>
-                    <span className="vote-label">{hasVoted ? '已赞同' : '我也这么觉得'}</span>
+                    <span className="vote-label">{hasVoted ? tr('已赞同') : tr('我也这么觉得')}</span>
                   </button>
 
                   <div className="row-main">
@@ -242,7 +242,7 @@ export default function Feedback() {
                             setDraft(s.reply)
                           }}
                         >
-                          组织者回复
+                          {tr('组织者回复')}
                         </button>
                       </div>
                     )}

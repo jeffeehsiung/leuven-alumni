@@ -18,6 +18,22 @@ import { Card, Empty, Modal, SectionHead } from '../ui'
 import CardFace from '../components/CardFace'
 import EditProfile from '../components/EditProfile'
 
+function renderReasons(match: MatchResult): string[] {
+  const details = match.reasonDetails ?? []
+  if (details.length === 0) return [...match.reasons]
+  return details.map((reason) => {
+    const tag = tr(reason.tag)
+    switch (reason.kind) {
+      case 'bizCollab': return `${tr('都想做')} · ${tag}`
+      case 'bizEvent': return `${tr('都想参加')} · ${tag}`
+      case 'socialCollab': return `${tr('共同关注')} · ${tag}`
+      case 'socialEvent': return `${tr('都爱')} · ${tag}`
+      case 'canHelp': return `${tr('TA 能提供你正在找的')}${tag}`
+      default: return tag
+    }
+  })
+}
+
 function MatchRow({
   rank,
   person,
@@ -46,7 +62,7 @@ function MatchRow({
           </span>
         </span>
         <span className="match-tags">
-          {match.reasons.slice(0, 3).map((reason) => (
+          {renderReasons(match).slice(0, 3).map((reason) => (
             <span className="tag tag-green" key={reason}>
               {reason}
             </span>
@@ -139,7 +155,7 @@ export default function Cards() {
             <select className="input" style={{ width: 'auto' }} value={me.id} onChange={(e) => chooseMe(e.target.value)}>
               {people.map((person) => (
                 <option key={person.id} value={person.id}>
-                  我是 {person.name}（{person.code}）
+                  {tr('我是')} {person.name}（{person.code}）
                 </option>
               ))}
             </select>
@@ -262,7 +278,7 @@ export default function Cards() {
             className={'btn btn-sm ' + (founderOnly ? 'btn-primary' : 'btn-ghost')}
             onClick={() => setFounderOnly((value) => !value)}
           >
-            只看创始人
+            {tr('只看创始人')}
           </button>
         </div>
 
