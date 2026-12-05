@@ -77,7 +77,7 @@ export default function Needs() {
                 <button
                   className="btn btn-sm btn-ghost"
                   onClick={() => {
-                    const who = window.prompt('留下你的名字或微信，方便对方找到你：')
+                    const who = window.prompt(tr('留下你的名字或微信，方便对方找到你：'))
                     if (who && who.trim()) helpNeed(n.id, who.trim())
                   }}
                 >{tr("我能帮")}</button>

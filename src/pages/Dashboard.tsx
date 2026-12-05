@@ -8,6 +8,7 @@ import { isOrganizer } from '../domain/config'
 import { useRole } from '../app/roles'
 
 export default function Dashboard({ go }: { go: (id: string) => void }) {
+  const { tv } = useI18n()
   const { lang } = useI18n()
   const snapshot = useApp()
   const { settings, demo } = snapshot
@@ -88,8 +89,10 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
       {snapshot.people.length > 0 && unclaimed > 0 ? (
         <div className="claim-banner">
           <span>
-            校友名录里已经导入了 <b>{snapshot.people.length}</b>{tr("位校友，其中")}<b>{unclaimed}</b> 位还没认领。
-            如果你在名单里，花 30 秒认领一下，以后报名不用重填。
+            {tv('校友名录里已经导入了 {n} 位校友，其中 {m} 位还没认领。 如果你在名单里，花 30 秒认领一下，以后报名不用重填。', {
+              n: snapshot.people.length,
+              m: unclaimed,
+            })}
           </span>
           <button className="btn btn-primary btn-sm" data-testid="claim-open" onClick={() => setClaimOpen(true)}>{tr("认领我的资料")}</button>
         </div>
@@ -118,7 +121,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
               <div className="hero-num-label">{tr("已报名")}</div>
               <Progress value={stats.checkedIn} max={Math.max(stats.registered, 1)} />
               <div className="hero-foot">
-                已签到 {stats.checkedIn} 人 · 儿童 {stats.kids} 位
+                {tv('已签到 {a} 人 · 儿童 {b} 位', { a: stats.checkedIn, b: stats.kids })}
               </div>
             </>
           ) : (
@@ -140,7 +143,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
             </>
           ) : (
             <>
-              当前是<strong>{tr("演示数据")}</strong>（{stats.registered} 位虚构校友）。正式启用前，请到「后台 → 清空演示数据」。
+              {tv('当前是{d}位虚构校友）。正式启用前，请到「后台 → 清空演示数据」。', { d: stats.registered })}
             </>
           )}
         </div>

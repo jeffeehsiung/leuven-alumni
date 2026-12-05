@@ -75,13 +75,14 @@ function MatchRow({
         <span className="match-bar">
           <span className="match-fill" style={{ width: percent + '%' }} />
         </span>
-        <span className="match-num" title={'匹配分 ' + match.score}>{percent}</span>
+        <span className="match-num" title={tr('匹配分') + ' ' + match.score}>{percent}</span>
       </span>
     </button>
   )
 }
 
 export default function Cards({ go }: { go?: (tab: string) => void }) {
+  const { tv } = useI18n()
   const { lang } = useI18n()
   const { participants: all } = useApp()
   // 能看到自己（哪怕还在待确认），但推荐只用已确认的人
@@ -234,7 +235,7 @@ export default function Cards({ go }: { go?: (tab: string) => void }) {
 
         {!isSample && me.status !== 'confirmed' ? (
           <div className="notice">
-            你的报名还在<strong>{tr("等待确认")}</strong>，名片已经生成；确认后才会出现在名帖墙和推荐里。
+            {tv('你的报名还在{p}，名片已经生成；确认后才会出现在名帖墙和推荐里。', { p: tr('等待确认') })}
           </div>
         ) : null}
 
@@ -382,7 +383,7 @@ export default function Cards({ go }: { go?: (tab: string) => void }) {
               </button>
               <button className="btn btn-ghost" onClick={() => downloadVCard(active)}>{tr("导出 .vcf")}</button>
               <button className="btn btn-ghost" onClick={() => setFaceToFace(active)}>
-                面对面
+                {tr('面对面')}
               </button>
             </div>
           </div>

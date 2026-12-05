@@ -40,7 +40,7 @@ function daysUntil(dateStr: string): number {
 }
 
 export default function App() {
-  const { t, lang } = useI18n()
+  const { t, tv, lang } = useI18n()
   const [passOpen, setPassOpen] = useState(false)
   const [passInput, setPassInput] = useState('')
   const [passError, setPassError] = useState('')
@@ -162,7 +162,7 @@ export default function App() {
           >
             {ROLES.map((item) => (
               <option key={item} value={item}>
-                {t('视角：' + ROLE_LABEL[item])}
+                {tv('视角：{x}', { x: t(ROLE_LABEL[item]) })}
               </option>
             ))}
           </select>

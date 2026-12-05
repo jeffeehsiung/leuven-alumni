@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { tr } from '../i18n'
+import { tr, useI18n } from '../i18n'
 import { buildSeating, industryDiversityScore, type RoundPlan } from '../domain/seating'
 import { updateSettings, useApp } from '../app/store'
 import { confirmedParticipants } from '../app/selectors'
 import { Card, Empty, SectionHead } from '../ui'
 
 export default function Seating() {
+  const { tv } = useI18n()
   const { participants: all, settings } = useApp()
   const participants = confirmedParticipants(all)
   const [plans, setPlans] = useState<RoundPlan[]>([])
@@ -74,7 +75,7 @@ export default function Seating() {
 
         {overflow > 0 ? (
           <div className="notice notice-warn">
-            还有 <b>{overflow}</b> 人会没有座位，请增加桌数或每桌人数。
+            {tv('还有 {n} 人会没有座位，请增加桌数或每桌人数。', { n: overflow })}
           </div>
         ) : null}
       </Card>
@@ -86,19 +87,22 @@ export default function Seating() {
       ) : (
         <div className="stack">
           <div className="notice">
-            已生成 · {genAt} · 行业多样性指数 {diversity}%（越高越不容易「一桌全是同行」）
+            {tv('已生成 · {at} · 行业多样性指数 {d}%（越高越不容易「一桌全是同行」）', { at: genAt, d: diversity })}
           </div>
           {plans.map((plan) => (
             <Card className="pad" key={plan.round}>
-              <SectionHead title={'第 ' + plan.round + ' 轮'} desc={'共 ' + plan.tables.filter((t) => t.members.length > 0).length + ' 桌'} />
+              <SectionHead
+                title={tv('第 {n} 轮', { n: plan.round })}
+                desc={tv('共 {n} 桌', { n: plan.tables.filter((t) => t.members.length > 0).length })}
+              />
               <div className="table-grid">
                 {plan.tables
                   .filter((t) => t.members.length > 0)
                   .map((t) => (
                     <div className="table-card" key={t.table}>
                       <div className="table-head">
-                        <b>{t.table} 号桌</b>
-                        <span className="muted">{t.members.length} 人</span>
+                        <b>{tv('{n} 号桌', { n: t.table })}</b>
+                        <span className="muted">{tv('{n} 人', { n: t.members.length })}</span>
                       </div>
                       <ul className="table-members">
                         {t.members.map((m) => (

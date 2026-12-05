@@ -49,7 +49,7 @@ function EventCard({ event, onOpen }: { event: EventItem; onOpen: () => void }) 
 }
 
 export default function Events({ go }: { go: (id: string) => void }) {
-  const { lang } = useI18n()
+  const { lang, tv } = useI18n()
   const { events, participants, feedback, sponsors: allSponsors, settings } = useApp()
   const confirmedSponsors = allSponsors.filter(
     (item) => item.status === 'confirmed' || item.status === 'paid',
@@ -257,7 +257,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
                     {tr('打开百度网盘')}（{detail.recap.photoCount} {tr(tr('张照片'))}）
                   </a>
                   <button className="btn btn-sm btn-ghost" onClick={() => copyCode(detail.recap!.netdiskCode)}>
-                    {tr("提取码")} {detail.recap.netdiskCode} {copied ? '✓' : '· 复制'}
+                    {tr("提取码")} {detail.recap.netdiskCode} {copied ? '✓' : `· ${tr('复制')}`}
                   </button>
                 </div>
                 <div className="btn-row" style={{ marginTop: 14 }}>
@@ -572,15 +572,15 @@ export default function Events({ go }: { go: (id: string) => void }) {
                 if (!proposeForm.title.trim()) return
                 proposeEvent(proposeForm)
                 addNotification({
-                  channel: '活动发起',
-                  title: '新的活动提案：' + proposeForm.title,
-                  body: `${proposeForm.hostName || '匿名'} · ${proposeForm.kind} · ${proposeForm.date}`,
+                  channel: tr('活动发起'),
+                  title: tv('新的活动提案：{t}', { t: proposeForm.title }),
+                  body: `${proposeForm.hostName || tr('匿名')} · ${proposeForm.kind} · ${proposeForm.date}`,
                   ok: true,
                 })
                 setProposeDone(true)
               }}
             >
-              提交给理事会
+              {tr('提交给理事会')}
             </button>
           </div>
         )}
@@ -666,7 +666,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
               disabled={!sponsorForm.company.trim() || !contactLooksValid(sponsorForm.contact)}
               onClick={submitSponsor}
             >
-              提交意向
+              {tr('提交意向')}
             </button>
           </div>
         )}
@@ -767,7 +767,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
 
             <div className="btn-row">
               <button className="btn btn-primary" onClick={submitReview}>{tr("提交反馈")}</button>
-              <span className="muted small">已有 {feedback.length} 条反馈</span>
+              <span className="muted small">{tv('已有 {n} 条反馈', { n: feedback.length })}</span>
             </div>
           </div>
         )}

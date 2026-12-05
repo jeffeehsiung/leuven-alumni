@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { tr } from '../i18n'
+import { tr, useI18n } from '../i18n'
 import { useApp, claimPerson } from '../app/store'
 import { INDUSTRIES, NEED_TYPES } from '../domain/config'
 import type { PersonRecord } from '../domain/models'
@@ -16,6 +16,7 @@ export default function ClaimProfile({
   open: boolean
   onClose: () => void
 }) {
+  const { tv } = useI18n()
   const { people } = useApp()
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<PersonRecord | null>(null)
@@ -84,14 +85,13 @@ export default function ClaimProfile({
       {done ? (
         <div className="stack center">
           <div className="success-mark">✓</div>
-          <h3>{done}，资料已认领</h3>
+          <h3>{tv('{a}，资料已认领', { a: done })}</h3>
           <p className="muted small">{tr("以后报名活动时，搜自己就能直接带出这些信息。")}</p>
         </div>
       ) : !picked ? (
         <div className="stack">
           <p className="muted small">
-            校友会从微信群里导入了成员名单。搜一下有没有你，认领后补上微信号，
-            以后报名不用重填。
+            {tr('校友会从微信群里导入了成员名单。搜一下有没有你，认领后补上微信号， 以后报名不用重填。')}
           </p>
           <Field label={tr("搜你自己")} hint={tr("姓名、届别、公司都行")}>
             <input
@@ -114,7 +114,7 @@ export default function ClaimProfile({
                   {person.claimedAt ? <span className="tag tag-green" style={{ marginLeft: 8 }}>{tr("已认领")}</span> : null}
                 </span>
                 <span className="muted small">
-                  {person.cohort || '—'} 届 · {person.company || person.industry}
+                  {tv('{c} 届 · {rest}', { c: person.cohort || '—', rest: person.company || tr(person.industry) })}
                 </span>
               </button>
             ))}
@@ -123,8 +123,10 @@ export default function ClaimProfile({
       ) : (
         <div className="stack">
           <div className="notice">
-            正在认领：<b>{picked.name}</b>（{picked.cohort || '届别未知'} 届）。
-            不是你？点下面的「换一个人」。
+            {tv('正在认领：{name}（{c} 届）。 不是你？点下面的「换一个人」。', {
+              name: picked.name,
+              c: picked.cohort || tr('届别未知'),
+            })}
           </div>
 
           <Field label={tr("微信号")} required hint={tr("用来确认这行是你，不对外展示")}>
@@ -186,7 +188,7 @@ export default function ClaimProfile({
 
           <div className="btn-row">
             <button className="btn btn-primary" data-testid="claim-save" onClick={save}>
-              认领并保存
+              {tr('认领并保存')}
             </button>
             <button className="btn btn-ghost" onClick={() => { setPicked(null); setError('') }}>{tr("换一个人")}</button>
           </div>

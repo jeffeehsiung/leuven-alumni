@@ -140,8 +140,7 @@ export default function Stats() {
       <Card className="pad">
         <SectionHead title={tr("隐私说明")} desc={tr("这一页对所有角色开放，包括还没报名的观察者。")} />
         <p className="muted small">
-          只展示姓名、行业和汇总数字。邮箱、微信、公司全名不会出现在这里；
-          想看完整名片请到「名帖墙」或「电子名片」，那里也只会显示本人授权过的字段。
+          {tr('只展示姓名、行业和汇总数字。邮箱、微信、公司全名不会出现在这里； 想看完整名片请到「名帖墙」或「电子名片」，那里也只会显示本人授权过的字段。')}
         </p>
         <div className="tag-row">
           <Tag color="gray">{tr("不含联系方式")}</Tag>

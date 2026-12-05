@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { tr } from '../i18n'
+import { tr, useI18n } from '../i18n'
 import {
   clearDemo, confirmParticipant, deleteParticipant, importState,
   rejectParticipant, resetToDemo, setSponsorStatus, updateEventRecap,
@@ -13,6 +13,7 @@ import { download, participantsToCSV, suggestionsToCSV, todayStamp } from '../da
 import { Card, Field, SectionHead } from '../ui'
 
 export default function Admin() {
+  const { tv } = useI18n()
   const state = useApp()
   const { settings, participants, needs, suggestions } = state
   const { feedback, sponsors, notifications } = state
@@ -119,7 +120,7 @@ export default function Admin() {
           data-testid="roster-text"
           value={rosterText}
           onChange={(e) => setRosterText(e.target.value)}
-          placeholder={'每行一个人，例如：\n张伟 2012 半导体 华虹\n李雷-2015-生物医药-某某资本\n12级 韩梅梅 微电子'}
+          placeholder={tr('每行一个人，例如：\n张伟 2012 半导体 华虹\n李雷-2015-生物医药-某某资本\n12级 韩梅梅 微电子')}
         />
         <div className="btn-row" style={{ marginTop: 10 }}>
           <button
@@ -179,7 +180,7 @@ export default function Admin() {
           desc={tr("没有微信号的人，同名同届时会撞成一个人。补上就不用担心了。")}
           action={
             <span className="muted small">
-              共 {state.people.length} 人 · 缺微信号 {missingWechat.length} 人
+              {tv('共 {a} 人 · 缺微信号 {b} 人', { a: state.people.length, b: missingWechat.length })}
             </span>
           }
         />
@@ -217,7 +218,7 @@ export default function Admin() {
                         onClick={() => {
                           const result = setPersonWechat(person.id, wechatDraft[person.id] ?? '')
                           if (!result.ok) {
-                            setWechatError({ ...wechatError, [person.id]: result.error ?? '保存失败' })
+                            setWechatError({ ...wechatError, [person.id]: result.error ?? tr('保存失败') })
                             return
                           }
                           setWechatError({ ...wechatError, [person.id]: '' })
@@ -231,7 +232,7 @@ export default function Admin() {
             </table>
             {missingWechat.length > 40 ? (
               <p className="muted small" style={{ marginTop: 8 }}>
-                还有 {missingWechat.length - 40} 人没显示，补完这批再刷新即可。
+                {tv('还有 {n} 人没显示，补完这批再刷新即可。', { n: missingWechat.length - 40 })}
               </p>
             ) : null}
           </div>
@@ -264,7 +265,7 @@ export default function Admin() {
                   <td>{p.checkedInAt ? '✓' : '—'}</td>
                   <td>
                     <button className="btn btn-sm btn-danger" onClick={() => {
-                      if (window.confirm('确定删除 ' + p.name + '？')) deleteParticipant(p.id)
+                      if (window.confirm(tr('确定删除') + ' ' + p.name + '?')) deleteParticipant(p.id)
                     }}>{tr("删除")}</button>
                   </td>
                 </tr>
@@ -334,7 +335,7 @@ export default function Admin() {
               data-testid="recap-save"
               onClick={() => {
                 updateEventRecap(recapId, recapDraft)
-                setSavedHint('已保存，校友端立即可见')
+                setSavedHint(tr('已保存，校友端立即可见'))
                 setTimeout(() => setSavedHint(''), 3000)
               }}
             >{tr("保存回顾")}</button>
@@ -348,14 +349,14 @@ export default function Admin() {
           <SectionHead
             title={tr("待确认报名")}
             desc={tr("确认后才会进入名帖墙、换桌与匹配。拒绝的记录会保留，便于回溯。")}
-            action={<span className="tag tag-amber">{pending.length} 人待处理</span>}
+            action={<span className="tag tag-amber">{tv('{n} 人待处理', { n: pending.length })}</span>}
           />
           <div className="list">
             {pending.map((person) => (
               <div className="list-row" key={person.id}>
                 <span className="code-chip">{person.code}</span>
                 <div className="row-main">
-                  <div className="row-title">{person.name} · {person.cohort} 届</div>
+                  <div className="row-title">{tv('{name} · {cohort} 届', { name: person.name, cohort: person.cohort })}</div>
                   <div className="row-sub">{person.title || '—'} @ {person.company || '—'} · {person.industry}</div>
                 </div>
                 <button className="btn btn-sm btn-primary" data-testid="admin-confirm" onClick={() => confirmParticipant(person.id)}>{tr("确认")}</button>
@@ -382,7 +383,7 @@ export default function Admin() {
                     setInviteCopied(true)
                     setTimeout(() => setInviteCopied(false), 1600)
                   } catch {
-                    window.prompt('手动复制：', text)
+                    window.prompt(tr('手动复制：'), text)
                   }
                 }}
               >
@@ -406,11 +407,15 @@ export default function Admin() {
                     <span className="dot dot-ok" />
                     <div className="row-main">
                       <div className="row-title">
-                        目标 {item.goalScore}/5 · 破冰 {item.icebreakScore}/5 · 交友 {item.circleScore}/5 ·
-                        {' '}{item.businessDeal === 'yes' ? '已促成合作' : item.businessDeal === 'maybe' ? '有苗头' : '暂无合作'}
+                        {tv('目标 {g}/5 · 破冰 {i}/5 · 交友 {c}/5 · ', {
+                          g: item.goalScore,
+                          i: item.icebreakScore,
+                          c: item.circleScore,
+                        })}
+                        {item.businessDeal === 'yes' ? tr('已促成合作') : item.businessDeal === 'maybe' ? tr('有苗头') : tr('暂无合作')}
                       </div>
-                      {item.canHelp ? <div className="row-sub">可被帮助的方式：{item.canHelp}</div> : null}
-                      {item.suggestion ? <div className="row-sub">建议：{item.suggestion}</div> : null}
+                      {item.canHelp ? <div className="row-sub">{tv('可被帮助的方式：{t}', { t: item.canHelp })}</div> : null}
+                      {item.suggestion ? <div className="row-sub">{tv('建议：{t}', { t: item.suggestion })}</div> : null}
                     </div>
                   </div>
                 ))}
@@ -427,8 +432,11 @@ export default function Admin() {
             desc={tr("从「待联系」到「已打款」，每一步都有人负责、有记录。")}
             action={
               <span className="muted">
-                {sponsors.length} 条 · 意向合计 ¥{sponsors.reduce((sum, item) => sum + (item.amount ?? 0), 0).toLocaleString('zh-CN')}
-                {' · '}已打款 ¥{sponsors.filter((i) => i.status === 'paid').reduce((sum, item) => sum + (item.amount ?? 0), 0).toLocaleString('zh-CN')}
+                {tv('{n} 条 · 意向合计 ¥{a} · 已打款 ¥{b}', {
+                  n: sponsors.length,
+                  a: sponsors.reduce((sum, item) => sum + (item.amount ?? 0), 0).toLocaleString('zh-CN'),
+                  b: sponsors.filter((i) => i.status === 'paid').reduce((sum, item) => sum + (item.amount ?? 0), 0).toLocaleString('zh-CN'),
+                })}
               </span>
             }
           />
@@ -488,7 +496,7 @@ export default function Admin() {
                   addSponsor({
                     company: manual.company.trim(),
                     contact: manual.contact.trim(),
-                    message: '后台手动录入',
+                    message: tr('后台手动录入'),
                     amount,
                     tier: sponsorBand(amount).name,
                     logoUrl: manual.logoUrl.trim(),
@@ -556,7 +564,7 @@ export default function Admin() {
             </div>
           )}
           <p className="muted small" style={{ marginTop: 10 }}>
-            「已打款」后，请到「记账」页补一笔收入，意向与实际到账分开记。
+            {tr('「已打款」后，请到「记账」页补一笔收入，意向与实际到账分开记。')}
           </p>
         </Card>
       ) : null}
@@ -565,7 +573,7 @@ export default function Admin() {
         <SectionHead
           title={tr("通知日志")}
           desc={tr("报名、赞助、反馈都会在这里留痕。接了企业微信 webhook 就会同时推到群里。")}
-          action={<span className="muted">{notifications.length} 条</span>}
+          action={<span className="muted">{notifications.length} {tr('条')}</span>}
         />
         {notifications.length === 0 ? (
           <div className="empty">{tr("还没有通知。提交一次报名就会看到。")}</div>
@@ -595,9 +603,9 @@ export default function Admin() {
           <button
             className="btn btn-danger"
             onClick={() => {
-              if (window.confirm('清空本场活动的报名、需求、建议与赞助？校友名录会保留，此操作不可撤销。')) {
+              if (window.confirm(tr('清空本场活动的报名、需求、建议与赞助？校友名录会保留，此操作不可撤销。'))) {
                 clearDemo()
-                setMsg('已清空，现在是干净的活动数据。')
+                setMsg(tr('已清空，现在是干净的活动数据。'))
               }
             }}
           >

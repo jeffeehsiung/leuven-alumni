@@ -180,7 +180,7 @@ export default function Feedback() {
                       {s.text}
                     </div>
                     <div className="row-sub">
-                      {s.anonymous ? '匿名校友' : s.author || '未署名'} ·{' '}
+                      {s.anonymous ? tr('匿名校友') : s.author || tr('未署名')} ·{' '}
                       {new Date(s.createdAt).toLocaleDateString('zh-CN')}
                     </div>
 
@@ -211,7 +211,7 @@ export default function Feedback() {
                               setDraft('')
                             }}
                           >
-                            保存回复
+                            {tr('保存回复')}
                           </button>
                           <select
                             className="input input-sm"

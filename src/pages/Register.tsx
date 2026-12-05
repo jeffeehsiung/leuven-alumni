@@ -271,9 +271,9 @@ export default function Register({ go }: { go: (id: string) => void }) {
       <div className="stack">
         <Card className="pad center">
           <div className="success-mark">✓</div>
-          <h2>{done.status === 'waitlisted' ? '已进入候补名单' : '登记成功，电子名片已生成'}</h2>
+          <h2>{done.status === 'waitlisted' ? tr('已进入候补名单') : tr('登记成功，电子名片已生成')}</h2>
           <p className="muted">
-            名片已经生成，可保存到通讯录，也可以随时在「电子名片」页查看。
+            {tr('名片已经生成，可保存到通讯录，也可以随时在「电子名片」页查看。')}
           </p>
           {mailState ? (
             <div className={mailState.ok ? 'notice' : 'notice notice-warn'} style={{ textAlign: 'left' }}>
@@ -294,11 +294,11 @@ export default function Register({ go }: { go: (id: string) => void }) {
                   setCopied(true)
                   setTimeout(() => setCopied(false), 1500)
                 } catch {
-                  window.prompt('手动复制：', toCardText(done))
+                  window.prompt(tr('手动复制：'), toCardText(done))
                 }
               }}
             >
-              {copied ? '已复制 ✓' : '复制名片文本'}
+              {copied ? tr('已复制 ✓') : tr('复制名片文本')}
             </button>
             <button className="btn btn-ghost btn-sm" onClick={() => downloadVCard(done)}>{tr("导出 .vcf")}</button>
             <button className="btn btn-ghost btn-sm" onClick={() => window.print()}>{tr("打印 / 存为 PDF")}</button>
@@ -315,7 +315,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
                 <div className="success-match-row" key={person.id}>
                   <b>{person.name}</b>
                   <span className="muted"> {person.title || person.companyStage} </span>
-                  <span className="tag tag-green">{match.reasons[0] ?? '同行业'}</span>
+                  <span className="tag tag-green">{match.reasons[0] ?? tr('同行业')}</span>
                 </div>
               ))}
             </div>
@@ -350,7 +350,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
                   <button key={person.id} className="lookup-hit" onClick={() => claim(person)}>
                     <span className="lookup-name">{person.name}</span>
                     <span className="muted small">
-                      {person.cohort || '—'} 届 · {person.company || person.industry}
+                      {tv('{c} 届 · {rest}', { c: person.cohort || '—', rest: person.company || tr(person.industry) })}
                     </span>
                   </button>
                 ))}
@@ -358,7 +358,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
             ) : null}
             {claimed ? (
               <div className="notice" style={{ marginTop: 10 }}>
-                已带出 {claimed} 的资料，确认或修改后提交即可，不用重新填。
+                {tv('已带出{name}的资料，确认或修改后提交即可，不用重新填。', { name: claimed })}
               </div>
             ) : null}
           </div>

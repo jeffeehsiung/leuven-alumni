@@ -288,7 +288,7 @@ export default function PosterStudio({
                   setCopied(true)
                   setTimeout(() => setCopied(false), 1500)
                 } catch {
-                  window.prompt('复制报名链接：', url)
+                  window.prompt(tr('复制报名链接：'), url)
                 }
               }}
             >

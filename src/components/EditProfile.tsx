@@ -75,8 +75,8 @@ export default function EditProfile({
     <Modal open={open} onClose={onClose} title={tr("编辑我的信息")} wide>
       <div className="stack">
         <p className="muted small">
-          改完立刻生效，名帖墙、匹配推荐和需求墙都会跟着更新。编号和报名状态不在这里改。
-          {needs.some((item) => item.authorId === person.id) ? '（你在需求墙上的帖子会同步更新）' : ''}
+          {tr('改完立刻生效，名帖墙、匹配推荐和需求墙都会跟着更新。编号和报名状态不在这里改。')}
+          {needs.some((item) => item.authorId === person.id) ? tr('（你在需求墙上的帖子会同步更新）') : ''}
         </p>
 
         <div className="form-grid">

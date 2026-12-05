@@ -105,7 +105,7 @@ export default function Wall() {
                     </div>
                   </div>
                 </div>
-                <div className="person-meta">{p.consent.publishCompany ? p.company || '—' : '公司未公开'}</div>
+                <div className="person-meta">{p.consent.publishCompany ? p.company || '—' : tr('公司未公开')}</div>
                 <div className="tag-row">
                   {p.consent.publishIndustry ? <span className="tag tag-blue">{tr(p.industry)}</span> : null}
                   {p.keywords.slice(0, 3).map((k) => (
@@ -153,7 +153,7 @@ export default function Wall() {
             </div>
             <div className="kv">
               <span>{tr("公司")}</span>
-              <b>{active.consent.publishCompany ? active.company || '—' : '未公开'}</b>
+              <b>{active.consent.publishCompany ? active.company || '—' : tr('未公开')}</b>
             </div>
             <div className="kv">
               <span>{tr("行业")}</span>
@@ -165,7 +165,7 @@ export default function Wall() {
             </div>
             <div className="kv">
               <span>{tr("需求")}</span>
-              <b>{active.needText || '未填写'}</b>
+              <b>{active.needText || tr('未填写')}</b>
             </div>
             <div className="kv">
               <span>{tr("愿贡献")}</span>
@@ -173,7 +173,7 @@ export default function Wall() {
                 {active.contrib?.types?.length
                   ? active.contrib.types.join(' / ') +
                     (active.contrib.form ? ' · ' + active.contrib.form : '')
-                  : '未填写'}
+                  : tr('未填写')}
               </b>
             </div>
             {active.contrib?.note ? (
@@ -184,7 +184,7 @@ export default function Wall() {
             ) : null}
             <div className="kv">
               <span>{tr("联系方式")}</span>
-              <b>{active.consent.publishContact ? active.contact || '—' : '未授权公开'}</b>
+              <b>{active.consent.publishContact ? active.contact || '—' : tr('未授权公开')}</b>
             </div>
             <div className="btn-row">
               <button className="btn btn-primary" onClick={() => toggleStar(active.id)}>
@@ -192,7 +192,7 @@ export default function Wall() {
               </button>
               {active.consent.publishContact && active.contact ? (
                 <button className="btn btn-ghost" onClick={() => copyContact(active.contact)}>
-                  {copied ? tr('已复制') : '复制联系方式'}
+                  {copied ? tr('已复制') : tr('复制联系方式')}
                 </button>
               ) : null}
             </div>
