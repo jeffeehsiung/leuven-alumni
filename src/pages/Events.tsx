@@ -5,6 +5,7 @@ import {
 } from '../app/store'
 import { parseEventText, type ParsedEvent } from '../domain/importEvent'
 import { recognizeImage } from '../data/ocr'
+import { importEventFromUrl } from '../data/importUrl'
 import { DEAL_OPTIONS, EVENT_KINDS, ROLE_LABEL, SCORE_LABELS, SPONSOR_AMOUNTS, sponsorBand } from '../domain/config'
 import type { EventItem } from '../domain/models'
 import { useRole } from '../app/roles'
@@ -66,6 +67,8 @@ export default function Events({ go }: { go: (id: string) => void }) {
   const [draft, setDraft] = useState({ title: '', date: '', venue: '', capacity: 40, kind: '年度聚会', summary: '' })
   const [created, setCreated] = useState('')
   const [importError, setImportError] = useState('')
+  const [importUrl, setImportUrl] = useState('')
+  const [urlBusy, setUrlBusy] = useState(false)
   const [proposeForm, setProposeForm] = useState({
     title: '', date: '', venue: '', capacity: 20, kind: '行业沙龙', summary: '', hostName: '', hostContact: '',
   })
@@ -265,7 +268,65 @@ export default function Events({ go }: { go: (id: string) => void }) {
               把海报上的文字粘进来，或者直接上传海报图片。识别后所有字段都能改，不会直接上架。
             </p>
 
-            <Field label="① 粘贴文字（从海报或聊天记录里复制）">
+            <Field label="① 粘贴活动链接" hint="目前支持活动行（huodongxing.com）">
+              <div className="url-import">
+                <input
+                  className="input"
+                  data-testid="import-url"
+                  value={importUrl}
+                  onChange={(e) => setImportUrl(e.target.value)}
+                  placeholder="https://www.huodongxing.com/event/..."
+                />
+                <button
+                  className="btn btn-ghost"
+                  data-testid="import-url-run"
+                  disabled={urlBusy || !importUrl.trim()}
+                  onClick={async () => {
+                    setImportError('')
+                    setUrlBusy(true)
+                    const result = await importEventFromUrl(importUrl.trim())
+                    setUrlBusy(false)
+                    if (!result.ok) {
+                      setImportError(result.error)
+                      return
+                    }
+                    const d = result.draft
+                    setParsed({
+                      title: d.title,
+                      date: d.date,
+                      time: d.time,
+                      venue: d.venue,
+                      price: d.price,
+                      capacity: d.capacity,
+                      kind: '年度聚会',
+                      summary: d.summary,
+                      hits: ['标题', '日期', '时间', '地点', '人数', '票价'].filter((_, i) =>
+                        [d.title, d.date, d.time, d.venue, d.capacity, d.price][i],
+                      ),
+                    })
+                    setDraft({
+                      title: d.title,
+                      date: d.date,
+                      venue: d.venue,
+                      capacity: d.capacity || 40,
+                      kind: '年度聚会',
+                      summary: [
+                        d.time && `时间 ${d.time}${d.endTime ? '-' + d.endTime : ''}`,
+                        d.price && `¥${d.price}`,
+                        d.registered && `对方已报名 ${d.registered} 人`,
+                        d.summary,
+                      ]
+                        .filter(Boolean)
+                        .join(' · '),
+                    })
+                  }}
+                >
+                  {urlBusy ? '抓取中…' : '从链接识别'}
+                </button>
+              </div>
+            </Field>
+
+            <Field label="② 粘贴文字（从海报或聊天记录里复制）">
               <textarea
                 className="input textarea"
                 rows={5}
@@ -276,7 +337,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
               />
             </Field>
 
-            <Field label="② 或者上传海报图片" hint="识别在本机完成，图片不会上传">
+            <Field label="③ 或者上传海报图片" hint="识别在本机完成，图片不会上传">
               <input
                 className="input"
                 type="file"

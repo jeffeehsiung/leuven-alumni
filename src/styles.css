@@ -989,3 +989,7 @@ select.input {
 /* ---------------- 智能导入 ---------------- */
 .import-preview { margin-top: 6px; padding-top: 16px; border-top: 1px dashed var(--hairline-strong); }
 .import-hits { font-size: 12.5px; color: #17603f; background: rgba(31,122,85,.09); border-radius: 10px; padding: 7px 12px; margin-bottom: 14px; }
+.url-import { display: flex; gap: 10px; align-items: center; }
+.url-import .input { flex: 1; }
+.url-import .btn { flex: none; white-space: nowrap; }
+@media (max-width: 620px) { .url-import { flex-direction: column; align-items: stretch; } }
