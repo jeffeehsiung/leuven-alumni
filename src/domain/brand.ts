@@ -20,6 +20,8 @@ export const KU_LEUVEN = {
   orange: '#bc6e00',
   yellow: '#bc8f00',
   red: '#ff4422',
+  /** 微信公众号名称，海报页脚用 */
+  wechat: '鲁汶华东校友会',
   /** 正文灰（模板里的正文色） */
   text: '#223040',
   muted: '#697585',

@@ -6,9 +6,24 @@ interface Props {
   readonly open: boolean
   readonly onClose: () => void
   readonly event: PosterEvent & { readonly slug: string }
+  /** 已确认 / 已打款的赞助商（Logo 会印在海报上） */
+  readonly sponsors: ReadonlyArray<{ readonly name: string; readonly logoUrl: string }>
 }
 
-export default function PosterStudio({ open, onClose, event }: Props) {
+const loadLogo = (url: string): Promise<HTMLImageElement | null> =>
+  new Promise((resolve) => {
+    if (!url) return resolve(null)
+    const image = new Image()
+    // 跨域图片必须带 crossOrigin，否则画上 canvas 会污染，导出 PNG 直接抛错
+    image.crossOrigin = 'anonymous'
+    image.onload = () => resolve(image)
+    image.onerror = () => resolve(null)
+    image.src = url
+    // 对方服务器不返回 CORS 头时，4 秒后放弃，退化成文字
+    setTimeout(() => resolve(null), 4000)
+  })
+
+export default function PosterStudio({ open, onClose, event, sponsors }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [styleId, setStyleId] = useState(POSTER_STYLES[0].id)
   const [ready, setReady] = useState(false)
@@ -34,8 +49,20 @@ export default function PosterStudio({ open, onClose, event }: Props) {
       const qr = document.createElement('canvas')
       await QRCode.toCanvas(qr, url, { width: 600, margin: 1 })
 
+      const loaded = await Promise.all(
+        sponsors.map(async (sponsor) => ({
+          name: sponsor.name,
+          image: await loadLogo(sponsor.logoUrl),
+        })),
+      )
+
       if (cancelled) return
-      renderPoster(canvas, { event, url, style: getPosterStyle(styleId), qr })
+      renderPoster(canvas, {
+        event: { ...event, sponsors: loaded },
+        url,
+        style: getPosterStyle(styleId),
+        qr,
+      })
       setReady(true)
     }
 
@@ -43,7 +70,7 @@ export default function PosterStudio({ open, onClose, event }: Props) {
     return () => {
       cancelled = true
     }
-  }, [open, styleId, event, url])
+  }, [open, styleId, event, url, sponsors])
 
   const download = () => {
     const canvas = canvasRef.current

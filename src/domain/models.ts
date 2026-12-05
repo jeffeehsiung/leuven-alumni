@@ -149,6 +149,8 @@ export interface SponsorInquiry {
   readonly contact: string
   readonly tier: string
   readonly amount: number
+  /** 赞助商 Logo 图片地址（可选），确认后会出现在活动海报上 */
+  readonly logoUrl: string
   readonly status: SponsorStatus
   readonly followUpNote: string
   readonly updatedAt: string

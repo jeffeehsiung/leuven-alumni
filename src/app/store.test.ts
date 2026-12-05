@@ -134,13 +134,13 @@ describe('容量与候补', () => {
 describe('赞助跟进', () => {
   it('新意向默认是「待联系」', async () => {
     const { store } = await makeStore()
-    store.addSponsor({ company: '测试资本', contact: 'wx', message: '', amount: 500, tier: '支持者' })
+    store.addSponsor({ company: '测试资本', contact: 'wx', message: '', amount: 500, tier: '支持者', logoUrl: '' })
     expect(store.getSnapshot().sponsors[0].status).toBe('new')
   })
 
   it('状态可以流转到已打款，并记录备注与时间', async () => {
     const { store } = await makeStore()
-    store.addSponsor({ company: '测试资本', contact: '', message: '', amount: 1000, tier: '伙伴' })
+    store.addSponsor({ company: '测试资本', contact: '', message: '', amount: 1000, tier: '伙伴', logoUrl: 'https://example.com/logo.png' })
     const id = store.getSnapshot().sponsors[0].id
     store.setSponsorStatus(id, 'contacted')
     expect(store.getSnapshot().sponsors[0].status).toBe('contacted')

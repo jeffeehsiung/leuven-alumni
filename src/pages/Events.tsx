@@ -39,7 +39,10 @@ function EventCard({ event, onOpen }: { event: EventItem; onOpen: () => void }) 
 }
 
 export default function Events({ go }: { go: (id: string) => void }) {
-  const { events, participants, feedback } = useApp()
+  const { events, participants, feedback, sponsors: allSponsors } = useApp()
+  const confirmedSponsors = allSponsors.filter(
+    (item) => item.status === 'confirmed' || item.status === 'paid',
+  )
   const role = useRole()
   const [detail, setDetail] = useState<EventItem | null>(null)
   const [reviewFor, setReviewFor] = useState<EventItem | null>(null)
@@ -47,7 +50,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
   const [copied, setCopied] = useState(false)
   const [sponsorAmount, setSponsorAmount] = useState<number>(500)
   const [customAmount, setCustomAmount] = useState('')
-  const [sponsorForm, setSponsorForm] = useState({ company: '', contact: '', message: '' })
+  const [sponsorForm, setSponsorForm] = useState({ company: '', contact: '', message: '', logoUrl: '' })
   const [sponsorDone, setSponsorDone] = useState(false)
   const [reviewForm, setReviewForm] = useState({
     attended: true,
@@ -104,6 +107,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
       message: sponsorForm.message.trim(),
       amount: effectiveAmount,
       tier: band.name,
+      logoUrl: sponsorForm.logoUrl.trim(),
     })
     addNotification({
       channel: '赞助意向',
@@ -261,6 +265,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
       <PosterStudio
         open={posterFor !== null}
         onClose={() => setPosterFor(null)}
+        sponsors={confirmedSponsors.map((item) => ({ name: item.company, logoUrl: item.logoUrl }))}
         event={{
           slug: posterFor?.slug ?? '',
           title: posterFor?.title ?? '',
@@ -594,6 +599,15 @@ export default function Events({ go }: { go: (id: string) => void }) {
             </Field>
             <Field label="联系人（微信 / 邮箱）">
               <input className="input" value={sponsorForm.contact} onChange={(e) => setSponsorForm({ ...sponsorForm, contact: e.target.value })} />
+            </Field>
+            <Field label="公司 Logo 图片地址" hint="可选。确认后会出现在活动海报上，建议正方形 PNG，背景透明">
+              <input
+                className="input"
+                data-testid="sponsor-logo"
+                value={sponsorForm.logoUrl}
+                onChange={(e) => setSponsorForm({ ...sponsorForm, logoUrl: e.target.value })}
+                placeholder="https://..."
+              />
             </Field>
             <Field label="想支持什么">
               <textarea className="input textarea" rows={2} value={sponsorForm.message} onChange={(e) => setSponsorForm({ ...sponsorForm, message: e.target.value })} />

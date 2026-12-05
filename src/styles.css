@@ -1010,3 +1010,7 @@ select.input {
   .poster-studio { grid-template-columns: 1fr; }
   .poster-controls { order: -1; }
 }
+
+.sponsor-cell { display: inline-flex; align-items: center; gap: 8px; }
+.sponsor-thumb { width: 26px; height: 26px; border-radius: 6px; object-fit: contain; background: #fff; box-shadow: inset 0 0 0 1px var(--hairline); }
+.sponsor-thumb-empty { display: inline-grid; place-items: center; font-size: 9px; color: var(--muted); }

@@ -83,6 +83,7 @@ export function migrateSnapshot(raw: unknown, fallback: () => AppSnapshot): AppS
     sponsors: Array.isArray(raw.sponsors)
       ? (raw.sponsors as AppSnapshot['sponsors']).map((item) => ({
           ...item,
+          logoUrl: typeof item.logoUrl === 'string' ? item.logoUrl : '',
           status: item.status ?? 'new',
           followUpNote: item.followUpNote ?? '',
           updatedAt: item.updatedAt ?? item.createdAt,

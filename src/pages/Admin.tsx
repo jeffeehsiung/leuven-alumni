@@ -326,7 +326,16 @@ export default function Admin() {
                 <tbody>
                   {sponsors.map((item) => (
                     <tr key={item.id}>
-                      <td>{item.company}</td>
+                      <td>
+                        <span className="sponsor-cell">
+                          {item.logoUrl ? (
+                            <img className="sponsor-thumb" src={item.logoUrl} alt="" loading="lazy" />
+                          ) : (
+                            <span className="sponsor-thumb sponsor-thumb-empty">无图</span>
+                          )}
+                          {item.company}
+                        </span>
+                      </td>
                       <td className="ledger-in">¥{(item.amount ?? 0).toLocaleString('zh-CN')}</td>
                       <td><span className="tag tag-gray">{item.tier}</span></td>
                       <td className="mono">{item.contact || '—'}</td>

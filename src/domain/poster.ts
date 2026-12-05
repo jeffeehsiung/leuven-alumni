@@ -17,6 +17,8 @@ export interface PosterEvent {
   readonly host: string
   readonly time?: string
   readonly summary?: string
+  /** 已确认/已打款的赞助商，logo 加载失败时 image 为 null，退化成文字 */
+  readonly sponsors?: ReadonlyArray<{ name: string; image: HTMLImageElement | null }>
 }
 
 import { KU_LEUVEN } from './brand'
@@ -298,6 +300,44 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
     })
   }
 
+  // 赞助商 Logo：统一放在右上角。
+  // 放在正文中间会跟简介打架（简介长短不定），右上角永远有空位。
+  const sponsors = event.sponsors ?? []
+  if (sponsors.length > 0) {
+    const inBand = Boolean(style.layout)
+    const logoBox = inBand ? 88 : 76
+    const gap = 14
+    const list = sponsors.slice(0, 4)
+    const totalWidth = list.length * logoBox + (list.length - 1) * gap
+    let cursorX = width - pad - totalWidth
+    const boxY = inBand ? 104 : 96
+
+    for (const sponsor of list) {
+      ctx.fillStyle = 'rgba(255,255,255,0.94)'
+      ctx.beginPath()
+      ctx.roundRect(cursorX, boxY, logoBox, logoBox, 14)
+      ctx.fill()
+
+      if (sponsor.image) {
+        const inset = 12
+        ctx.save()
+        ctx.beginPath()
+        ctx.roundRect(cursorX + inset, boxY + inset, logoBox - inset * 2, logoBox - inset * 2, 8)
+        ctx.clip()
+        ctx.drawImage(sponsor.image, cursorX + inset, boxY + inset, logoBox - inset * 2, logoBox - inset * 2)
+        ctx.restore()
+      } else {
+        ctx.fillStyle = inBand ? '#123c75' : style.ink
+        ctx.font = `600 18px ${style.bodyFont}`
+        ctx.textAlign = 'center'
+        const label = sponsor.name.length > 4 ? sponsor.name.slice(0, 4) : sponsor.name
+        ctx.fillText(label, cursorX + logoBox / 2, boxY + logoBox / 2 + 6)
+        ctx.textAlign = 'left'
+      }
+      cursorX += logoBox + gap
+    }
+  }
+
   // 二维码区
   const qrSize = 300
   const qrY = height - 300 - qrSize / 2
@@ -331,6 +371,6 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
   ctx.font = `500 24px ${style.bodyFont}`
   ctx.fillText(event.host || '鲁汶大学上海校友会', pad, height - 84)
   ctx.textAlign = 'right'
-  ctx.fillText('kuleuven.sh', width - pad, height - 84)
+  ctx.fillText(`微信公众号 · ${KU_LEUVEN.wechat}`, width - pad, height - 84)
   ctx.textAlign = 'left'
 }
