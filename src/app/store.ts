@@ -306,6 +306,65 @@ export class AppStore {
     return event
   }
 
+  /**
+   * 批量导入校友（微信群备注 / 名单截图 OCR）。
+   * 走和报名同一条写入路径，所以编号仍由数据库原子分配。
+   */
+  async importRoster(
+    entries: readonly { name: string; cohort: string; industry: string; company: string }[],
+  ): Promise<{ created: number; failed: number }> {
+    const created: Participant[] = []
+    const newNeeds: NeedPost[] = []
+    let failed = 0
+
+    for (const entry of entries) {
+      const input: RegisterInput = {
+        name: entry.name,
+        cohort: entry.cohort,
+        program: '',
+        title: '',
+        company: entry.company,
+        companyStage: '大型企业',
+        isFounder: false,
+        hasStartupIdea: false,
+        startupIdeaNote: '',
+        city: '上海',
+        industry: entry.industry,
+        keywords: '',
+        interests: { bizCollab: [], bizEvent: [], socialCollab: [], socialEvent: [] },
+        needTypes: [],
+        needText: '',
+        contact: '',
+        email: '',
+        kids: 0,
+        dietary: '',
+        contrib: { types: [], form: '', note: '' },
+        consent: { publishIndustry: false, publishCompany: false, publishContact: false },
+      }
+      try {
+        const person = this.repository.createParticipant
+          ? await this.repository.createParticipant({ ...input, keywords: '' })
+          : this.buildParticipant({
+              ...input,
+              industry: input.industry as ValidRegistration['industry'],
+              keywords: [],
+            })
+        created.push(person)
+      } catch {
+        failed += 1
+      }
+    }
+
+    if (created.length > 0) {
+      this.commit({
+        ...this.snapshot,
+        participants: [...this.snapshot.participants, ...created],
+        needs: [...newNeeds, ...this.snapshot.needs],
+      })
+    }
+    return { created: created.length, failed }
+  }
+
   /** 记住某场活动选定的海报风格 */
   setEventPosterStyle(id: string, styleId: string): void {
     const events = this.snapshot.events.map((event) =>
@@ -611,6 +670,8 @@ export const createEvent = (input: Parameters<AppStore['createEvent']>[0]): Even
   store.createEvent(input)
 export const setEventPosterStyle = (id: string, styleId: string): void =>
   store.setEventPosterStyle(id, styleId)
+export const importRoster = (entries: Parameters<AppStore['importRoster']>[0]) =>
+  store.importRoster(entries)
 export const removeEvent = (id: string): void => store.removeEvent(id)
 export const addLedgerEntry = (input: Parameters<AppStore['addLedgerEntry']>[0]): void =>
   store.addLedgerEntry(input)

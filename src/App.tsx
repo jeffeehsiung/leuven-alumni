@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { store, useApp, useStoreStatus } from './app/store'
+import { resolveEventSlug } from './data/createRepository'
 import { canAccess, setRole, useRole } from './app/roles'
 import { ROLES, ROLE_LABEL, type TabId } from './domain/config'
 import Events from './pages/Events'
@@ -36,6 +37,11 @@ function daysUntil(dateStr: string): number {
 }
 
 export default function App() {
+  const sandboxSlug = (() => {
+    const slug = resolveEventSlug()
+    return slug === 'demo' || slug === 'preview' ? slug : ''
+  })()
+
   const [tab, setTab] = useState('home')
   const state = useApp()
   const { ready, sync } = useStoreStatus()
@@ -90,6 +96,7 @@ export default function App() {
             <div className="brand-sub">
               {state.settings.eventDate} · {state.settings.venue}
               {state.demo ? <span className="demo-flag">演示数据</span> : null}
+              {sandboxSlug ? <span className="demo-flag env-flag">预览环境 · 数据会清空</span> : null}
             </div>
           </div>
         </div>

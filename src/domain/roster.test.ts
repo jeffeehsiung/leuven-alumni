@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest'
+import { parseRoster } from './roster'
+
+describe('parseRoster', () => {
+  it('空格分隔：姓名 届别 行业 公司', () => {
+    const [entry] = parseRoster('张伟 2012 半导体 华虹')
+    expect(entry.name).toBe('张伟')
+    expect(entry.cohort).toBe('2012')
+    expect(entry.industry).toBe('半导体/集成电路')
+    expect(entry.company).toBe('华虹')
+  })
+
+  it('横线分隔', () => {
+    const [entry] = parseRoster('李雷-2015-生物医药-某某资本')
+    expect(entry.name).toBe('李雷')
+    expect(entry.cohort).toBe('2015')
+    expect(entry.industry).toBe('生物医药/医疗')
+  })
+
+  it('12级 这种短年份', () => {
+    const [entry] = parseRoster('12级 韩梅梅 微电子')
+    expect(entry.cohort).toBe('2012')
+    expect(entry.industry).toBe('半导体/集成电路')
+  })
+
+  it('括号与中文逗号', () => {
+    const [entry] = parseRoster('王芳（2018级，人工智能）')
+    expect(entry.name).toBe('王芳')
+    expect(entry.cohort).toBe('2018')
+    expect(entry.industry).toBe('人工智能/数据')
+  })
+
+  it('多行 + 同名同届去重', () => {
+    const list = parseRoster('张伟 2012 半导体\n张伟 2012 半导体\n李雷 2015 金融')
+    expect(list).toHaveLength(2)
+  })
+
+  it('解析不出姓名的行直接丢弃', () => {
+    const list = parseRoster('2012 半导体\n\n')
+    expect(list).toHaveLength(0)
+  })
+
+  it('没有届别也能导入', () => {
+    const [entry] = parseRoster('赵敏 咨询 麦肯锡')
+    expect(entry.name).toBe('赵敏')
+    expect(entry.cohort).toBe('')
+    expect(entry.industry).toBe('咨询/法律')
+  })
+})

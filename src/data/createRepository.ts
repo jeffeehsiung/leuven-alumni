@@ -28,10 +28,16 @@ function resolveSlug(fallback: string): string {
   return fallback
 }
 
+/** 当前页面用的活动 slug（供 UI 判断是否在预览/沙盒环境） */
+export function resolveEventSlug(): string {
+  const env = import.meta.env
+  return resolveSlug(env.VITE_EVENT_SLUG ?? DEFAULT_EVENT_SLUG)
+}
+
 export function createRepository(): Repository {
   const env = import.meta.env
   if (env.VITE_DATA_SOURCE === 'http') {
-    const slug = resolveSlug(env.VITE_EVENT_SLUG ?? DEFAULT_EVENT_SLUG)
+    const slug = resolveEventSlug()
     return new HttpRepository(env.VITE_API_URL ?? 'http://localhost:8787', slug)
   }
   return new LocalStorageRepository()

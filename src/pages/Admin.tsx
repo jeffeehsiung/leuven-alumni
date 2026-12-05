@@ -5,7 +5,8 @@ import {
   updateSettings, useApp,
 } from '../app/store'
 import { SPONSOR_STATUSES, SPONSOR_STATUS_LABEL, sponsorBand, type SponsorStatus } from '../domain/config'
-import { addSponsor } from '../app/store'
+import { addSponsor, importRoster } from '../app/store'
+import { parseRoster, type RosterEntry } from '../domain/roster'
 import { isOrganizer, useRole } from '../app/roles'
 import { download, participantsToCSV, suggestionsToCSV, todayStamp } from '../data/csv'
 import { Card, Field, SectionHead } from '../ui'
@@ -28,6 +29,10 @@ export default function Admin() {
   const [savedHint, setSavedHint] = useState('')
   const [inviteCopied, setInviteCopied] = useState(false)
   const [manual, setManual] = useState({ company: '', amount: '', logoUrl: '', contact: '' })
+  const [rosterText, setRosterText] = useState('')
+  const [rosterPreview, setRosterPreview] = useState<readonly RosterEntry[]>([])
+  const [rosterBusy, setRosterBusy] = useState(false)
+  const [rosterResult, setRosterResult] = useState('')
   const avg = (values: number[]) =>
     values.length === 0 ? '—' : (values.reduce((a, b) => a + b, 0) / values.length).toFixed(1)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -96,6 +101,70 @@ export default function Admin() {
           />
         </div>
         {msg ? <div className="notice">{msg}</div> : null}
+      </Card>
+
+      <Card className="pad">
+        <SectionHead
+          title="批量导入校友"
+          desc="把微信群成员备注整段粘进来，或者粘名单截图的文字。解析完先核对，再一次性导入。"
+        />
+        <textarea
+          className="input textarea"
+          rows={4}
+          data-testid="roster-text"
+          value={rosterText}
+          onChange={(e) => setRosterText(e.target.value)}
+          placeholder={'每行一个人，例如：\n张伟 2012 半导体 华虹\n李雷-2015-生物医药-某某资本\n12级 韩梅梅 微电子'}
+        />
+        <div className="btn-row" style={{ marginTop: 10 }}>
+          <button
+            className="btn btn-sm btn-ghost"
+            data-testid="roster-parse"
+            onClick={() => {
+              setRosterResult('')
+              setRosterPreview(parseRoster(rosterText))
+            }}
+          >
+            解析
+          </button>
+          <button
+            className="btn btn-sm btn-primary"
+            data-testid="roster-import"
+            disabled={rosterPreview.length === 0 || rosterBusy}
+            onClick={async () => {
+              setRosterBusy(true)
+              const result = await importRoster(rosterPreview)
+              setRosterBusy(false)
+              setRosterResult(`导入 ${result.created} 人${result.failed ? `，${result.failed} 人失败` : ''}`)
+              setRosterPreview([])
+              setRosterText('')
+            }}
+          >
+            {rosterBusy ? '导入中…' : `导入 ${rosterPreview.length} 人`}
+          </button>
+          {rosterResult ? <span className="muted small">{rosterResult}</span> : null}
+        </div>
+
+        {rosterPreview.length > 0 ? (
+          <div className="table-wrap" style={{ marginTop: 12 }}>
+            <table className="table">
+              <thead>
+                <tr><th>姓名</th><th>届别</th><th>行业</th><th>公司</th><th>原始行</th></tr>
+              </thead>
+              <tbody>
+                {rosterPreview.map((entry, index) => (
+                  <tr key={`${entry.name}-${index}`}>
+                    <td>{entry.name}</td>
+                    <td className="mono">{entry.cohort || '—'}</td>
+                    <td>{entry.industry}</td>
+                    <td>{entry.company || '—'}</td>
+                    <td className="muted small">{entry.raw}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
       </Card>
 
       <Card className="pad">

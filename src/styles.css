@@ -1019,3 +1019,5 @@ select.input {
 .manual-row { display: grid; grid-template-columns: 1.2fr 110px 1.6fr auto; gap: 8px; margin-top: 8px; }
 @media (max-width: 900px) { .manual-row { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .manual-row { grid-template-columns: 1fr; } }
+
+.env-flag { background: rgba(168,135,78,.16); color: #7a5c22; }
