@@ -286,6 +286,7 @@ export default function Admin() {
             <Field label={tr("选择往届活动")}>
               <select
                 className="input"
+                data-testid="recap-event"
                 value={recapId}
                 onChange={(e) => {
                   const next = pastEvents.find((item) => item.id === e.target.value)

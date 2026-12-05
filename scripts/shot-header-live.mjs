@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core'
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const browser = await puppeteer.launch({ executablePath: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser', headless: 'new', args: ['--no-sandbox'] })
+const page = await browser.newPage()
+await page.setViewport({ width: 1280, height: 500, deviceScaleFactor: 2 })
+await page.goto('https://jeffeehsiung.github.io/leuven-alumni/?lang=en', { waitUntil: 'networkidle0' })
+await wait(2500)
+console.log('标题:', await page.evaluate(() => document.querySelector('.brand-title')?.textContent?.trim()))
+console.log('副标题:', await page.evaluate(() => document.querySelector('.brand-sub')?.textContent?.trim().replace(/\s+/g,' ')))
+console.log('倒计时:', await page.evaluate(() => document.querySelector('.countdown')?.textContent?.trim().replace(/\s+/g,' ')))
+await page.screenshot({ path: 'screenshots/v55-header.png', clip: { x: 0, y: 0, width: 1280, height: 130 } })
+await browser.close()

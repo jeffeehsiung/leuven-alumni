@@ -49,6 +49,18 @@ record('管理者可见回顾编辑器', editor)
 const recapSections = await page.evaluate(() => document.body.innerText.split('活动回顾管理').length - 1)
 record('回顾管理只出现一次（无重复区块）', recapSections === 1, '出现 ' + recapSections + ' 次')
 if (editor) {
+  // 先固定选中一场往届活动，避免新增活动后默认值变化导致断言错位
+  const target = await page.evaluate(() => {
+    const select = document.querySelector('[data-testid="recap-event"]')
+    const option = [...select.options].find((o) => o.textContent.includes('2026 年度聚会'))
+    if (!option) return null
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set
+    setter.call(select, option.value)
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+    return option.textContent.trim()
+  })
+  record('可选到往届活动', Boolean(target), target ?? '没找到 2026 年度聚会')
+  await wait(400)
   const marker = 'QA 回顾写入测试 ' + Date.now().toString().slice(-4)
   await page.evaluate((value) => {
     const el = document.querySelector('[data-testid="recap-text"]')

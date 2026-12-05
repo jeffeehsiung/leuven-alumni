@@ -479,7 +479,15 @@ e2e 脚本必须显式带 `?lang=zh`（已在脚本里处理）。
 **活动名与地点**：`settings.eventNameEn` / `settings.venueEn` 是可选字段，
 英文模式优先用它们，避免把组织方名称也翻译错。
 
-**每场活动也有英文**：`EventItem.titleEn / venueEn / summaryEn`。活动卡片、详情弹窗、
+**每场活动也有英文**：`EventItem.titleEn / venueEn / summaryEn`。
+
+**顶部展示哪一场**：取 `events` 里 `status=upcoming` 且未过期、日期最近的那场
+（标题/地点/日期/倒计时都跟着它）。没有就回退到 `settings`。
+控制台的数据仍绑定 `settings` 对应的活动，所以组织者会额外看到
+「Console: <正在管理的活动>」小标——两者不一致时提醒一下。
+
+**回顾可以有多本相册**：`EventRecap.links[]`（url + code）。
+写了 links 就逐行渲染，没写则退回单数 `netdiskUrl`。活动卡片、详情弹窗、
 发起活动区都按当前语言取值（`eventText()`），留空自动退回中文。
 
 ### 语言不能造成数据分裂
