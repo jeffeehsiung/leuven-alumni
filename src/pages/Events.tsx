@@ -83,7 +83,6 @@ export default function Events({ go }: { go: (id: string) => void }) {
   const proposed = useMemo(() => events.filter((e) => e.status === 'proposed'), [events])
   const isManager = isOrganizer(role)
   const canPropose = role !== 'lurker'
-  const registered = participants.filter((p) => p.status !== 'rejected').length
 
   const copyCode = async (code: string) => {
     try {
@@ -253,7 +252,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
                   <div className="notice notice-warn">你还在观望 —— 报名需要先加入校友会。可先看往届回顾。</div>
                 ) : (
                   <button className="btn btn-ghost" onClick={() => { setDetail(null); go('register') }}>
-                    立即报名（已有 {registered} 人）
+                    立即报名
                   </button>
                 )}
               </div>

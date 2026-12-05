@@ -335,7 +335,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
         <SectionHead
           title="校友报名 / 现场登记"
           desc="填得越具体，匹配越准。表单会自动保存草稿，随时可以中断再回来。"
-          action={<span className="muted">已有 {participants.length} 人</span>}
+          action={null}
         />
 
         {snapshot.people.length > 0 ? (
@@ -371,10 +371,12 @@ export default function Register({ go }: { go: (id: string) => void }) {
         {restored ? <div className="notice">已恢复上次未提交的草稿，继续填即可。</div> : null}
 
         <div className={'capacity-bar' + (capacity.full ? ' is-full' : '')}>
+          <span>{capacity.full ? '名额已满' : '报名开放中'}</span>
           <span>
-            名额：已占 {capacity.taken} / {capacity.capacity}
+            {capacity.full
+              ? '现在提交会进入候补名单'
+              : '名额有限，报满即止'}
           </span>
-          <span>{capacity.full ? '已满员，现在提交会进入候补名单' : `剩余 ${capacity.remaining} 个名额`}</span>
         </div>
 
         <div className="form-grid">

@@ -3,11 +3,15 @@ import { computeStats, industryDistribution } from '../app/selectors'
 import { useApp } from '../app/store'
 import { Card, Progress, SectionHead, Stat } from '../ui'
 import ClaimProfile from '../components/ClaimProfile'
+import { isOrganizer } from '../domain/config'
+import { useRole } from '../app/roles'
 
 export default function Dashboard({ go }: { go: (id: string) => void }) {
   const snapshot = useApp()
   const { settings, demo } = snapshot
   // 支持分享 ?claim=1 直接打开认领弹窗
+  const role = useRole()
+  const isOrganizer_ = isOrganizer(role)
   const [claimOpen, setClaimOpen] = useState(
     () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('claim') === '1',
   )
@@ -111,12 +115,22 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
           </div>
         </div>
         <div className="hero-side">
-          <div className="hero-num">{stats.registered}</div>
-          <div className="hero-num-label">已报名</div>
-          <Progress value={stats.checkedIn} max={Math.max(stats.registered, 1)} />
-          <div className="hero-foot">
-            已签到 {stats.checkedIn} 人 · 儿童 {stats.kids} 位
-          </div>
+          {isOrganizer_ ? (
+            <>
+              <div className="hero-num">{stats.registered}</div>
+              <div className="hero-num-label">已报名</div>
+              <Progress value={stats.checkedIn} max={Math.max(stats.registered, 1)} />
+              <div className="hero-foot">
+                已签到 {stats.checkedIn} 人 · 儿童 {stats.kids} 位
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="hero-num">开放</div>
+              <div className="hero-num-label">报名中</div>
+              <div className="hero-foot">名额有限，报满即止</div>
+            </>
+          )}
         </div>
       </section>
 
@@ -127,7 +141,9 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
       ) : null}
 
       <div className="grid grid-4">
-        <Stat label="报名人数" value={stats.registered} hint={stats.pendingCount > 0 ? `${stats.pendingCount} 人待确认` : '全部已确认'} />
+        {isOrganizer_ ? (
+          <Stat label="报名人数" value={stats.registered} hint={stats.pendingCount > 0 ? `${stats.pendingCount} 人待确认` : '全部已确认'} />
+        ) : null}
         <Stat label="行业覆盖" value={stats.industryCount} hint="换桌分组的多样性基数" />
         <Stat label="需求条目" value={stats.needCount} hint="现场对接的抓手" />
         <Stat label="愿贡献资源" value={stats.contributingCount} hint="促成合作时愿意给什么" />
