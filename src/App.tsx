@@ -88,7 +88,8 @@ export default function App() {
   }, [state.events, state.settings, lang])
 
   const consoleEvent = lang === 'en' && state.settings.eventNameEn ? state.settings.eventNameEn : state.settings.eventName
-  const days = useMemo(() => daysUntil(spotlight.date), [spotlight.date])
+  // 倒计时跟着控制台正在看的活动；「下一场」由横幅提示
+  const days = useMemo(() => daysUntil(state.settings.eventDate), [state.settings.eventDate])
 
   useEffect(() => {
     void store.init()
@@ -153,7 +154,7 @@ export default function App() {
         <div className="switch-banner">
           <span>
             {tv('下一场：{x}', { x: spotlight.title })} · {spotlight.date} ·{' '}
-            {tv('{n} 天后开场', { n: Math.max(0, days) })}
+            {tv('{n} 天后开场', { n: Math.max(0, daysUntil(spotlight.date)) })}
             <span className="muted small"> — {t('当前控制台在管理另一场活动')}</span>
           </span>
           <button
@@ -174,9 +175,10 @@ export default function App() {
         <div className="brand">
           <div className="brand-mark">KUL</div>
           <div className="brand-text">
-            <div className="brand-title">{spotlight.title}</div>
+            <div className="brand-title">{consoleEvent}</div>
             <div className="brand-sub">
-              {spotlight.date} · {spotlight.venue}
+              {state.settings.eventDate} ·{' '}
+              {lang === 'en' && state.settings.venueEn ? state.settings.venueEn : state.settings.venue}
               {state.demo ? <span className="demo-flag">{t('演示数据')}</span> : null}
               {sandboxSlug ? <span className="demo-flag env-flag">{t('预览环境 · 数据会清空')}</span> : null}
               {consoleEvent && consoleEvent !== spotlight.title ? (
