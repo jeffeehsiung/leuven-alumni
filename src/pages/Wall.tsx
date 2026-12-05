@@ -135,7 +135,7 @@ export default function Wall() {
         )}
       </Card>
 
-      <Modal open={active !== null} onClose={() => setActive(null)} title="校友名片">
+      <Modal open={active !== null} onClose={() => setActive(null)} title={tr("校友名片")}>
         {active ? (
           <div className="stack">
             <div className="person-top">

@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - name: 单元测试（不通过不部署）
         run: npm test
+      - name: 漏翻检查（英文模式不应出现中文）
+        run: npm run check:i18n
       - run: npm run typecheck
       - run: npm run build
         env:

@@ -92,7 +92,7 @@ export default function Ledger() {
           </label>
           <label className="field">
             <span className="field-label">{tr("记录人")}</span>
-            <input className="input" value={form.createdBy} onChange={(e) => setForm({ ...form, createdBy: e.target.value })} placeholder="例：秦燕" />
+            <input className="input" value={form.createdBy} onChange={(e) => setForm({ ...form, createdBy: e.target.value })} placeholder={tr("例：秦燕")} />
           </label>
         </div>
         <div className="btn-row">

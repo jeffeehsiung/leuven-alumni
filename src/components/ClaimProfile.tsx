@@ -85,7 +85,7 @@ export default function ClaimProfile({
         <div className="stack center">
           <div className="success-mark">✓</div>
           <h3>{done}，资料已认领</h3>
-          <p className="muted small">以后报名活动时，搜自己就能直接带出这些信息。</p>
+          <p className="muted small">{tr("以后报名活动时，搜自己就能直接带出这些信息。")}</p>
         </div>
       ) : !picked ? (
         <div className="stack">
@@ -93,18 +93,18 @@ export default function ClaimProfile({
             校友会从微信群里导入了成员名单。搜一下有没有你，认领后补上微信号，
             以后报名不用重填。
           </p>
-          <Field label="搜你自己" hint="姓名、届别、公司都行">
+          <Field label={tr("搜你自己")} hint={tr("姓名、届别、公司都行")}>
             <input
               className="input"
               data-testid="claim-search"
               autoFocus
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="例如：张伟 或 2012"
+              placeholder={tr("例如：张伟 或 2012")}
             />
           </Field>
           {query && hits.length === 0 ? (
-            <div className="notice">没找到。可能是还没导入，或者名字写法不同（可以试试届别或公司）。</div>
+            <div className="notice">{tr("没找到。可能是还没导入，或者名字写法不同（可以试试届别或公司）。")}</div>
           ) : null}
           <div className="lookup-hits">
             {hits.map((person) => (
@@ -127,7 +127,7 @@ export default function ClaimProfile({
             不是你？点下面的「换一个人」。
           </div>
 
-          <Field label={tr("微信号")} required hint="用来确认这行是你，不对外展示">
+          <Field label={tr("微信号")} required hint={tr("用来确认这行是你，不对外展示")}>
             <input
               className="input"
               data-testid="claim-wechat"
@@ -155,7 +155,7 @@ export default function ClaimProfile({
             </select>
           </Field>
 
-          <Field label={tr("关键词")} hint="用顿号分隔，会出现在名帖墙和匹配理由里">
+          <Field label={tr("关键词")} hint={tr("用顿号分隔，会出现在名帖墙和匹配理由里")}>
             <input className="input" value={form.keywords} onChange={(event) => setForm({ ...form, keywords: event.target.value })} />
           </Field>
 

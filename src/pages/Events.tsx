@@ -206,11 +206,11 @@ export default function Events({ go }: { go: (id: string) => void }) {
                   <div className="event-summary">{eventText(event).summary}</div>
                   {isManager ? (
                     <div className="btn-row" style={{ marginTop: 6 }}>
-                      <button className="btn btn-sm btn-primary" onClick={() => approveEvent(event.id)}>通过</button>
-                      <button className="btn btn-sm btn-danger" onClick={() => removeEvent(event.id)}>不通过</button>
+                      <button className="btn btn-sm btn-primary" onClick={() => approveEvent(event.id)}>{tr("通过")}</button>
+                      <button className="btn btn-sm btn-danger" onClick={() => removeEvent(event.id)}>{tr("不通过")}</button>
                     </div>
                   ) : (
-                    <div className="event-recap-row"><span className="muted small">等待理事会确认</span></div>
+                    <div className="event-recap-row"><span className="muted small">{tr("等待理事会确认")}</span></div>
                   )}
                 </div>
               ))}
@@ -245,7 +245,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
 
             {detail.recap ? (
               <div className="recap-box">
-                <div className="recap-title">活动回顾</div>
+                <div className="recap-title">{tr("活动回顾")}</div>
                 <p className="recap-text">{detail.recap.text}</p>
                 <div className="tag-row">
                   {detail.recap.highlights.map((item) => (
@@ -274,7 +274,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
                   </button>
                 ) : null}
                 {role === 'lurker' ? (
-                  <div className="notice notice-warn">你还在观望 —— 报名需要先加入校友会。可先看往届回顾。</div>
+                  <div className="notice notice-warn">{tr("你还在观望 —— 报名需要先加入校友会。可先看往届回顾。")}</div>
                 ) : (
                   <button className="btn btn-ghost" onClick={() => { setDetail(null); go('register') }}>
                     立即报名
@@ -328,7 +328,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
         {created ? (
           <div className="stack center">
             <div className="success-mark">✓</div>
-            <h3>活动已创建</h3>
+            <h3>{tr("活动已创建")}</h3>
             <p className="muted small">{created} 已经出现在「即将到来」，可以直接报名。</p>
             <button className="btn btn-ghost" onClick={() => { setImportOpen(false); setCreated(''); setParsed(null); setImportText('') }}>{tr("关闭")}</button>
           </div>
@@ -338,7 +338,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
               把海报上的文字粘进来，或者直接上传海报图片。识别后所有字段都能改，不会直接上架。
             </p>
 
-            <Field label="① 粘贴活动链接" hint="目前支持活动行（huodongxing.com）">
+            <Field label={tr("① 粘贴活动链接")} hint={tr("目前支持活动行（huodongxing.com）")}>
               <div className="url-import">
                 <input
                   className="input"
@@ -396,18 +396,18 @@ export default function Events({ go }: { go: (id: string) => void }) {
               </div>
             </Field>
 
-            <Field label="② 粘贴文字（从海报或聊天记录里复制）">
+            <Field label={tr("② 粘贴文字（从海报或聊天记录里复制）")}>
               <textarea
                 className="input textarea"
                 rows={5}
                 data-testid="import-text"
                 value={importText}
                 onChange={(e) => setImportText(e.target.value)}
-                placeholder="例如：BELGIAN Christmas / THURSDAY DECEMBER 10th - 19H00 / MENU 268 RMB / 上海市静安区南京西路1266号"
+                placeholder={tr("例如：BELGIAN Christmas / THURSDAY DECEMBER 10th - 19H00 / MENU 268 RMB / 上海市静安区南京西路1266号")}
               />
             </Field>
 
-            <Field label="③ 或者上传海报图片" hint="识别在本机完成，图片不会上传">
+            <Field label={tr("③ 或者上传海报图片")} hint={tr("识别在本机完成，图片不会上传")}>
               <input
                 className="input"
                 type="file"
@@ -472,7 +472,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
                 </div>
                 <div className="form-grid">
                   <label className="field">
-                    <span className="field-label">活动名称</span>
+                    <span className="field-label">{tr("活动名称")}</span>
                     <input className="input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
                   </label>
                   <label className="field">
@@ -480,22 +480,22 @@ export default function Events({ go }: { go: (id: string) => void }) {
                     <input className="input" type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} />
                   </label>
                   <label className="field">
-                    <span className="field-label">地点</span>
+                    <span className="field-label">{tr("地点")}</span>
                     <input className="input" value={draft.venue} onChange={(e) => setDraft({ ...draft, venue: e.target.value })} />
                   </label>
                   <label className="field">
-                    <span className="field-label">人数上限</span>
+                    <span className="field-label">{tr("人数上限")}</span>
                     <input className="input" type="number" value={draft.capacity} onChange={(e) => setDraft({ ...draft, capacity: Number(e.target.value) })} />
                   </label>
                   <label className="field">
-                    <span className="field-label">形式</span>
+                    <span className="field-label">{tr("形式")}</span>
                     <select className="input" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value })}>
                       {EVENT_KINDS.map((kind) => <option key={kind} value={kind}>{kind}</option>)}
                     </select>
                   </label>
                 </div>
                 <label className="field">
-                  <span className="field-label">简介</span>
+                  <span className="field-label">{tr("简介")}</span>
                   <textarea className="input textarea" rows={2} value={draft.summary} onChange={(e) => setDraft({ ...draft, summary: e.target.value })} />
                 </label>
                 <button
@@ -526,8 +526,8 @@ export default function Events({ go }: { go: (id: string) => void }) {
         {proposeDone ? (
           <div className="stack center">
             <div className="success-mark">✓</div>
-            <h3>已提交给理事会</h3>
-            <p className="muted small">通过后会自动出现在「即将到来」，并开启报名。</p>
+            <h3>{tr("已提交给理事会")}</h3>
+            <p className="muted small">{tr("通过后会自动出现在「即将到来」，并开启报名。")}</p>
             <button className="btn btn-ghost" onClick={() => { setProposeOpen(false); setProposeDone(false) }}>{tr("关闭")}</button>
           </div>
         ) : (
@@ -536,31 +536,31 @@ export default function Events({ go }: { go: (id: string) => void }) {
               校友会只负责审核、宣传与报名入口；场地、内容、现场都由发起人自己搞定。
               一年 6 场小活动，每人负责一场，比 4 个志愿者扛一整年更可持续。
             </p>
-            <Field label="活动名称" required>
-              <input className="input" data-testid="propose-title" value={proposeForm.title} onChange={(e) => setProposeForm({ ...proposeForm, title: e.target.value })} placeholder="例：半导体设备闭门沙龙" />
+            <Field label={tr("活动名称")} required>
+              <input className="input" data-testid="propose-title" value={proposeForm.title} onChange={(e) => setProposeForm({ ...proposeForm, title: e.target.value })} placeholder={tr("例：半导体设备闭门沙龙")} />
             </Field>
             <div className="form-grid">
               <Field label={tr("日期")}>
                 <input className="input" type="date" value={proposeForm.date} onChange={(e) => setProposeForm({ ...proposeForm, date: e.target.value })} />
               </Field>
-              <Field label="形式">
+              <Field label={tr("形式")}>
                 <select className="input" value={proposeForm.kind} onChange={(e) => setProposeForm({ ...proposeForm, kind: e.target.value })}>
                   {EVENT_KINDS.map((kind) => <option key={kind} value={kind}>{kind}</option>)}
                 </select>
               </Field>
-              <Field label="地点">
-                <input className="input" value={proposeForm.venue} onChange={(e) => setProposeForm({ ...proposeForm, venue: e.target.value })} placeholder="例：上海 · 张江" />
+              <Field label={tr("地点")}>
+                <input className="input" value={proposeForm.venue} onChange={(e) => setProposeForm({ ...proposeForm, venue: e.target.value })} placeholder={tr("例：上海 · 张江")} />
               </Field>
-              <Field label="人数上限">
+              <Field label={tr("人数上限")}>
                 <input className="input" type="number" min={2} max={300} value={proposeForm.capacity} onChange={(e) => setProposeForm({ ...proposeForm, capacity: Number(e.target.value) })} />
               </Field>
             </div>
-            <Field label="一句话说明">
+            <Field label={tr("一句话说明")}>
               <textarea className="input textarea" rows={2} value={proposeForm.summary} onChange={(e) => setProposeForm({ ...proposeForm, summary: e.target.value })} />
             </Field>
             <div className="form-grid">
-              <Field label="发起人">
-                <input className="input" value={proposeForm.hostName} onChange={(e) => setProposeForm({ ...proposeForm, hostName: e.target.value })} placeholder="姓名 + 届别" />
+              <Field label={tr("发起人")}>
+                <input className="input" value={proposeForm.hostName} onChange={(e) => setProposeForm({ ...proposeForm, hostName: e.target.value })} placeholder={tr("姓名 + 届别")} />
               </Field>
               <Field label={tr("联系方式")}>
                 <input className="input" value={proposeForm.hostContact} onChange={(e) => setProposeForm({ ...proposeForm, hostContact: e.target.value })} />
@@ -588,17 +588,17 @@ export default function Events({ go }: { go: (id: string) => void }) {
       </Modal>
 
       {/* 赞助意向 */}
-      <Modal open={sponsorOpen} onClose={() => setSponsorOpen(false)} title="赞助校友会">
+      <Modal open={sponsorOpen} onClose={() => setSponsorOpen(false)} title={tr("赞助校友会")}>
         {sponsorDone ? (
           <div className="stack center">
             <div className="success-mark">✓</div>
-            <h3>已收到意向</h3>
-            <p className="muted small">我们会通过你留下的联系方式跟进，并同步到后台通知。</p>
+            <h3>{tr("已收到意向")}</h3>
+            <p className="muted small">{tr("我们会通过你留下的联系方式跟进，并同步到后台通知。")}</p>
             <button className="btn btn-ghost" onClick={() => { setSponsorOpen(false); setSponsorDone(false) }}>{tr("关闭")}</button>
           </div>
         ) : (
           <div className="stack">
-            <Field label="想支持多少" hint="50 元也是一份心意，名字照样上墙">
+            <Field label={tr("想支持多少")} hint={tr("50 元也是一份心意，名字照样上墙")}>
               <div className="sponsor-amounts">
                 {SPONSOR_AMOUNTS.map((amount) => (
                   <button
@@ -617,11 +617,11 @@ export default function Events({ go }: { go: (id: string) => void }) {
                 <input
                   className="input"
                   inputMode="numeric"
-                  placeholder="或输入任意金额"
+                  placeholder={tr("或输入任意金额")}
                   value={customAmount}
                   onChange={(e) => setCustomAmount(e.target.value.replace(/[^0-9]/g, ''))}
                 />
-                <span className="muted small">回车不用按，直接填下面的信息</span>
+                <span className="muted small">{tr("回车不用按，直接填下面的信息")}</span>
               </div>
             </Field>
 
@@ -639,16 +639,16 @@ export default function Events({ go }: { go: (id: string) => void }) {
             <Field label={tr("公司 / 机构")} required>
               <input className="input" data-testid="sponsor-company" value={sponsorForm.company} onChange={(e) => setSponsorForm({ ...sponsorForm, company: e.target.value })} />
             </Field>
-            <Field label="联系人（微信 / 邮箱）" required hint="必填。后续对接赞助权益、开票、Logo 都要靠它">
+            <Field label={tr("联系人（微信 / 邮箱）")} required hint={tr("必填。后续对接赞助权益、开票、Logo 都要靠它")}>
               <input
                 className="input"
                 data-testid="sponsor-contact"
                 value={sponsorForm.contact}
                 onChange={(e) => { setSponsorForm({ ...sponsorForm, contact: e.target.value }); setSponsorError('') }}
-                placeholder="微信号或邮箱"
+                placeholder={tr("微信号或邮箱")}
               />
             </Field>
-            <Field label="公司 Logo 图片地址" hint="可选。确认后会出现在活动海报上，建议正方形 PNG，背景透明">
+            <Field label={tr("公司 Logo 图片地址")} hint={tr("可选。确认后会出现在活动海报上，建议正方形 PNG，背景透明")}>
               <input
                 className="input"
                 data-testid="sponsor-logo"
@@ -657,7 +657,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
                 placeholder="https://..."
               />
             </Field>
-            <Field label="想支持什么">
+            <Field label={tr("想支持什么")}>
               <textarea className="input textarea" rows={2} value={sponsorForm.message} onChange={(e) => setSponsorForm({ ...sponsorForm, message: e.target.value })} />
             </Field>
             {sponsorError ? <div className="notice notice-warn">{sponsorError}</div> : null}
@@ -674,24 +674,24 @@ export default function Events({ go }: { go: (id: string) => void }) {
       </Modal>
 
       {/* 活动反馈 */}
-      <Modal open={reviewFor !== null} onClose={() => setReviewFor(null)} title="活动反馈">
+      <Modal open={reviewFor !== null} onClose={() => setReviewFor(null)} title={tr("活动反馈")}>
         {reviewDone ? (
           <div className="stack center">
             <div className="success-mark">✓</div>
-            <h3>谢谢你的反馈</h3>
-            <p className="muted small">你的「可被帮助方式」会进入校友能力地图，其他校友可以直接找到你。</p>
+            <h3>{tr("谢谢你的反馈")}</h3>
+            <p className="muted small">{tr("你的「可被帮助方式」会进入校友能力地图，其他校友可以直接找到你。")}</p>
             <button className="btn btn-ghost" onClick={() => setReviewFor(null)}>{tr("关闭")}</button>
           </div>
         ) : (
           <div className="stack">
-            <Field label="你参加了吗">
+            <Field label={tr("你参加了吗")}>
               <div className="chip-row">
-                <button className={'chip' + (reviewForm.attended ? ' chip-on' : '')} onClick={() => setReviewForm({ ...reviewForm, attended: true })}>参加了</button>
-                <button className={'chip' + (!reviewForm.attended ? ' chip-on' : '')} onClick={() => setReviewForm({ ...reviewForm, attended: false })}>没来</button>
+                <button className={'chip' + (reviewForm.attended ? ' chip-on' : '')} onClick={() => setReviewForm({ ...reviewForm, attended: true })}>{tr("参加了")}</button>
+                <button className={'chip' + (!reviewForm.attended ? ' chip-on' : '')} onClick={() => setReviewForm({ ...reviewForm, attended: false })}>{tr("没来")}</button>
               </div>
             </Field>
 
-            <Field label="这次活动达到你的目的了吗">
+            <Field label={tr("这次活动达到你的目的了吗")}>
               <div className="chip-row">
                 {SCORE_LABELS.map((label, index) => (
                   <button
@@ -705,7 +705,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
               </div>
             </Field>
 
-            <Field label="有没有促成商务合作">
+            <Field label={tr("有没有促成商务合作")}>
               <div className="chip-row">
                 {DEAL_OPTIONS.map((option) => (
                   <button
@@ -719,7 +719,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
               </div>
             </Field>
 
-            <Field label="有没有拓展到新的交友圈">
+            <Field label={tr("有没有拓展到新的交友圈")}>
               <div className="chip-row">
                 {SCORE_LABELS.map((label, index) => (
                   <button
@@ -733,7 +733,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
               </div>
             </Field>
 
-            <Field label="有没有感觉被人帮你破冰">
+            <Field label={tr("有没有感觉被人帮你破冰")}>
               <div className="chip-row">
                 {SCORE_LABELS.map((label, index) => (
                   <button
@@ -747,17 +747,17 @@ export default function Events({ go }: { go: (id: string) => void }) {
               </div>
             </Field>
 
-            <Field label="你希望别人怎么来找你帮忙" hint="会进入校友能力地图，公开给已确认的校友">
+            <Field label={tr("你希望别人怎么来找你帮忙")} hint={tr("会进入校友能力地图，公开给已确认的校友")}>
               <textarea
                 className="input textarea"
                 rows={2}
                 value={reviewForm.canHelp}
                 onChange={(e) => setReviewForm({ ...reviewForm, canHelp: e.target.value })}
-                placeholder="例：可以帮做半导体设备的同学对接中芯的验证线"
+                placeholder={tr("例：可以帮做半导体设备的同学对接中芯的验证线")}
               />
             </Field>
 
-            <Field label="最该改进的一件事">
+            <Field label={tr("最该改进的一件事")}>
               <textarea
                 className="input textarea"
                 rows={2}
@@ -767,7 +767,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
             </Field>
 
             <div className="btn-row">
-              <button className="btn btn-primary" onClick={submitReview}>提交反馈</button>
+              <button className="btn btn-primary" onClick={submitReview}>{tr("提交反馈")}</button>
               <span className="muted small">已有 {feedback.length} 条反馈</span>
             </div>
           </div>

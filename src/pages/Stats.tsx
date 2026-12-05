@@ -104,7 +104,7 @@ export default function Stats() {
               <div className="heat-col" key={dimension.key}>
                 <div className="heat-title">{tr(dimension.dimension)}</div>
                 {top.length === 0 ? (
-                  <div className="muted small">暂无</div>
+                  <div className="muted small">{tr("暂无")}</div>
                 ) : (
                   top.map((row) => (
                     <div className="heat-row" key={row.tag}>
@@ -138,7 +138,7 @@ export default function Stats() {
       </Card>
 
       <Card className="pad">
-        <SectionHead title="隐私说明" desc="这一页对所有角色开放，包括还没报名的观察者。" />
+        <SectionHead title={tr("隐私说明")} desc={tr("这一页对所有角色开放，包括还没报名的观察者。")} />
         <p className="muted small">
           只展示姓名、行业和汇总数字。邮箱、微信、公司全名不会出现在这里；
           想看完整名片请到「名帖墙」或「电子名片」，那里也只会显示本人授权过的字段。

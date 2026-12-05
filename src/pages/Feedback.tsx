@@ -186,11 +186,11 @@ export default function Feedback() {
 
                     {s.reply ? (
                       <div className="reply-box">
-                        <b>组织团队回复：</b>
+                        <b>{tr("组织团队回复：")}</b>
                         {s.reply}
                       </div>
                     ) : (
-                      <div className="row-hint">尚未回复 —— 待办</div>
+                      <div className="row-hint">{tr("尚未回复 —— 待办")}</div>
                     )}
 
                     {editing === s.id ? (
@@ -200,7 +200,7 @@ export default function Feedback() {
                           rows={3}
                           value={draft}
                           onChange={(e) => setDraft(e.target.value)}
-                          placeholder="写一句具体的回复：会怎么改、什么时候、或者为什么不采纳。"
+                          placeholder={tr("写一句具体的回复：会怎么改、什么时候、或者为什么不采纳。")}
                         />
                         <div className="btn-row" style={{ marginTop: 8 }}>
                           <button

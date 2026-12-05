@@ -22,6 +22,12 @@ npm run verify          # 类型 + 单测 + 导入器测试 + 构建
 
 完整说明见 [DEVELOPER.md](DEVELOPER.md)。
 
+## 提交前
+
+`npm run verify` 里包含 `npm run check:i18n`：扫描所有 `.tsx`，只要界面里出现没被
+`tr()` 包裹的中文就会失败。确认要保留中文（例如语言切换按钮），加进
+`scripts/i18n-allowlist.txt`。
+
 ## 提交前必须做的事
 
 - [ ] `npm run verify` 通过（装了 hook 的话 push 时会自动拦）

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { tr } from './i18n'
 
 export function Tag({ children, color = 'gray' }: { children: ReactNode; color?: string }) {
   return <span className={`tag tag-${color}`}>{children}</span>
@@ -76,7 +77,7 @@ export function Modal({
       <div className={'modal' + (wide ? ' modal-wide' : '')} onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <h3>{title}</h3>
-          <button className="icon-btn" onClick={onClose} aria-label="关闭">
+          <button className="icon-btn" onClick={onClose} aria-label={tr("关闭")}>
             ✕
           </button>
         </div>

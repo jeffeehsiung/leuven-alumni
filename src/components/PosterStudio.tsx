@@ -204,7 +204,7 @@ export default function PosterStudio({
                   value={details.theme}
                   onChange={(e) => setDetails({ ...details, theme: e.target.value })}
                   onBlur={() => onDetailsChange({ theme: details.theme })}
-                  placeholder="把「听报告」换成「认识人」"
+                  placeholder={tr("把「听报告」换成「认识人」")}
                 />
               </label>
               <div className="poster-times">
@@ -243,7 +243,7 @@ export default function PosterStudio({
                   value={details.notes}
                   onChange={(e) => setDetails({ ...details, notes: e.target.value })}
                   onBlur={() => onDetailsChange({ notes: details.notes })}
-                  placeholder="名额 160 人，报满即止。活动全程有摄影，报名即视为同意使用照片。"
+                  placeholder={tr("名额 160 人，报满即止。活动全程有摄影，报名即视为同意使用照片。")}
                 />
               </label>
               <label className="field">
@@ -253,14 +253,14 @@ export default function PosterStudio({
                   value={details.host}
                   onChange={(e) => setDetails({ ...details, host: e.target.value })}
                   onBlur={() => onDetailsChange({ host: details.host })}
-                  placeholder="鲁汶大学华东校友会 / 华南 / 北京…"
+                  placeholder={tr("鲁汶大学华东校友会 / 华南 / 北京…")}
                 />
               </label>
             </div>
           ) : null}
 
           <div className="poster-url">
-            <span className="muted small">二维码指向</span>
+            <span className="muted small">{tr("二维码指向")}</span>
             <code>{url.replace(/^https?:\/\//, '')}</code>
           </div>
 

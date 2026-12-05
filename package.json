@@ -19,9 +19,10 @@
     "sandbox": "node scripts/sandbox.mjs",
     "test:server": "node --test server/importers/importers.test.mjs",
     "typecheck": "tsc --noEmit",
-    "verify": "npm run typecheck && npm test && npm run test:server && npm run build",
+    "verify": "npm run typecheck && npm test && npm run test:server && npm run check:i18n && npm run build",
     "hooks:install": "node scripts/install-hooks.mjs",
-    "gen:canonical": "node scripts/gen-canonical-map.mjs"
+    "gen:canonical": "node scripts/gen-canonical-map.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
     "pg": "^8.23.1",

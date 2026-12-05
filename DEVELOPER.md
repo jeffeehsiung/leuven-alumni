@@ -448,6 +448,18 @@ import { tr } from '../i18n'
 
 三个脚本都需要本地 `npm run preview` 在 4173。
 
+### 静态检查（CI 必过）
+
+`npm run check:i18n` 是纯静态的，不需要浏览器，所以能进 CI 与 pre-push：
+
+- 扫描 `src/**/*.tsx` 的 **JSX 文本节点**、**显示类属性**（placeholder/title/label/hint/desc/text）、
+  以及 `--strict` 下的模板字符串
+- 已被 `tr()` / `t()` 包裹的中文不算问题
+- 业务数据在 `.ts` 里，不会被误报
+- 例外写进 `scripts/i18n-allowlist.txt`（格式 `文件后缀|文字片段`）
+
+它抓的是「运行时扫描没打开过的弹窗」——赞助表单、反馈表单、认领、编辑资料都在这里被扫出来。
+
 **注意**：无头浏览器默认语言是 en-US，应用会自动进英文，所以按中文标签点按钮的
 e2e 脚本必须显式带 `?lang=zh`（已在脚本里处理）。
 

@@ -67,7 +67,7 @@ function MatchRow({
               {reason}
             </span>
           ))}
-          {match.reasons.length === 0 ? <span className="muted">暂无共同点，可能就是最值得认识的那种</span> : null}
+          {match.reasons.length === 0 ? <span className="muted">{tr("暂无共同点，可能就是最值得认识的那种")}</span> : null}
         </span>
       </span>
       <span className="match-score">
@@ -164,7 +164,7 @@ export default function Cards() {
 
         {me.status !== 'confirmed' ? (
           <div className="notice">
-            你的报名还在<strong>等待确认</strong>，名片已经生成；确认后才会出现在名帖墙和推荐里。
+            你的报名还在<strong>{tr("等待确认")}</strong>，名片已经生成；确认后才会出现在名帖墙和推荐里。
           </div>
         ) : null}
 
@@ -188,20 +188,20 @@ export default function Cards() {
             </p>
             <div className="card-spec">
               <div className="card-spec-row">
-                <span className="card-spec-key">身份</span>
-                <span>职位 · 公司阶段 · 是否创始人 · 有无创业想法</span>
+                <span className="card-spec-key">{tr("身份")}</span>
+                <span>{tr("职位 · 公司阶段 · 是否创始人 · 有无创业想法")}</span>
               </div>
               <div className="card-spec-row">
-                <span className="card-spec-key">有目的</span>
-                <span>想做的商务合作 · 想参加的商业活动 · 在找什么 · 能提供什么</span>
+                <span className="card-spec-key">{tr("有目的")}</span>
+                <span>{tr("想做的商务合作 · 想参加的商业活动 · 在找什么 · 能提供什么")}</span>
               </div>
               <div className="card-spec-row">
-                <span className="card-spec-key">没目的</span>
-                <span>非商务合作方向 · 非商业活动（徒步、读书会、亲子…）</span>
+                <span className="card-spec-key">{tr("没目的")}</span>
+                <span>{tr("非商务合作方向 · 非商业活动（徒步、读书会、亲子…）")}</span>
               </div>
               <div className="card-spec-row">
-                <span className="card-spec-key">自动</span>
-                <span>全部来自报名表，改信息回「报名」重新登记即可</span>
+                <span className="card-spec-key">{tr("自动")}</span>
+                <span>{tr("全部来自报名表，改信息回「报名」重新登记即可")}</span>
               </div>
             </div>
           </div>
@@ -210,12 +210,12 @@ export default function Cards() {
 
       <Card className="pad">
         <SectionHead
-          title="为你推荐"
-          desc="按「商务合作 + 非商务兴趣 + 需求互补」综合打分，分越高越值得先聊。"
+          title={tr("为你推荐")}
+          desc={tr("按「商务合作 + 非商务兴趣 + 需求互补」综合打分，分越高越值得先聊。")}
           action={<span className="muted">共 {ranked.length} 位</span>}
         />
         {ranked.length === 0 ? (
-          <Empty text="还没有其他人。把链接发到群里，大家报名后这里就会自动排出来。" />
+          <Empty text={tr("还没有其他人。把链接发到群里，大家报名后这里就会自动排出来。")} />
         ) : (
           <div className="match-list">
             {ranked.slice(0, 5).map(({ person, match }, index) => (
@@ -234,8 +234,8 @@ export default function Cards() {
 
       <Card className="pad">
         <SectionHead
-          title="找人"
-          desc="按行业、阶段、身份、兴趣标签筛。没目的也能筛出「周末一起徒步的人」。"
+          title={tr("找人")}
+          desc={tr("按行业、阶段、身份、兴趣标签筛。没目的也能筛出「周末一起徒步的人」。")}
           action={<span className="muted">{filtered.length} / {ranked.length} 人</span>}
         />
 
@@ -260,7 +260,7 @@ export default function Cards() {
             ))}
           </select>
           <select className="input" value={interest} onChange={(e) => setInterest(e.target.value)}>
-            <option value="全部">全部兴趣</option>
+            <option value="全部">{tr("全部兴趣")}</option>
             {INTEREST_DIMENSIONS.map((dimension) => (
               <optgroup key={dimension.key} label={dimension.short}>
                 {dimension.tags.map((tag) => (
@@ -283,7 +283,7 @@ export default function Cards() {
         </div>
 
         {filtered.length === 0 ? (
-          <Empty text="没有匹配的人，试试放宽条件。" />
+          <Empty text={tr("没有匹配的人，试试放宽条件。")} />
         ) : (
           <div className="match-list">
             {filtered.map(({ person, match }, index) => (
@@ -319,7 +319,7 @@ export default function Cards() {
 
       <EditProfile key={me.id} open={editing} onClose={() => setEditing(false)} person={me} />
 
-      <Modal open={faceToFace !== null} onClose={() => setFaceToFace(null)} title="面对面 · 把这块给对方看">
+      <Modal open={faceToFace !== null} onClose={() => setFaceToFace(null)} title={tr("面对面 · 把这块给对方看")}>
         {faceToFace ? <CardFace person={faceToFace} large /> : null}
       </Modal>
     </div>

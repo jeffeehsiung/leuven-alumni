@@ -202,7 +202,7 @@ export default function Admin() {
                     <td>
                       <input
                         className="input input-sm"
-                        placeholder="填微信号"
+                        placeholder={tr("填微信号")}
                         value={wechatDraft[person.id] ?? ''}
                         onChange={(e) => setWechatDraft({ ...wechatDraft, [person.id]: e.target.value })}
                       />
@@ -277,7 +277,7 @@ export default function Admin() {
       {isManager && pastEvents.length > 0 ? (
         <Card className="pad">
           <SectionHead
-            title="活动回顾管理"
+            title={tr("活动回顾管理")}
             desc={tr("活动结束后在这里写回顾、贴百度网盘链接与提取码，校友在「活动」页就能看到。")}
             action={<span className="muted">{tr("仅会长 / 管理者可见")}</span>}
           />
@@ -315,7 +315,7 @@ export default function Admin() {
                 className="input"
                 value={recapDraft.netdiskCode}
                 onChange={(e) => setRecapDraft({ ...recapDraft, netdiskCode: e.target.value })}
-                placeholder="例如 kul26"
+                placeholder={tr("例如 kul26")}
               />
             </Field>
           </div>
@@ -455,27 +455,27 @@ export default function Admin() {
               <input
                 className="input"
                 data-testid="manual-sponsor-company"
-                placeholder="公司名称"
+                placeholder={tr("公司名称")}
                 value={manual.company}
                 onChange={(e) => setManual({ ...manual, company: e.target.value })}
               />
               <input
                 className="input"
                 inputMode="numeric"
-                placeholder="金额 ¥"
+                placeholder={tr("金额 ¥")}
                 value={manual.amount}
                 onChange={(e) => setManual({ ...manual, amount: e.target.value.replace(/[^0-9]/g, '') })}
               />
               <input
                 className="input"
                 data-testid="manual-sponsor-contact"
-                placeholder="联系人（微信 / 邮箱，必填）"
+                placeholder={tr("联系人（微信 / 邮箱，必填）")}
                 value={manual.contact}
                 onChange={(e) => setManual({ ...manual, contact: e.target.value })}
               />
               <input
                 className="input"
-                placeholder="Logo 图片地址（可选）"
+                placeholder={tr("Logo 图片地址（可选）")}
                 value={manual.logoUrl}
                 onChange={(e) => setManual({ ...manual, logoUrl: e.target.value })}
               />
@@ -522,7 +522,7 @@ export default function Admin() {
                         </span>
                       </td>
                       <td className="ledger-in">¥{(item.amount ?? 0).toLocaleString('zh-CN')}</td>
-                      <td>{item.contact || <span className="muted">未填</span>}</td>
+                      <td>{item.contact || <span className="muted">{tr("未填")}</span>}</td>
                       <td><span className="tag tag-gray">{item.tier}</span></td>
                       <td className="mono">{item.contact || '—'}</td>
                       <td>
@@ -541,7 +541,7 @@ export default function Admin() {
                         <input
                           className="input input-sm"
                           defaultValue={item.followUpNote}
-                          placeholder="例：已发权益说明，等财务打款"
+                          placeholder={tr("例：已发权益说明，等财务打款")}
                           onBlur={(e) => {
                             if (e.target.value !== item.followUpNote) {
                               setSponsorStatus(item.id, (item.status ?? 'new') as SponsorStatus, e.target.value)

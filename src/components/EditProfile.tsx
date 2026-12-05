@@ -88,11 +88,11 @@ export default function EditProfile({
           </Field>
         </div>
 
-        <Field label={tr("微信号")} hint="用于把你和校友名录对上，不对外展示">
+        <Field label={tr("微信号")} hint={tr("用于把你和校友名录对上，不对外展示")}>
           <input className="input" value={form.wechat} onChange={(e) => setForm({ ...form, wechat: e.target.value })} />
         </Field>
 
-        <Field label={tr("关键词")} hint="用顿号或逗号分隔，会出现在名帖墙和匹配理由里">
+        <Field label={tr("关键词")} hint={tr("用顿号或逗号分隔，会出现在名帖墙和匹配理由里")}>
           <input className="input" value={form.keywords} onChange={(e) => setForm({ ...form, keywords: e.target.value })} />
         </Field>
 
@@ -163,14 +163,14 @@ export default function EditProfile({
             value={form.contribForm}
             onChange={(e) => setForm({ ...form, contribForm: e.target.value })}
           >
-            <option value="">暂不方便</option>
+            <option value="">{tr("暂不方便")}</option>
             {CONTRIB_FORMS.map((item) => (
               <option key={item} value={item}>{item}</option>
             ))}
           </select>
         </Field>
 
-        <Field label="对外可见" hint="联系方式默认不展示，勾了才公开">
+        <Field label={tr("对外可见")} hint={tr("联系方式默认不展示，勾了才公开")}>
           <div className="chip-row">
             {([
               ['publishIndustry', tr('行业')],
