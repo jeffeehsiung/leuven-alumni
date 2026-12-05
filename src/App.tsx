@@ -69,12 +69,14 @@ export default function App() {
         title: lang === 'en' && upcoming.titleEn ? upcoming.titleEn : upcoming.title,
         venue: lang === 'en' && upcoming.venueEn ? upcoming.venueEn : upcoming.venue,
         date: upcoming.date,
+        slug: upcoming.slug,
       }
     }
     return {
       title: lang === 'en' && state.settings.eventNameEn ? state.settings.eventNameEn : state.settings.eventName,
       venue: lang === 'en' && state.settings.venueEn ? state.settings.venueEn : state.settings.venue,
       date: state.settings.eventDate,
+      slug: '',
     }
   }, [state.events, state.settings, lang])
 
@@ -130,6 +132,27 @@ export default function App() {
   return (
     <div className="app-shell">
       <div className="mesh" aria-hidden="true" />
+
+      {spotlight.slug && spotlight.title !== consoleEvent ? (
+        <div className="switch-banner">
+          <span>
+            {tv('下一场：{x}', { x: spotlight.title })} · {spotlight.date} ·{' '}
+            {tv('{n} 天后开场', { n: Math.max(0, days) })}
+            <span className="muted small"> — {t('当前控制台在管理另一场活动')}</span>
+          </span>
+          <button
+            className="btn btn-sm btn-primary"
+            data-testid="switch-event"
+            onClick={() => {
+              const url = new URL(window.location.href)
+              url.searchParams.set('event', spotlight.slug)
+              window.location.href = url.toString()
+            }}
+          >
+            {t('切换到这场活动')}
+          </button>
+        </div>
+      ) : null}
 
       <header className="topbar">
         <div className="brand">

@@ -43,11 +43,20 @@ describe('validateRegistration', () => {
     expect(result.error.map((i) => i.field)).toContain('name')
   })
 
-  it('届别必须是 4 位年份', () => {
-    const result = validateRegistration({ ...base, cohort: '08' })
-    expect(result.ok).toBe(false)
-    if (result.ok) return
-    expect(result.error.map((i) => i.field)).toContain('cohort')
+  it('届别可以写 08 / 2015 级，会被规范成 4 位年份', () => {
+    for (const [input, expected] of [['08', '2008'], ['2015级', '2015'], ['2012 级', '2012']] as const) {
+      const result = validateRegistration({ ...base, cohort: input })
+      expect(result.ok, input).toBe(true)
+      if (!result.ok) return
+      expect(result.value.cohort).toBe(expected)
+    }
+  })
+
+  it('届别超出合理范围时拦截', () => {
+    for (const bad of ['1849', '2200', 'abc']) {
+      const result = validateRegistration({ ...base, cohort: bad })
+      expect(result.ok, bad).toBe(false)
+    }
   })
 
   it('行业必须在枚举内', () => {

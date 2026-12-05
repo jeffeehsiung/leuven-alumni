@@ -831,4 +831,8 @@ export const EN: Record<string, string> = {
   "每行一个人，例如：\n张伟 2012 半导体 华虹\n李雷-2015-生物医药-某某资本\n12级 韩梅梅 微电子": "One person per line, e.g.:\nWei Zhang 2012 Semiconductors Huahong\nLei Li-2015-Biotech-Some Capital",
   "选择名片": "Select a card",
   "控制台：{x}": "Console: {x}",
+  "下一场：{x}": "Next up: {x}",
+  "切换到这场活动": "Switch to this event",
+  "当前控制台在管理另一场活动": "The console is currently managing another event",
+  "{n} 天后开场": "in {n} days",
 }

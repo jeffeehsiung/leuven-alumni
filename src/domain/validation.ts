@@ -45,7 +45,7 @@ function normalizeInput(input: RegisterInput): RegisterInput {
       socialEvent: canonicalTags(input.interests.socialEvent),
     },
     contrib: { ...input.contrib, types: canonicalTags(input.contrib.types) as RegisterInput['contrib']['types'] },
-    companyStage: canonicalTag(input.companyStage) as RegisterInput['companyStage'],
+    companyStage: (canonicalTag(input.companyStage) || '大型企业') as RegisterInput['companyStage'],
   }
 }
 
@@ -61,10 +61,15 @@ export function validateRegistration(
     issues.push({ field: 'name', message: `姓名不能超过 ${LIMITS.name.max} 个字` })
   }
 
-  const cohort = input.cohort.trim()
-  if (!cohort) issues.push({ field: 'cohort', message: '请填写届别，例如 2015' })
+  // 届别：容忍「08」「2012级」「2012 级」这类写法，统一成 4 位年份
+  const rawCohort = input.cohort.trim()
+  const digits = rawCohort.replace(/\D/g, '')
+  const cohort = digits.length === 2 ? '20' + digits : digits
+  if (!rawCohort) issues.push({ field: 'cohort', message: '请填写届别，例如 2015' })
   else if (!LIMITS.cohort.pattern.test(cohort)) {
-    issues.push({ field: 'cohort', message: '届别应为 4 位年份，例如 2015' })
+    issues.push({ field: 'cohort', message: '届别应为 4 位年份，例如 2015（也可以写 08、2015 级）' })
+  } else if (Number(cohort) < 1950 || Number(cohort) > 2100) {
+    issues.push({ field: 'cohort', message: '届别应在 1950–2100 之间' })
   }
 
   if (!input.industry) issues.push({ field: 'industry', message: '请选择行业' })

@@ -11,11 +11,14 @@ import type { AppSnapshot, Participant, RegisterInput } from '../domain/models'
 import { createEmptySnapshot, createSeedSnapshot } from './seed'
 import { migrateSnapshot } from './migrate'
 import { diffSnapshots } from './diff'
-import { getPasscode } from './auth'
+import { clearToken, getPasscode, getToken } from './auth'
 import type { Repository } from './repository'
 import { DEFAULT_EVENT } from '../domain/config'
 
 const adminHeader = (): Record<string, string> => {
+  // 优先用服务端签发的令牌；口令只在登录过程中使用
+  const token = getToken()
+  if (token) return { 'x-session': token }
   const passcode = getPasscode()
   return passcode ? { 'x-admin-passcode': passcode } : {}
 }
@@ -117,7 +120,18 @@ export class HttpRepository implements Repository {
         keywords: input.keywords.split(/[,，、\s]+/).filter(Boolean),
       }),
     })
-    if (!response.ok) throw new Error(`POST register → ${response.status}`)
+    if (response.status === 401) clearToken()
+    if (!response.ok) {
+      // 把服务端的具体原因带出来，否则用户只看到「提交失败」
+      let detail = ''
+      try {
+        const body = (await response.clone().json()) as { error?: string }
+        detail = body?.error ?? ''
+      } catch {
+        /* 非 JSON 响应就算了 */
+      }
+      throw new Error(detail || `POST register → ${response.status}`)
+    }
     const payload = (await response.json()) as { participant: Participant }
     return payload.participant
   }

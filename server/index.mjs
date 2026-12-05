@@ -30,6 +30,13 @@ const pool = new Pool({ connectionString: DATABASE_URL, max: 8 })
  */
 const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE ?? 'kuleuven'
 
+/** 管理权限：签名令牌有效，或者口令正确（后者只为兼容老脚本） */
+function isAdminRequest(req) {
+  const session = verifyToken(req.headers['x-session'])
+  if (session?.role === 'admin') return true
+  return req.headers['x-admin-passcode'] === ADMIN_PASSCODE
+}
+
 const CORS_ORIGINS = (process.env.CORS_ORIGIN ?? '')
   .split(',')
   .map((item) => item.trim())
@@ -356,6 +363,7 @@ async function replaceSnapshot(client, slug, snapshot) {
 import { importFromUrl, ImportError, supportedPlatforms } from './importers/index.mjs'
 import { applyOps } from './patch.mjs'
 import { canonicalParticipant } from './canonical.mjs'
+import { issueToken, verifyToken } from './session.mjs'
 
 export async function handleRequest(req, res) {
   res.__req = req
@@ -388,7 +396,7 @@ export async function handleRequest(req, res) {
     const requiresAdmin =
       (url.pathname === '/api/snapshot' && req.method === 'PUT') ||
       (url.pathname === '/api/import-url' && req.method === 'POST')
-    if (requiresAdmin && req.headers['x-admin-passcode'] !== ADMIN_PASSCODE) {
+    if (requiresAdmin && !isAdminRequest(req)) {
       return json(res, 401, { error: '需要管理员口令', needsPasscode: true })
     }
 
@@ -505,7 +513,8 @@ export async function handleRequest(req, res) {
     if (url.pathname === '/api/login' && req.method === 'POST') {
       const body = await readBody(req)
       if (body?.passcode === ADMIN_PASSCODE) {
-        json(res, 200, { ok: true })
+        const { token, expiresAt } = issueToken()
+        json(res, 200, { ok: true, token, expiresAt })
       } else {
         json(res, 401, { ok: false, error: '口令不对' })
       }
@@ -539,7 +548,7 @@ export async function handleRequest(req, res) {
         }
 
         // 口令分级：校友能改自己的资料/需求、能追加通知日志，其余需要管理员口令
-        const authed = req.headers['x-admin-passcode'] === ADMIN_PASSCODE
+        const authed = isAdminRequest(req)
         if (!authed) {
           const extrasRow = await client.query('select data from event_extras where event_slug = $1', [slug])
           const currentExtras = extrasRow.rows[0]?.data ?? {}

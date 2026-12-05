@@ -1069,3 +1069,19 @@ select.input {
 .picker-row-name { font-weight: 600; }
 .picker-row-meta { color: var(--muted, #6d675c); font-size: 13px; }
 .recap-link-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+
+/* 控制台与「下一场」不一致时的切换提示 */
+.switch-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 10px auto 0;
+  max-width: 1180px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--wash, #f4f1e9);
+  border: 1px solid var(--line, #e7e3da);
+  font-size: 14px;
+}

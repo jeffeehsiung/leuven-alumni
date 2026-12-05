@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core'
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const browser = await puppeteer.launch({ executablePath: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser', headless: 'new', args: ['--no-sandbox'] })
+const page = await browser.newPage()
+await page.setCacheEnabled(false)
+await page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 2 })
+await page.goto('http://localhost:4173/?lang=en', { waitUntil: 'networkidle0' })
+await wait(1600)
+console.log('横幅:', await page.evaluate(() => document.querySelector('.switch-banner')?.innerText.replace(/\s+/g,' ')))
+await page.screenshot({ path: 'screenshots/v56-switch-banner.png', clip: { x: 0, y: 0, width: 1280, height: 220 } })
+await browser.close()
