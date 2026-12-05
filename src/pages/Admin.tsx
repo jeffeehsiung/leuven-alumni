@@ -482,6 +482,13 @@ export default function Admin() {
               />
               <input
                 className="input"
+                data-testid="manual-sponsor-contact"
+                placeholder="联系人（微信 / 邮箱，必填）"
+                value={manual.contact}
+                onChange={(e) => setManual({ ...manual, contact: e.target.value })}
+              />
+              <input
+                className="input"
                 placeholder="Logo 图片地址（可选）"
                 value={manual.logoUrl}
                 onChange={(e) => setManual({ ...manual, logoUrl: e.target.value })}
@@ -489,7 +496,7 @@ export default function Admin() {
               <button
                 className="btn btn-sm btn-primary"
                 data-testid="manual-sponsor-add"
-                disabled={!manual.company.trim() || Number(manual.amount) <= 0}
+                disabled={!manual.company.trim() || Number(manual.amount) <= 0 || !manual.contact.trim()}
                 onClick={() => {
                   const amount = Number(manual.amount)
                   addSponsor({
@@ -531,6 +538,7 @@ export default function Admin() {
                         </span>
                       </td>
                       <td className="ledger-in">¥{(item.amount ?? 0).toLocaleString('zh-CN')}</td>
+                      <td>{item.contact || <span className="muted">未填</span>}</td>
                       <td><span className="tag tag-gray">{item.tier}</span></td>
                       <td className="mono">{item.contact || '—'}</td>
                       <td>

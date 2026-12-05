@@ -52,6 +52,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
   const [sponsorAmount, setSponsorAmount] = useState<number>(500)
   const [customAmount, setCustomAmount] = useState('')
   const [sponsorForm, setSponsorForm] = useState({ company: '', contact: '', message: '', logoUrl: '' })
+  const [sponsorError, setSponsorError] = useState('')
   const [sponsorDone, setSponsorDone] = useState(false)
   const [reviewForm, setReviewForm] = useState({
     attended: true,
@@ -98,9 +99,21 @@ export default function Events({ go }: { go: (id: string) => void }) {
   const effectiveAmount = customAmount ? Number(customAmount) || 0 : sponsorAmount
   const band = sponsorBand(effectiveAmount)
 
+  const contactLooksValid = (value: string): boolean => {
+    const text = value.trim()
+    if (!text) return false
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text) || /^[A-Za-z0-9][A-Za-z0-9_.-]{3,29}$/.test(text)
+  }
+
   const submitSponsor = () => {
     if (!sponsorForm.company.trim()) return
     if (effectiveAmount <= 0) return
+    const contact = sponsorForm.contact.trim()
+    if (!contactLooksValid(contact)) {
+      setSponsorError('请填微信号或邮箱，否则后续没法对接赞助权益')
+      return
+    }
+    setSponsorError('')
     addSponsor({
       company: sponsorForm.company.trim(),
       contact: sponsorForm.contact.trim(),
@@ -158,7 +171,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
                   发起一个活动
                 </button>
               ) : null}
-              <button className="btn btn-ghost btn-sm" onClick={() => setSponsorOpen(true)}>
+              <button className="btn btn-ghost btn-sm" data-testid="sponsor-open" onClick={() => setSponsorOpen(true)}>
                 我要赞助
               </button>
             </div>
@@ -617,8 +630,14 @@ export default function Events({ go }: { go: (id: string) => void }) {
             <Field label={tr("公司 / 机构")} required>
               <input className="input" data-testid="sponsor-company" value={sponsorForm.company} onChange={(e) => setSponsorForm({ ...sponsorForm, company: e.target.value })} />
             </Field>
-            <Field label="联系人（微信 / 邮箱）">
-              <input className="input" value={sponsorForm.contact} onChange={(e) => setSponsorForm({ ...sponsorForm, contact: e.target.value })} />
+            <Field label="联系人（微信 / 邮箱）" required hint="必填。后续对接赞助权益、开票、Logo 都要靠它">
+              <input
+                className="input"
+                data-testid="sponsor-contact"
+                value={sponsorForm.contact}
+                onChange={(e) => { setSponsorForm({ ...sponsorForm, contact: e.target.value }); setSponsorError('') }}
+                placeholder="微信号或邮箱"
+              />
             </Field>
             <Field label="公司 Logo 图片地址" hint="可选。确认后会出现在活动海报上，建议正方形 PNG，背景透明">
               <input
@@ -632,7 +651,15 @@ export default function Events({ go }: { go: (id: string) => void }) {
             <Field label="想支持什么">
               <textarea className="input textarea" rows={2} value={sponsorForm.message} onChange={(e) => setSponsorForm({ ...sponsorForm, message: e.target.value })} />
             </Field>
-            <button className="btn btn-primary" onClick={submitSponsor}>提交意向</button>
+            {sponsorError ? <div className="notice notice-warn">{sponsorError}</div> : null}
+            <button
+              className="btn btn-primary"
+              data-testid="sponsor-submit"
+              disabled={!sponsorForm.company.trim() || !contactLooksValid(sponsorForm.contact)}
+              onClick={submitSponsor}
+            >
+              提交意向
+            </button>
           </div>
         )}
       </Modal>
