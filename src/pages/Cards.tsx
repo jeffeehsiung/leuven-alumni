@@ -6,6 +6,7 @@ import {
   COMPANY_STAGES,
   INDUSTRIES,
   INTEREST_DIMENSIONS,
+  NEED_TYPES,
   STARTUP_STAGES,
   type CompanyStage,
 } from '../domain/config'
@@ -71,6 +72,7 @@ export default function Cards() {
   const [industry, setIndustry] = useState('全部')
   const [stage, setStage] = useState('全部')
   const [interest, setInterest] = useState('全部')
+  const [need, setNeed] = useState('全部')
   const [founderOnly, setFounderOnly] = useState(false)
   const [active, setActive] = useState<Participant | null>(null)
   const [faceToFace, setFaceToFace] = useState<Participant | null>(null)
@@ -91,6 +93,7 @@ export default function Cards() {
       if (industry !== '全部' && person.industry !== industry) return false
       if (stage !== '全部' && person.companyStage !== (stage as CompanyStage)) return false
       if (founderOnly && !person.isFounder) return false
+      if (need !== '全部' && !person.needTypes.includes(need as (typeof NEED_TYPES)[number])) return false
       if (interest !== '全部') {
         const has = INTEREST_DIMENSIONS.some((d) => person.interests[d.key].includes(interest))
         if (!has) return false
@@ -101,7 +104,7 @@ export default function Cards() {
         .toLowerCase()
         .includes(keyword)
     })
-  }, [ranked, q, industry, stage, interest, founderOnly])
+  }, [ranked, q, industry, stage, interest, need, founderOnly])
 
   const maxScore = ranked[0]?.match.score ?? 1
 
@@ -222,7 +225,7 @@ export default function Cards() {
           action={<span className="muted">{filtered.length} / {ranked.length} 人</span>}
         />
 
-        <div className="filter-bar filter-bar-4">
+        <div className="filter-bar filter-bar-5">
           <input className="input" placeholder="搜姓名 / 公司 / 职位 / 关键词" value={q} onChange={(e) => setQ(e.target.value)} />
           <select className="input" value={industry} onChange={(e) => setIndustry(e.target.value)}>
             <option value="全部">全部行业</option>
@@ -238,6 +241,12 @@ export default function Cards() {
               <option key={item} value={item}>
                 {item}
               </option>
+            ))}
+          </select>
+          <select className="input" value={need} onChange={(e) => setNeed(e.target.value)} data-testid="cards-need">
+            <option value="全部">全部需求</option>
+            {NEED_TYPES.map((type) => (
+              <option key={type} value={type}>{type}</option>
             ))}
           </select>
           <select className="input" value={interest} onChange={(e) => setInterest(e.target.value)}>

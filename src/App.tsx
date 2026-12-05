@@ -13,6 +13,7 @@ import CheckIn from './pages/CheckIn'
 import Seating from './pages/Seating'
 import Admin from './pages/Admin'
 import Ledger from './pages/Ledger'
+import Stats from './pages/Stats'
 
 const TABS: ReadonlyArray<{ id: TabId; label: string; icon: string }> = [
   { id: 'home', label: '概览', icon: '◎' },
@@ -21,6 +22,7 @@ const TABS: ReadonlyArray<{ id: TabId; label: string; icon: string }> = [
   { id: 'wall', label: '名帖墙', icon: '▦' },
   { id: 'cards', label: '电子名片', icon: '▤' },
   { id: 'needs', label: '需求墙', icon: '≡' },
+  { id: 'stats', label: '数据', icon: '◔' },
   { id: 'feedback', label: '建议区', icon: '✎' },
   { id: 'checkin', label: '现场签到', icon: '✓' },
   { id: 'seating', label: '换桌分组', icon: '⇄' },
@@ -151,6 +153,7 @@ export default function App() {
             {activeTab === 'wall' && <Wall />}
             {activeTab === 'cards' && <Cards />}
             {activeTab === 'needs' && <Needs />}
+            {activeTab === 'stats' && <Stats />}
             {activeTab === 'feedback' && <Feedback />}
             {activeTab === 'checkin' && <CheckIn />}
             {activeTab === 'seating' && <Seating />}

@@ -343,7 +343,7 @@ export const ROLE_DESC: Record<Role, string> = {
 
 export type TabId =
   | 'home' | 'events' | 'register' | 'wall' | 'cards'
-  | 'needs' | 'feedback' | 'checkin' | 'seating' | 'ledger' | 'admin'
+  | 'needs' | 'stats' | 'feedback' | 'checkin' | 'seating' | 'ledger' | 'admin'
 
 export const LEDGER_CATEGORIES = [
   '餐饮', '场地', '物料', '设计', '摄影', '交通', '礼品', '票务', '赞助', '技术服务', '其他',
@@ -362,12 +362,12 @@ export type EventKind = (typeof EVENT_KINDS)[number]
 export const ORGANIZER_ROLES = ['president', 'admin', 'it', 'finance'] as const
 
 export const FULL_TABS: readonly TabId[] = [
-  'home', 'events', 'register', 'wall', 'cards', 'needs',
+  'home', 'events', 'register', 'wall', 'cards', 'needs', 'stats',
   'feedback', 'checkin', 'seating', 'ledger', 'admin',
 ]
 
 const MEMBER_TABS: readonly TabId[] = [
-  'home', 'events', 'register', 'wall', 'cards', 'needs', 'feedback', 'checkin',
+  'home', 'events', 'register', 'wall', 'cards', 'needs', 'stats', 'feedback', 'checkin',
 ]
 
 export const ROLE_TABS: Record<Role, readonly TabId[]> = {
@@ -376,8 +376,8 @@ export const ROLE_TABS: Record<Role, readonly TabId[]> = {
   it: FULL_TABS,
   finance: FULL_TABS,
   member: MEMBER_TABS,
-  observer: ['home', 'events', 'wall'],
-  lurker: ['home', 'events'],
+  observer: ['home', 'events', 'wall', 'stats'],
+  lurker: ['home', 'events', 'stats'],
 }
 
 export function isOrganizer(role: Role): boolean {

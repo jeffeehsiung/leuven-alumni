@@ -4,8 +4,8 @@
  * 所有"从快照算出来"的东西都放这里，页面只做渲染。
  * 索引一律用 Map：按 id / 行业查找 O(1)，而不是每次 filter 一遍 O(N)。
  */
-import type { Industry } from '../domain/config'
-import type { AppSnapshot, Participant } from '../domain/models'
+import { INTEREST_DIMENSIONS, NEED_TYPES, type Industry, type InterestKey, type NeedType } from '../domain/config'
+import type { AppSnapshot, NeedPost, Participant } from '../domain/models'
 
 /** 只有已确认的校友才进入名帖墙、匹配与换桌 */
 export function confirmedParticipants(participants: readonly Participant[]): readonly Participant[] {
@@ -169,4 +169,92 @@ export function ledgerSummary(entries: AppSnapshot['ledger']): LedgerSummary {
     balance: income - expense,
     byCategory: [...map.entries()].map(([category, value]) => ({ category, ...value })),
   }
+}
+
+/* ---------------- 需求与兴趣统计 ---------------- */
+
+export interface NeedTypeStat {
+  readonly type: NeedType
+  readonly people: number
+  readonly posts: number
+  readonly helped: number
+}
+
+/**
+ * 时间 O(N + M)，空间 O(K)，K = 需求类型数（≤ 8）
+ * 人数只统计已确认的校友，避免待确认数据污染口径。
+ */
+export function needTypeStats(
+  participants: readonly Participant[],
+  needs: readonly NeedPost[],
+): readonly NeedTypeStat[] {
+  const peopleMap = new Map<string, number>()
+  for (const person of participants) {
+    if (person.status !== 'confirmed') continue
+    for (const type of person.needTypes) {
+      peopleMap.set(type, (peopleMap.get(type) ?? 0) + 1)
+    }
+  }
+  const postMap = new Map<string, number>()
+  const helpedMap = new Map<string, number>()
+  for (const need of needs) {
+    postMap.set(need.type, (postMap.get(need.type) ?? 0) + 1)
+    if (need.helpers.length > 0) helpedMap.set(need.type, (helpedMap.get(need.type) ?? 0) + 1)
+  }
+  return NEED_TYPES.map((type) => ({
+    type,
+    people: peopleMap.get(type) ?? 0,
+    posts: postMap.get(type) ?? 0,
+    helped: helpedMap.get(type) ?? 0,
+  }))
+    .filter((row) => row.people > 0 || row.posts > 0)
+    .sort((a, b) => b.people - a.people || b.posts - a.posts)
+}
+
+export interface TagHeat {
+  readonly dimension: string
+  readonly dimensionKey: InterestKey
+  readonly tag: string
+  readonly count: number
+}
+
+/** 时间 O(N · T)，空间 O(ΣT) */
+export function interestHeat(participants: readonly Participant[]): readonly TagHeat[] {
+  const rows: TagHeat[] = []
+  for (const dimension of INTEREST_DIMENSIONS) {
+    const counts = new Map<string, number>()
+    for (const person of participants) {
+      if (person.status !== 'confirmed') continue
+      for (const tag of person.interests[dimension.key]) {
+        counts.set(tag, (counts.get(tag) ?? 0) + 1)
+      }
+    }
+    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    for (const [tag, count] of sorted) {
+      rows.push({ dimension: dimension.label, dimensionKey: dimension.key, tag, count })
+    }
+  }
+  return rows
+}
+
+export interface NeedPeerGroup {
+  readonly type: NeedType
+  readonly people: readonly Participant[]
+}
+
+/** 时间 O(N · K) */
+export function needPeers(participants: readonly Participant[]): readonly NeedPeerGroup[] {
+  const map = new Map<string, Participant[]>()
+  for (const person of participants) {
+    if (person.status !== 'confirmed') continue
+    for (const type of person.needTypes) {
+      const bucket = map.get(type) ?? []
+      bucket.push(person)
+      map.set(type, bucket)
+    }
+  }
+  return NEED_TYPES.filter((type) => (map.get(type)?.length ?? 0) > 0).map((type) => ({
+    type,
+    people: map.get(type) ?? [],
+  }))
 }

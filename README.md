@@ -16,7 +16,7 @@
 npm install
 npm run dev      # 本地开发，默认 http://localhost:5273
 npm run build    # 生产构建（含 tsc --noEmit），产物在 dist/
-npm test         # 51 个单元测试（vitest，无需浏览器）
+npm test         # 58 个单元测试（vitest，无需浏览器）
 npm run preview  # 预览构建结果，http://localhost:4173
 ```
 
@@ -61,7 +61,7 @@ npm run dev:http  # 前端以 Postgres 为数据源
 
 `dist/` 是纯静态文件，可以直接拖到 Netlify / Vercel / Cloudflare Pages / GitHub Pages，或者放进任何一台服务器。
 
-## 十一个页面
+## 十二个页面
 
 | 页面 | 解决的问题 |
 |---|---|
@@ -72,6 +72,7 @@ npm run dev:http  # 前端以 Postgres 为数据源
 | **记账** | 收支流水、分类汇总、结余、导出 CSV（财务视角） |
 | **电子名片** | 自动生成名片 + 匹配推荐 + 筛选找人 + vCard 导出 + 面对面模式 |
 | **需求墙** | 白板的电子版，支持「我能帮」响应 |
+| **数据** | 需求分布、同需求的人、兴趣热度、行业分布（全角色可见，仅聚合数据） |
 | **建议区** | 意见有地方去：分类、计数、状态、组织者回复闭环 |
 | **现场签到** | 搜名字或编号，一键签到，实时进度 |
 | **换桌分组** | 贪心算法，避开同行业扎堆、同公司同桌、重复碰面 |
