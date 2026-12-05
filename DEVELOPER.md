@@ -114,6 +114,58 @@ docs/              业务文档 + 角色手册
 
 **改匹配权重**：只改 `MATCH_WEIGHTS`，跑 `npm test`。
 
+## 7.5 活动导入：边界与扩展
+
+「智能导入」不是官方 API，是读公开页面里的结构化数据。所以它有一组明确的边界，
+改之前先读这一节。
+
+### 现状
+
+| 平台 | 数据来源 | 稳定性 | 拿到什么 |
+|---|---|---|---|
+| 活动行 huodongxing.com | 页面内 `var ativityJson = {...}` | 中（对方改版会断） | 标题 / 起止时间 / 地址 / 人数 / 票价 / 已报名 |
+| Glue Up app.glueup.cn | schema.org 微数据 `itemprop` | 较高（标准格式） | 标题 / 起止时间 / 地址 / 简介 |
+
+### 硬边界（不要随便放开）
+
+1. **域名白名单**。`HOST_INDEX` 只放了 4 个 host。如果允许任意 URL，这个接口
+   就成了 SSRF 跳板：别人能用它探测你的内网（`http://169.254.169.254`、
+   `http://localhost:5432`）。
+2. **12 秒超时 + 800KB 截断**。防止被大页面拖死。
+3. **只读公开页面，不带任何 cookie**。所以抓不到需要登录的内容。
+4. **不做批量采集**。只用于导入自己主办/参与的活动，一次一个。
+5. **识别结果必须人工确认**。导入只填表，`createEvent` 才写库。
+
+### 加一个平台的三个步骤
+
+```
+server/importers/<platform>.mjs   ← 新文件，导出 { id, label, hosts, extract(html) }
+server/importers/index.mjs        ← ADAPTERS 数组里加一行
+server/importers/<platform>.test.mjs ← 用保存下来的 HTML 片段做单测
+```
+
+`server/index.mjs` 不需要改（开闭原则）。接口只有四个字段：
+
+```js
+{ id, label, hosts: string[], extract(html) => Draft }
+```
+
+### 复杂度
+
+| 操作 | 时间 | 空间 | 说明 |
+|---|---|---|---|
+| host 匹配 | O(1) | O(1) | Map 索引，4 个 host |
+| 抓取 | 网络 | O(n) | n ≤ 800KB |
+| extract | O(n) | O(1) 额外 | 单次正则扫描；match 到的片段除外 |
+| 整体 | O(n) | O(n) | 一次请求一次解析 |
+
+### 数据可能出错的地方
+
+- 活动行：`ativityJson` 是内联 JS 对象，理论上可能不是合法 JSON（我们 catch 后回退到 og 标签）
+- Glue Up：`itemprop="name"` 会出现多次（主办方、赞助商、场地），现在取第一个，
+  场地名可能不准；`streetAddress` 是可靠的
+- 两边都拿不到的价格：留空，让用户填
+
 ## 8. 测试
 
 - 单测覆盖领域逻辑与 store 用例（49 个），不需要 DOM。

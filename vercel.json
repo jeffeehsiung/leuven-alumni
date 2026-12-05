@@ -3,6 +3,18 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://jeffeehsiung.github.io/leuven-alumni/",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "destination": "https://jeffeehsiung.github.io/leuven-alumni/",
+      "permanent": false
+    }
+  ],
   "functions": {
     "api/[...path].mjs": {
       "maxDuration": 10

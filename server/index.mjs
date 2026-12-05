@@ -294,106 +294,7 @@ async function replaceSnapshot(client, slug, snapshot) {
 
 
 /* ---------------------- 活动链接导入 ---------------------- */
-
-/** 只允许抓这几个站，避免被当成 SSRF 跳板 */
-const IMPORT_HOSTS = new Set(['www.huodongxing.com', 'huodongxing.com'])
-
-const shanghai = (iso) =>
-  new Intl.DateTimeFormat('zh-CN', {
-    timeZone: 'Asia/Shanghai',
-    year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hour12: false,
-  }).format(new Date(iso))
-
-function dateParts(iso) {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Shanghai',
-      year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', hour12: false,
-    })
-      .formatToParts(new Date(iso))
-      .map((p) => [p.type, p.value]),
-  )
-  return {
-    date: `${parts.year}-${parts.month}-${parts.day}`,
-    time: `${parts.hour}:${parts.minute}`,
-  }
-}
-
-async function importFromUrl(rawUrl) {
-  let url
-  try {
-    url = new URL(rawUrl)
-  } catch {
-    throw new Error('链接格式不对')
-  }
-  if (!/^https?:$/.test(url.protocol)) throw new Error('只支持 http(s) 链接')
-  if (!IMPORT_HOSTS.has(url.hostname)) {
-    throw new Error(`暂不支持 ${url.hostname}，目前支持活动行`)
-  }
-
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 12000)
-  let html = ''
-  try {
-    const response = await fetch(url.href, {
-      signal: controller.signal,
-      headers: {
-        'user-agent':
-          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
-        accept: 'text/html',
-      },
-    })
-    if (!response.ok) throw new Error(`抓取失败：HTTP ${response.status}`)
-    html = (await response.text()).slice(0, 800000)
-  } finally {
-    clearTimeout(timer)
-  }
-
-  const pick = (re) => {
-    const m = html.match(re)
-    return m ? m[1] : ''
-  }
-  const ogTitle = pick(/<meta property="og:title" content="([^"]*)"/i)
-  const ogDesc = pick(/<meta property="og:description" content="([^"]*)"/i)
-
-  // 活动行把活动数据塞在页面里的 ativityJson（他们自己的拼写）
-  let event = null
-  const jsonMatch = html.match(/var\s+ativityJson\s*=\s*(\{[\s\S]*?\})\s*\n/)
-  if (jsonMatch) {
-    try {
-      event = JSON.parse(jsonMatch[1])
-    } catch {
-      /* 忽略，走 fallback */
-    }
-  }
-
-  if (!event) {
-    if (!ogTitle) throw new Error('这个页面没解析出活动信息，试试点「粘贴文字」')
-    return { title: ogTitle, date: '', time: '', endTime: '', venue: '', capacity: 0, price: '', summary: ogDesc, registered: 0 }
-  }
-
-  const ms = (value) => Number(String(value ?? '').match(/\d+/)?.[0] ?? 0)
-  const start = ms(event.Start) ? new Date(ms(event.Start)).toISOString() : ''
-  const end = ms(event.End) ? new Date(ms(event.End)).toISOString() : ''
-  const startParts = start ? dateParts(start) : { date: '', time: '' }
-  const endTime = end ? dateParts(end).time : ''
-  const ticket = Array.isArray(event.ActivityTickets) ? event.ActivityTickets[0] : null
-  const address = [event.City && `${event.City}`, event.Address].filter(Boolean).join(' · ')
-
-  return {
-    title: event.Title ?? ogTitle,
-    date: startParts.date,
-    time: startParts.time,
-    endTime,
-    venue: address || event.Location || '',
-    capacity: Number(event.MaxInstance) || 0,
-    price: ticket?.Price ? String(ticket.Price) : '',
-    summary: ogDesc ? ogDesc.replace(/,活动时间.*$/, '') : '',
-    registered: Number(event.InstanceNumber) || 0,
-  }
-}
+import { importFromUrl, ImportError, supportedPlatforms } from './importers/index.mjs'
 
 export async function handleRequest(req, res) {
   const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`)
@@ -510,11 +411,24 @@ export async function handleRequest(req, res) {
       const payload = await readBody(req)
       if (!payload?.url) return json(res, 400, { error: 'url is required' })
       try {
-        const draft = await importFromUrl(payload.url)
-        json(res, 200, { ok: true, draft })
+        const { adapter, draft } = await importFromUrl(payload.url)
+        json(res, 200, { ok: true, adapter, draft })
       } catch (error) {
+        if (error instanceof ImportError) {
+          return json(res, error.code === 'unsupported' ? 422 : 400, {
+            ok: false,
+            error: error.message,
+            code: error.code,
+            supported: supportedPlatforms(),
+          })
+        }
         json(res, 422, { ok: false, error: String(error?.message ?? error) })
       }
+      return
+    }
+
+    if (url.pathname === '/api/import-platforms' && req.method === 'GET') {
+      json(res, 200, { ok: true, platforms: supportedPlatforms() })
       return
     }
 
