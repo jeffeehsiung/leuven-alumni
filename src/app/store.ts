@@ -49,7 +49,7 @@ import { createEmptySnapshot, createSeedSnapshot } from '../data/seed'
 type Listener = () => void
 
 /** idle = 已同步；saving = 正在写；error = 写失败（数据仍在内存里） */
-export type SyncState = 'idle' | 'saving' | 'error'
+export type SyncState = 'idle' | 'saving' | 'error' | 'conflict'
 
 export class AppStore {
   private snapshot: AppSnapshot
@@ -115,13 +115,23 @@ export class AppStore {
         console.error('[store] save failed:', error)
         const status = (error as { status?: number }).status
         if (status === 409) {
-          // 乐观锁冲突：别人先写入了，重新拉取最新快照，避免覆盖
+          // 乐观锁冲突：别人先写入了，重新拉取最新快照，避免覆盖。
+          // 明确告诉用户「这次没保存上」，而不是静默把界面回滚。
           try {
             const latest = await this.repository.load()
             if (latest) this.snapshot = latest
           } catch {
             /* ignore */
           }
+          this.sync = 'conflict'
+          this.notify()
+          window.setTimeout(() => {
+            if (this.sync === 'conflict') {
+              this.sync = 'idle'
+              this.notify()
+            }
+          }, 5000)
+          return
         }
         this.sync = 'error'
         this.notify()

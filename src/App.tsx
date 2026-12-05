@@ -104,6 +104,11 @@ export default function App() {
         <div className="topbar-right">
           {sync === 'saving' ? <span className="sync-chip">保存中…</span> : null}
           {sync === 'error' ? <span className="sync-chip sync-error">同步失败</span> : null}
+          {sync === 'conflict' ? (
+            <span className="sync-chip sync-error" title="别人刚改过数据，你的这次操作没有保存">
+              已被他人更新，请重试
+            </span>
+          ) : null}
           <select
             className="role-select"
             data-testid="role-select"

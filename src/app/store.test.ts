@@ -371,3 +371,24 @@ describe('补录微信号', () => {
     expect(result.error).toContain('张伟')
   })
 })
+
+describe('保存冲突', () => {
+  it('409 时重新加载最新快照并标记 conflict，不静默丢改动', async () => {
+    const { store, repository } = await makeStore()
+    const fresh = createEmptySnapshot({ ...DEFAULT_EVENT })
+    const conflict = Object.assign(new Error('commit conflict'), { status: 409 })
+    repository.save = async () => {
+      throw conflict
+    }
+    repository.load = async () => ({
+      ...fresh,
+      participants: [],
+      people: [],
+      settings: { ...DEFAULT_EVENT, eventName: '别人刚改的' },
+    })
+    store.updateSettings({ eventName: '我改的' })
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(store.getSyncState()).toBe('conflict')
+    expect(store.getSnapshot().settings.eventName).toBe('别人刚改的')
+  })
+})
