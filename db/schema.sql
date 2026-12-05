@@ -1,7 +1,7 @@
 -- =====================================================================
 -- 鲁汶上海校友会 · 活动操作台 —— PostgreSQL Schema
 -- 目标：与前端领域模型 1:1 对应，支持多届活动、多租户（event）隔离。
--- 兼容：PostgreSQL 14+
+-- 兼容：PostgreSQL 14+ · 可重复执行（幂等）
 -- =====================================================================
 
 create extension if not exists pgcrypto;
@@ -15,40 +15,82 @@ create extension if not exists pgcrypto;
 -- 代价：加值需要 ALTER TYPE ... ADD VALUE（不可回滚，但可接受）。
 -- 如果将来要求运营在后台自由增删标签，再迁移到 lookup table。
 -- ---------------------------------------------------------------------
-create type industry_t as enum (
+do $$
+begin
+  if not exists (select 1 from pg_type where typname = 'industry_t') then
+    create type industry_t as enum (
   '半导体/集成电路', '生物医药/医疗', '金融/投资', '制造业/工业',
   '信息技术/软件', '人工智能/数据', '能源/碳中和', '咨询/法律',
   '学术/科研', '文化/传媒', '教育/培训', '其他'
 );
+  end if;
+end
+$$;
 
-create type need_type_t as enum (
+do $$
+begin
+  if not exists (select 1 from pg_type where typname = 'need_type_t') then
+    create type need_type_t as enum (
   '找合作', '招人', '找工作', '找技术伙伴', '找投资', '找客户', '其他'
 );
+  end if;
+end
+$$;
 
-create type contrib_type_t as enum (
+do $$
+begin
+  if not exists (select 1 from pg_type where typname = 'contrib_type_t') then
+    create type contrib_type_t as enum (
   '行业资源引荐', '客户 / 渠道对接', '技术咨询', '投融资资源', '招聘岗位',
   '场地 / 活动支持', '媒体曝光', '导师 / 经验分享', '资金赞助'
 );
+  end if;
+end
+$$;
 
-create type contrib_form_t as enum (
+do $$
+begin
+  if not exists (select 1 from pg_type where typname = 'contrib_form_t') then
+    create type contrib_form_t as enum (
   '无偿帮忙', '介绍费 / 佣金', '按项目付费', '股权 / 合作分成', '视情况再谈'
 );
+  end if;
+end
+$$;
 
-create type suggest_cat_t as enum (
+do $$
+begin
+  if not exists (select 1 from pg_type where typname = 'suggest_cat_t') then
+    create type suggest_cat_t as enum (
   '现场形式', '社交链接', '餐饮', '亲子', '组织与志愿者', '宣传与报名', '其他'
 );
+  end if;
+end
+$$;
 
-create type suggest_status_t as enum ('待处理', '计划中', '已采纳', '暂不采纳');
+do $$
+begin
+  if not exists (select 1 from pg_type where typname = 'suggest_status_t') then
+    create type suggest_status_t as enum ('待处理', '计划中', '已采纳', '暂不采纳');
+  end if;
+end
+$$;
 
-create type company_stage_t as enum (
+do $$
+begin
+  if not exists (select 1 from pg_type where typname = 'company_stage_t') then
+    create type company_stage_t as enum (
   '大型企业', '中小企业', '初创公司', '自己创业', '投资机构',
   '高校 / 科研', '政府 / 非营利', '自由职业', '学生'
 );
+  end if;
+end
+$$;
 
 -- ---------------------------------------------------------------------
 -- 活动（多届支持：每年一行，历史数据不覆盖）
 -- ---------------------------------------------------------------------
-create table events (
+create table if not exists events (
   id            uuid primary key default gen_random_uuid(),
   slug          text        not null unique,          -- 2027-shanghai
   name          text        not null,
@@ -67,7 +109,7 @@ create table events (
 --   "包含任一" 的集合匹配，用 text[]/enum[] + GIN 比三张关联表更简单，
 --   一次索引扫描即可，不需要 3 次 JOIN。
 -- ---------------------------------------------------------------------
-create table participants (
+create table if not exists participants (
   id             uuid primary key default gen_random_uuid(),
   event_id       uuid not null references events (id) on delete cascade,
   code           text not null,                       -- L-001，活动内唯一
@@ -118,7 +160,7 @@ comment on column participants.contrib_form is
 -- ---------------------------------------------------------------------
 -- 需求墙
 -- ---------------------------------------------------------------------
-create table needs (
+create table if not exists needs (
   id          uuid primary key default gen_random_uuid(),
   event_id    uuid not null references events (id) on delete cascade,
   author_id   uuid references participants (id) on delete set null,
@@ -130,7 +172,7 @@ create table needs (
 );
 
 -- 「我能帮」：一个需求可被多人响应，同一人只算一次
-create table need_helpers (
+create table if not exists need_helpers (
   need_id   uuid not null references needs (id) on delete cascade,
   helper    text not null,
   created_at timestamptz not null default now(),
@@ -140,7 +182,7 @@ create table need_helpers (
 -- ---------------------------------------------------------------------
 -- 建议区
 -- ---------------------------------------------------------------------
-create table suggestions (
+create table if not exists suggestions (
   id          uuid primary key default gen_random_uuid(),
   event_id    uuid not null references events (id) on delete cascade,
   category    suggest_cat_t not null,
@@ -157,7 +199,7 @@ create table suggestions (
 );
 
 -- 点赞：独立表而非计数器，用于去重与防刷
-create table suggestion_votes (
+create table if not exists suggestion_votes (
   suggestion_id uuid not null references suggestions (id) on delete cascade,
   voter_token   text not null,          -- 前端生成的匿名设备令牌，不关联身份
   created_at    timestamptz not null default now(),
@@ -168,35 +210,35 @@ create table suggestion_votes (
 -- 索引：全部对应真实查询模式
 -- ---------------------------------------------------------------------
 -- 名帖墙按行业筛选 + 换桌分组
-create index participants_industry_idx on participants (event_id, industry);
+create index if not exists participants_industry_idx on participants (event_id, industry);
 -- 关键词集合匹配：keywords && array['光刻胶']
-create index participants_keywords_gin on participants using gin (keywords);
+create index if not exists participants_keywords_gin on participants using gin (keywords);
 -- 需求 / 贡献筛选
-create index participants_needs_gin on participants using gin (need_types);
-create index participants_contrib_gin on participants using gin (contrib_types);
+create index if not exists participants_needs_gin on participants using gin (need_types);
+create index if not exists participants_contrib_gin on participants using gin (contrib_types);
 -- 兴趣标签任一维度的集合匹配：interests_all && array['徒步 / 跑步']
-create index participants_interests_gin on participants using gin (interests_all);
+create index if not exists participants_interests_gin on participants using gin (interests_all);
 -- 只看创始人
-create index participants_founders_idx on participants (event_id) where is_founder;
+create index if not exists participants_founders_idx on participants (event_id) where is_founder;
 -- 签到台按编号查人
-create index participants_code_idx on participants (event_id, code);
+create index if not exists participants_code_idx on participants (event_id, code);
 -- 未签到的人
-create index participants_pending_checkin_idx on participants (event_id)
+create index if not exists participants_pending_checkin_idx on participants (event_id)
   where checked_in_at is null;
 
-create index needs_event_time_idx on needs (event_id, created_at desc);
-create index suggestions_event_status_idx on suggestions (event_id, status, created_at desc);
-create index suggestion_votes_suggestion_idx on suggestion_votes (suggestion_id);
+create index if not exists needs_event_time_idx on needs (event_id, created_at desc);
+create index if not exists suggestions_event_status_idx on suggestions (event_id, status, created_at desc);
+create index if not exists suggestion_votes_suggestion_idx on suggestion_votes (suggestion_id);
 
 -- ---------------------------------------------------------------------
 -- 视图：把"业务口径"固化在数据库里，前端与报表用同一套定义
 -- ---------------------------------------------------------------------
-create view v_industry_distribution as
+create or replace view v_industry_distribution as
 select event_id, industry, count(*) as participant_count
 from participants
 group by event_id, industry;
 
-create view v_suggestion_ranking as
+create or replace view v_suggestion_ranking as
 select
   s.id,
   s.event_id,
@@ -213,14 +255,14 @@ from suggestions s
 left join suggestion_votes v on v.suggestion_id = s.id
 group by s.id;
 
-create view v_needs_open as
+create or replace view v_needs_open as
 select n.*, coalesce(count(h.helper), 0)::int as helper_count
 from needs n
 left join need_helpers h on h.need_id = n.id
 group by n.id
 having count(h.helper) = 0;
 
-create view v_readiness as
+create or replace view v_readiness as
 select
   e.id as event_id,
   count(p.id)                                              as registered,
@@ -309,12 +351,29 @@ alter table events add column if not exists status   text    not null default 'u
 
 -- 编号原子分配：行锁保证并发下不会拿到同一个序号
 create or replace function next_participant_code(p_event uuid)
-returns text language sql as $$
-  update events
-     set code_seq = code_seq + 1
-   where id = p_event
-  returning 'L-' || lpad(code_seq::text, 3, '0');
-$$;
+returns text language plpgsql as $$
+declare
+  v_next integer;
+begin
+  -- 先锁住这一行，保证并发下串行分配
+  perform 1 from events where id = p_event for update;
+
+  -- 关键：同时看序列和现有编号的最大值。
+  -- 快照导入会直接写入 L-001..L-012，但不会推进 code_seq，
+  -- 只看序列就会从 L-001 重来，撞上唯一约束。
+  select coalesce(max((substring(code from 3))::int), 0)
+    into v_next
+    from participants
+   where event_id = p_event;
+
+  select greatest(v_next, code_seq) + 1
+    into v_next
+    from events
+   where id = p_event;
+
+  update events set code_seq = v_next where id = p_event;
+  return 'L-' || lpad(v_next::text, 3, '0');
+end $$;
 
 -- 记账本
 create table if not exists ledger (
@@ -345,3 +404,6 @@ alter table participants add column if not exists status text not null default '
 create index if not exists participants_status_idx on participants (event_id, status);
 alter table participants add column if not exists email text not null default '';
 create index if not exists participants_email_idx on participants (event_id, email);
+
+-- v3.2：名额上限（报名候补判断）
+alter table events add column if not exists capacity integer not null default 160;

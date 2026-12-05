@@ -166,14 +166,14 @@ insert into participants (
   event_id, code, name, cohort, program, title, company, company_stage,
   is_founder, has_startup_idea, startup_idea_note, city, industry, keywords,
   biz_collab, biz_event, social_collab, social_event,
-  need_types, need_text, contact, publish_industry, publish_company, publish_contact,
+  need_types, need_text, contact, email, publish_industry, publish_company, publish_contact,
   contrib_types, contrib_form, contrib_note, kids, dietary, registered_at, checked_in_at, status
 ) values (
   $1,$2,$3,$4,$5,$6,$7,$8,
   $9,$10,$11,$12,$13,$14,
   $15,$16,$17,$18,
-  $19::need_type_t[],$20,$21,$22,$23,$24,
-  $25::contrib_type_t[],$26,$27,$28,$29,$30,$31,$32
+  $19::need_type_t[],$20,$21,$22,$23,$24,$25,
+  $26::contrib_type_t[],$27,$28,$29,$30,$31,$32,$33
 )`
 
 function participantParams(eventId, p, code) {
@@ -260,7 +260,12 @@ async function replaceSnapshot(client, slug, snapshot) {
     )
   }
 
-  await client.query('update events set rev = rev + 1 where id = $1', [eventId])
+  // 快照里带着显式编号（L-001…），必须把序列推到最后，否则新报名会撞号
+  const maxSeq = snapshot.participants.reduce((max, p) => {
+    const n = Number(String(p.code ?? '').replace(/\D/g, ''))
+    return Number.isFinite(n) && n > max ? n : max
+  }, 0)
+  await client.query('update events set rev = rev + 1, code_seq = greatest(code_seq, $2) where id = $1', [eventId, maxSeq])
   return eventId
 }
 

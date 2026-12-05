@@ -12,7 +12,10 @@
     "test:watch": "vitest",
     "server": "node server/index.mjs",
     "dev:http": "VITE_DATA_SOURCE=http VITE_API_URL=http://localhost:8787 vite",
-    "check:env": "node scripts/check-env.mjs"
+    "check:env": "node scripts/check-env.mjs",
+    "db:schema": "node scripts/db.mjs -v ON_ERROR_STOP=1 -q -f db/schema.sql",
+    "db:psql": "node scripts/db.mjs",
+    "seed:remote": "node scripts/seed-neon.mjs"
   },
   "dependencies": {
     "pg": "^8.23.1",
