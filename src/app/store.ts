@@ -270,6 +270,7 @@ export class AppStore {
       kind: input.kind,
       hostName: input.hostName.trim() || '匿名校友',
       hostContact: input.hostContact.trim(),
+    posterStyle: '',
     }
     this.commit({ ...this.snapshot, events: [...this.snapshot.events, event] })
     return event
@@ -299,9 +300,18 @@ export class AppStore {
       kind: input.kind,
       hostName: input.hostName.trim() || '校友会',
       hostContact: input.hostContact.trim(),
+    posterStyle: '',
     }
     this.commit({ ...this.snapshot, events: [...this.snapshot.events, event] })
     return event
+  }
+
+  /** 记住某场活动选定的海报风格 */
+  setEventPosterStyle(id: string, styleId: string): void {
+    const events = this.snapshot.events.map((event) =>
+      event.id === id ? { ...event, posterStyle: styleId } : event,
+    )
+    this.commit({ ...this.snapshot, events })
   }
 
   approveEvent(id: string): void {
@@ -599,6 +609,8 @@ export const proposeEvent = (input: Parameters<AppStore['proposeEvent']>[0]): Ev
 export const approveEvent = (id: string): void => store.approveEvent(id)
 export const createEvent = (input: Parameters<AppStore['createEvent']>[0]): EventItem =>
   store.createEvent(input)
+export const setEventPosterStyle = (id: string, styleId: string): void =>
+  store.setEventPosterStyle(id, styleId)
 export const removeEvent = (id: string): void => store.removeEvent(id)
 export const addLedgerEntry = (input: Parameters<AppStore['addLedgerEntry']>[0]): void =>
   store.addLedgerEntry(input)

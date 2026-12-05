@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import {
   addFeedback, addNotification, addSponsor, approveEvent,
-  createEvent, proposeEvent, removeEvent, useApp,
+  createEvent, proposeEvent, removeEvent, setEventPosterStyle, useApp,
 } from '../app/store'
 import { parseEventText, type ParsedEvent } from '../domain/importEvent'
 import { recognizeImage } from '../data/ocr'
@@ -266,6 +266,10 @@ export default function Events({ go }: { go: (id: string) => void }) {
         open={posterFor !== null}
         onClose={() => setPosterFor(null)}
         sponsors={confirmedSponsors.map((item) => ({ name: item.company, logoUrl: item.logoUrl }))}
+        savedStyleId={posterFor?.posterStyle ?? ''}
+        onStyleChange={(styleId) => {
+          if (posterFor) setEventPosterStyle(posterFor.id, styleId)
+        }}
         event={{
           slug: posterFor?.slug ?? '',
           title: posterFor?.title ?? '',

@@ -125,6 +125,8 @@ export interface EventItem {
   readonly kind: string
   readonly hostName: string
   readonly hostContact: string
+  /** 该活动固定使用的海报风格 id；空 = 按活动 id 自动分配 */
+  readonly posterStyle: string
   /** upcoming / past / proposed（校友发起待审核） */
   readonly status: 'upcoming' | 'past' | 'proposed'
 }

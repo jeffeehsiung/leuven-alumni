@@ -53,6 +53,15 @@ function normalizeParticipant(raw: unknown): Participant | null {
 const asStringArray = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
 
+/** 补齐活动后加的字段（老快照里没有 posterStyle） */
+function normalizeEvent(raw: unknown): AppSnapshot['events'][number] | null {
+  if (!isRecord(raw) || typeof raw.id !== 'string') return null
+  return {
+    ...(raw as unknown as AppSnapshot['events'][number]),
+    posterStyle: typeof raw.posterStyle === 'string' ? raw.posterStyle : '',
+  }
+}
+
 export function migrateSnapshot(raw: unknown, fallback: () => AppSnapshot): AppSnapshot {
   if (!isRecord(raw)) return fallback()
   if (!Array.isArray(raw.participants)) return fallback()
@@ -74,7 +83,11 @@ export function migrateSnapshot(raw: unknown, fallback: () => AppSnapshot): AppS
     demo: raw.demo === true,
     rev: typeof raw.rev === 'number' ? raw.rev : 0,
     ledger: Array.isArray(raw.ledger) ? (raw.ledger as AppSnapshot['ledger']) : [],
-    events: Array.isArray(raw.events) ? (raw.events as AppSnapshot['events']) : [],
+    events: Array.isArray(raw.events)
+      ? raw.events
+          .map(normalizeEvent)
+          .filter((e): e is AppSnapshot['events'][number] => e !== null)
+      : [],
     feedback: Array.isArray(raw.feedback) ? (raw.feedback as AppSnapshot['feedback']) : [],
 
     notifications: Array.isArray(raw.notifications)

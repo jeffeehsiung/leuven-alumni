@@ -292,6 +292,18 @@ export const POSTER_STYLES: readonly PosterStyle[] = [
   },
 ]
 
+/**
+ * 没有手动选过风格时，按活动 id 稳定地分配一个。
+ * 用哈希而不是随机：同一场活动每次打开都是同一个风格，不会"每次都变"。
+ */
+export function autoStyleFor(seed: string): string {
+  let hash = 0
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = (hash * 31 + seed.charCodeAt(index)) >>> 0
+  }
+  return POSTER_STYLES[hash % POSTER_STYLES.length].id
+}
+
 export function getPosterStyle(id: string): PosterStyle {
   return POSTER_STYLES.find((style) => style.id === id) ?? POSTER_STYLES[0]
 }

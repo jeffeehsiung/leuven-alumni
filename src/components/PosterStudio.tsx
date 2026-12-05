@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { getPosterStyle, POSTER_STYLES, renderPoster, type PosterEvent } from '../domain/poster'
+import { autoStyleFor, getPosterStyle, POSTER_STYLES, renderPoster, type PosterEvent } from '../domain/poster'
 import { Modal } from '../ui'
 
 interface Props {
@@ -8,6 +8,9 @@ interface Props {
   readonly event: PosterEvent & { readonly slug: string }
   /** 已确认 / 已打款的赞助商（Logo 会印在海报上） */
   readonly sponsors: ReadonlyArray<{ readonly name: string; readonly logoUrl: string }>
+  /** 该活动已保存的风格；空字符串表示还没选过 */
+  readonly savedStyleId: string
+  readonly onStyleChange: (styleId: string) => void
 }
 
 const loadLogo = (url: string): Promise<HTMLImageElement | null> =>
@@ -23,9 +26,12 @@ const loadLogo = (url: string): Promise<HTMLImageElement | null> =>
     setTimeout(() => resolve(null), 4000)
   })
 
-export default function PosterStudio({ open, onClose, event, sponsors }: Props) {
+export default function PosterStudio({ open, onClose, event, sponsors, savedStyleId, onStyleChange }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [styleId, setStyleId] = useState(POSTER_STYLES[0].id)
+  // 没选过就按活动稳定分配：同一场活动每次打开都是同一个风格
+  const seed = event.slug || event.title
+  const [styleId, setStyleId] = useState('')
+  const activeStyleId = styleId || savedStyleId || autoStyleFor(seed)
   const [ready, setReady] = useState(false)
   const [copied, setCopied] = useState(false)
 
@@ -60,7 +66,7 @@ export default function PosterStudio({ open, onClose, event, sponsors }: Props) 
       renderPoster(canvas, {
         event: { ...event, sponsors: loaded },
         url,
-        style: getPosterStyle(styleId),
+        style: getPosterStyle(activeStyleId),
         qr,
       })
       setReady(true)
@@ -70,7 +76,7 @@ export default function PosterStudio({ open, onClose, event, sponsors }: Props) 
     return () => {
       cancelled = true
     }
-  }, [open, styleId, event, url, sponsors])
+  }, [open, activeStyleId, event, url, sponsors])
 
   const download = () => {
     const canvas = canvasRef.current
@@ -98,12 +104,27 @@ export default function PosterStudio({ open, onClose, event, sponsors }: Props) 
             {POSTER_STYLES.map((style) => (
               <button
                 key={style.id}
-                className={'chip' + (styleId === style.id ? ' chip-on' : '')}
-                onClick={() => setStyleId(style.id)}
+                className={'chip' + (activeStyleId === style.id ? ' chip-on' : '')}
+                data-testid={`poster-style-${style.id}`}
+                onClick={() => {
+                  setStyleId(style.id)
+                  onStyleChange(style.id)
+                }}
               >
                 {style.name}
               </button>
             ))}
+            <button
+              className="chip chip-ghost"
+              onClick={() => {
+                const index = POSTER_STYLES.findIndex((style) => style.id === activeStyleId)
+                const next = POSTER_STYLES[(index + 1) % POSTER_STYLES.length].id
+                setStyleId(next)
+                onStyleChange(next)
+              }}
+            >
+              换一个 ↻
+            </button>
           </div>
 
           <div className="poster-url">
@@ -133,6 +154,9 @@ export default function PosterStudio({ open, onClose, event, sponsors }: Props) 
 
           <p className="muted small">
             海报直接生成 PNG，可发朋友圈、印 A4。二维码指向这个活动的报名页，换风格不会改变链接。
+            {savedStyleId
+              ? '当前风格已保存到这个活动，下次打开还是它。'
+              : '还没手动选过，系统按活动自动分配了一个；点任意风格就会固定下来。'}
           </p>
         </div>
       </div>
