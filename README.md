@@ -181,7 +181,7 @@ npm run dev:http  # 前端以 Postgres 为数据源
 | 文档 | 给谁看 |
 |---|---|
 | [DEVELOPER.md](DEVELOPER.md) | 下一个接手代码的人 |
-| [docs/roles/](docs/roles/) | 管理者（含财务/IT/对外）/ 校友 / 观察者（非技术，按任务写） |
+| [docs/roles/](docs/roles/) | 管理者（含财务/IT/对外）/ 校友 / 观望中（非技术，按任务写） |
 | [docs/16-上线部署手册.md](docs/16-上线部署手册.md) | 从零把整套跑上线 |
 | [docs/17-密钥与账号管理.md](docs/17-密钥与账号管理.md) | 账号、密钥、权限、交接 |
 | [docs/18-协作与权限.md](docs/18-协作与权限.md) | 怎么开放贡献、分支保护、Review 成本 |
@@ -206,7 +206,7 @@ npm run dev:http  # 前端以 Postgres 为数据源
 | `.github/workflows/notify.yml` | 每天北京时间 10:00 推送企业微信群提醒 |
 | `scripts/wecom.mjs` | 企业微信群机器人 CLI，支持 `--dry-run` |
 | `scripts/smoke.mjs` | 无头浏览器冒烟测试 + 截图 |
-| `scripts/audit.mjs` | 全站审计：4 个角色 × 全部标签页，收集错误/溢出 |
+| `scripts/audit.mjs` | 全站审计：3 个角色 × 全部标签页，收集错误/溢出 |
 | `scripts/e2e-flows.mjs` | 主流程回归：报名→名帖墙→改资料→确认→签到→换桌→记账 |
 | `scripts/e2e-directory.mjs` | 名录→报名带出→提交全链路 |
 | `scripts/e2e-edge.mjs` | 边界：空字段活动出海报、导出 CSV |

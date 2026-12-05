@@ -8,11 +8,12 @@ import { ROLE_TABS, isOrganizer, type Role, type TabId } from '../domain/config'
 const KEY = 'leuven-role'
 const listeners = new Set<() => void>()
 
-/** 旧的四个组织者角色统一迁移到 admin */
+/** 旧角色迁移：组织者并入 admin，观望中并入 observer */
 const LEGACY: Record<string, Role> = {
   president: 'admin',
   it: 'admin',
   finance: 'admin',
+  lurker: 'observer',
 }
 
 function readRole(): Role {

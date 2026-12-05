@@ -322,21 +322,20 @@ export const NEED_TO_CONTRIB: Record<string, string> = {
 
 /* ---------------- 角色与权限 ---------------- */
 
-export const ROLES = ['admin', 'member', 'observer', 'lurker'] as const
+// 观察者与观望中合并成一个：只想看看的人，不该被分成两种
+export const ROLES = ['admin', 'member', 'observer'] as const
 export type Role = (typeof ROLES)[number]
 
 export const ROLE_LABEL: Record<Role, string> = {
   admin: '管理者',
   member: '校友',
-  observer: '观察者',
-  lurker: '观望中',
+  observer: '观望中',
 }
 
 export const ROLE_DESC: Record<Role, string> = {
   admin: '能改一切：报名审核、活动、财务、名单、赞助、导出',
   member: '报名、看名片、留反馈、改自己的资料',
-  observer: '只读：看活动与名帖墙，不报名',
-  lurker: '只看公开活动，报名需先加入',
+  observer: '只看不报：可以浏览活动、名帖墙与数据；想报名先加入校友会',
 }
 
 export type TabId =
@@ -374,7 +373,6 @@ export const ROLE_TABS: Record<Role, readonly TabId[]> = {
   admin: FULL_TABS,
   member: MEMBER_TABS,
   observer: ['home', 'events', 'wall', 'stats'],
-  lurker: ['home', 'events', 'stats'],
 }
 
 export function isOrganizer(role: Role): boolean {

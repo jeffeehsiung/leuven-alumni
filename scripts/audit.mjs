@@ -23,7 +23,7 @@ async function enterAdmin(page) {
 
 
 const ORIGIN = process.argv[2] ?? 'http://localhost:4173/'
-const ROLES = ['admin', 'member', 'observer', 'lurker']
+const ROLES = ['admin', 'member', 'observer']
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const browser = await puppeteer.launch({

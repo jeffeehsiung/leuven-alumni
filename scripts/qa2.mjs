@@ -1,7 +1,7 @@
 import puppeteer from 'puppeteer-core'
 
 const EXEC = '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser'
-const URL = 'http://localhost:4173/'
+const URL = 'http://localhost:4173/?lang=zh'
 const steps = []
 const errors = []
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -72,21 +72,20 @@ if (editor) {
   await wait(300)
 }
 
-/* 观望者：能看活动，但没有报名入口 */
-await role('lurker')
+/* 观望中：能看活动与名帖墙，但没有报名入口 */
+await role('observer')
 await tab('活动')
 await page.evaluate(() => document.querySelector('.event-card')?.click())
 await wait(600)
 const lurkerBlocked = await has('还在观望')
 const hasRegisterBtn = await has('立即报名')
-record('观望者看到加入提示而不是报名按钮', lurkerBlocked && !hasRegisterBtn, `提示=${lurkerBlocked} 按钮=${hasRegisterBtn}`)
+record('观望中看到加入提示而不是报名按钮', lurkerBlocked && !hasRegisterBtn, `提示=${lurkerBlocked} 按钮=${hasRegisterBtn}`)
 await page.evaluate(() => document.querySelector('.modal-mask')?.click())
 await wait(300)
 
-/* 观察者：没有报名 tab */
-await role('observer')
+/* 观望中：没有报名 tab */
 const observerTabs = await page.evaluate(() => [...document.querySelectorAll('button.tab')].map((b) => b.textContent.trim()))
-record('观察者无报名入口', !observerTabs.some((t) => t.includes('报名')), observerTabs.join(' | '))
+record('观望中没有报名入口', !observerTabs.some((t) => t.includes('报名')), observerTabs.join(' | '))
 
 /* 会员报名 → 概览出现「待确认」 */
 await role('member')
