@@ -275,6 +275,35 @@ export class AppStore {
     return event
   }
 
+  /** 直接创建一场已上架的活动（智能导入 / 管理者手动添加） */
+  createEvent(input: {
+    title: string
+    date: string
+    venue: string
+    capacity: number
+    kind: string
+    summary: string
+    hostName: string
+    hostContact: string
+  }): EventItem {
+    const event: EventItem = {
+      id: 'ev-' + newParticipantId().slice(0, 8),
+      slug: (input.title.trim().toLowerCase().replace(/\s+/g, '-') || 'event').slice(0, 40),
+      title: input.title.trim(),
+      date: input.date,
+      venue: input.venue.trim(),
+      status: 'upcoming',
+      summary: input.summary.trim(),
+      capacity: Math.max(1, Math.trunc(input.capacity) || 20),
+      recap: null,
+      kind: input.kind,
+      hostName: input.hostName.trim() || '校友会',
+      hostContact: input.hostContact.trim(),
+    }
+    this.commit({ ...this.snapshot, events: [...this.snapshot.events, event] })
+    return event
+  }
+
   approveEvent(id: string): void {
     this.commit({
       ...this.snapshot,
@@ -564,6 +593,8 @@ export const updateSettings = (patch: Partial<AppSnapshot['settings']>): void =>
 export const proposeEvent = (input: Parameters<AppStore['proposeEvent']>[0]): EventItem =>
   store.proposeEvent(input)
 export const approveEvent = (id: string): void => store.approveEvent(id)
+export const createEvent = (input: Parameters<AppStore['createEvent']>[0]): EventItem =>
+  store.createEvent(input)
 export const removeEvent = (id: string): void => store.removeEvent(id)
 export const addLedgerEntry = (input: Parameters<AppStore['addLedgerEntry']>[0]): void =>
   store.addLedgerEntry(input)

@@ -351,7 +351,7 @@ export const LEDGER_CATEGORIES = [
 
 export type LedgerCategory = (typeof LEDGER_CATEGORIES)[number]
 
-export const EVENT_KINDS = ['年度聚会', '行业沙龙', '企业参访', '闭门讨论', '亲子活动', '运动局'] as const
+export const EVENT_KINDS = ['年度聚会', '行业沙龙', '企业参访', '闭门讨论', '亲子活动', '运动局', '聚餐 / 派对'] as const
 export type EventKind = (typeof EVENT_KINDS)[number]
 
 /**

@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import {
   addFeedback, addNotification, addSponsor, approveEvent,
-  proposeEvent, removeEvent, useApp,
+  createEvent, proposeEvent, removeEvent, useApp,
 } from '../app/store'
+import { parseEventText, type ParsedEvent } from '../domain/importEvent'
+import { recognizeImage } from '../data/ocr'
 import { DEAL_OPTIONS, EVENT_KINDS, ROLE_LABEL, SCORE_LABELS, SPONSOR_AMOUNTS, sponsorBand } from '../domain/config'
 import type { EventItem } from '../domain/models'
 import { useRole } from '../app/roles'
@@ -57,6 +59,13 @@ export default function Events({ go }: { go: (id: string) => void }) {
   const [reviewDone, setReviewDone] = useState(false)
   const [proposeOpen, setProposeOpen] = useState(false)
   const [proposeDone, setProposeDone] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
+  const [importText, setImportText] = useState('')
+  const [importBusy, setImportBusy] = useState('')
+  const [parsed, setParsed] = useState<ParsedEvent | null>(null)
+  const [draft, setDraft] = useState({ title: '', date: '', venue: '', capacity: 40, kind: '年度聚会', summary: '' })
+  const [created, setCreated] = useState('')
+  const [importError, setImportError] = useState('')
   const [proposeForm, setProposeForm] = useState({
     title: '', date: '', venue: '', capacity: 20, kind: '行业沙龙', summary: '', hostName: '', hostContact: '',
   })
@@ -130,6 +139,11 @@ export default function Events({ go }: { go: (id: string) => void }) {
           desc="往届回顾、报名入口、赞助都在这里。回顾内容含百度网盘原图与提取码。"
           action={
             <div className="btn-row">
+              {isManager ? (
+                <button className="btn btn-ghost btn-sm" data-testid="import-open" onClick={() => setImportOpen(true)}>
+                  智能导入活动
+                </button>
+              ) : null}
               {canPropose ? (
                 <button className="btn btn-ghost btn-sm" data-testid="propose-open" onClick={() => setProposeOpen(true)}>
                   发起一个活动
@@ -232,6 +246,148 @@ export default function Events({ go }: { go: (id: string) => void }) {
             )}
           </div>
         ) : null}
+      </Modal>
+
+      {/* 智能导入 */}
+      <Modal open={importOpen} onClose={() => { setImportOpen(false); setParsed(null); setImportError('') }} title="智能导入活动">
+        {created ? (
+          <div className="stack center">
+            <div className="success-mark">✓</div>
+            <h3>活动已创建</h3>
+            <p className="muted small">{created} 已经出现在「即将到来」，可以直接报名。</p>
+            <button className="btn btn-ghost" onClick={() => { setImportOpen(false); setCreated(''); setParsed(null); setImportText('') }}>
+              关闭
+            </button>
+          </div>
+        ) : (
+          <div className="stack">
+            <p className="muted small">
+              把海报上的文字粘进来，或者直接上传海报图片。识别后所有字段都能改，不会直接上架。
+            </p>
+
+            <Field label="① 粘贴文字（从海报或聊天记录里复制）">
+              <textarea
+                className="input textarea"
+                rows={5}
+                data-testid="import-text"
+                value={importText}
+                onChange={(e) => setImportText(e.target.value)}
+                placeholder="例如：BELGIAN Christmas / THURSDAY DECEMBER 10th - 19H00 / MENU 268 RMB / 上海市静安区南京西路1266号"
+              />
+            </Field>
+
+            <Field label="② 或者上传海报图片" hint="识别在本机完成，图片不会上传">
+              <input
+                className="input"
+                type="file"
+                accept="image/*"
+                data-testid="import-image"
+                onChange={async (event) => {
+                  const file = event.target.files?.[0]
+                  if (!file) return
+                  setImportError('')
+                  try {
+                    const text = await recognizeImage(file, setImportBusy)
+                    setImportText(text)
+                    const result = parseEventText(text)
+                    setParsed(result)
+                    setDraft({
+                      title: result.title,
+                      date: result.date,
+                      venue: result.venue,
+                      capacity: result.capacity || 40,
+                      kind: result.kind,
+                      summary: [result.time && `时间 ${result.time}`, result.price && `¥${result.price}`, result.summary]
+                        .filter(Boolean)
+                        .join(' · '),
+                    })
+                  } catch (error) {
+                    setImportError(error instanceof Error ? error.message : '识别失败')
+                  } finally {
+                    setImportBusy('')
+                  }
+                }}
+              />
+            </Field>
+
+            {importBusy ? <div className="notice">{importBusy}</div> : null}
+            {importError ? <div className="notice notice-warn">{importError}</div> : null}
+
+            <button
+              className="btn btn-primary"
+              data-testid="import-parse"
+              onClick={() => {
+                const result = parseEventText(importText)
+                setParsed(result)
+                setDraft({
+                  title: result.title,
+                  date: result.date,
+                  venue: result.venue,
+                  capacity: result.capacity || 40,
+                  kind: result.kind,
+                  summary: [result.time && `时间 ${result.time}`, result.price && `¥${result.price}`, result.summary]
+                    .filter(Boolean)
+                    .join(' · '),
+                })
+              }}
+            >
+              识别文字
+            </button>
+
+            {parsed ? (
+              <div className="import-preview">
+                <div className="import-hits">
+                  识别到：{parsed.hits.length > 0 ? parsed.hits.join('、') : '没什么把握'}
+                </div>
+                <div className="form-grid">
+                  <label className="field">
+                    <span className="field-label">活动名称</span>
+                    <input className="input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">日期</span>
+                    <input className="input" type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">地点</span>
+                    <input className="input" value={draft.venue} onChange={(e) => setDraft({ ...draft, venue: e.target.value })} />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">人数上限</span>
+                    <input className="input" type="number" value={draft.capacity} onChange={(e) => setDraft({ ...draft, capacity: Number(e.target.value) })} />
+                  </label>
+                  <label className="field">
+                    <span className="field-label">形式</span>
+                    <select className="input" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value })}>
+                      {EVENT_KINDS.map((kind) => <option key={kind} value={kind}>{kind}</option>)}
+                    </select>
+                  </label>
+                </div>
+                <label className="field">
+                  <span className="field-label">简介</span>
+                  <textarea className="input textarea" rows={2} value={draft.summary} onChange={(e) => setDraft({ ...draft, summary: e.target.value })} />
+                </label>
+                <button
+                  className="btn btn-primary"
+                  data-testid="import-create"
+                  onClick={() => {
+                    if (!draft.title.trim() || !draft.date) return
+                    createEvent({ ...draft, hostName: '校友会', hostContact: '' })
+                    addNotification({
+                      channel: '活动导入',
+                      title: `智能导入：${draft.title}`,
+                      body: `${draft.date} · ${draft.venue}`,
+                      ok: true,
+                    })
+                    setCreated(draft.title)
+                  }}
+                >
+                  创建活动
+                </button>
+              </div>
+            ) : null}
+          </div>
+        )}
       </Modal>
 
       {/* 发起活动 */}

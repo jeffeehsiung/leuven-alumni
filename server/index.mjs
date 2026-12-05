@@ -96,7 +96,7 @@ async function loadSnapshot(slug) {
   const event = eventResult.rows[0]
   if (!event) return null
 
-  const [participants, needs, suggestions, ledger] = await Promise.all([
+  const [participants, needs, suggestions, ledger, extras] = await Promise.all([
     pool.query('select * from participants where event_id = $1 order by code', [event.id]),
     pool.query(
       `select n.*, coalesce(array_agg(h.helper) filter (where h.helper is not null), '{}') as helpers
@@ -111,7 +111,10 @@ async function loadSnapshot(slug) {
       [event.id],
     ),
     pool.query('select * from ledger where event_id = $1 order by entry_date desc, created_at desc', [event.id]),
+    pool.query('select data from event_extras where event_slug = $1', [slug]),
   ])
+
+  const extra = extras.rows[0]?.data ?? {}
 
   return {
     version: 3,
@@ -126,6 +129,10 @@ async function loadSnapshot(slug) {
       rounds: event.rounds,
       capacity: event.capacity,
     },
+    events: extra.events ?? [],
+    feedback: extra.feedback ?? [],
+    sponsors: extra.sponsors ?? [],
+    notifications: extra.notifications ?? [],
     participants: participants.rows.map(mapParticipant),
     needs: needs.rows.map((row) => ({
       id: row.id,
@@ -260,6 +267,21 @@ async function replaceSnapshot(client, slug, snapshot) {
       [eventId, entry.date, entry.direction, entry.category, entry.amount, entry.note ?? '', entry.createdBy ?? '', entry.createdAt ?? new Date().toISOString()],
     )
   }
+
+  await client.query(
+    `insert into event_extras (event_slug, data, updated_at)
+     values ($1, $2::jsonb, now())
+     on conflict (event_slug) do update set data = excluded.data, updated_at = now()`,
+    [
+      slug,
+      JSON.stringify({
+        events: snapshot.events ?? [],
+        feedback: snapshot.feedback ?? [],
+        sponsors: snapshot.sponsors ?? [],
+        notifications: snapshot.notifications ?? [],
+      }),
+    ],
+  )
 
   // 快照里带着显式编号（L-001…），必须把序列推到最后，否则新报名会撞号
   const maxSeq = snapshot.participants.reduce((max, p) => {

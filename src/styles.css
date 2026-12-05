@@ -985,3 +985,7 @@ select.input {
 .filter-bar-5 { grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1080px) { .filter-bar-5 { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 480px) { .filter-bar-5 { grid-template-columns: 1fr; } }
+
+/* ---------------- 智能导入 ---------------- */
+.import-preview { margin-top: 6px; padding-top: 16px; border-top: 1px dashed var(--hairline-strong); }
+.import-hits { font-size: 12.5px; color: #17603f; background: rgba(31,122,85,.09); border-radius: 10px; padding: 7px 12px; margin-bottom: 14px; }

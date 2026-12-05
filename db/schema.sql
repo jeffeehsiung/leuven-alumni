@@ -407,3 +407,12 @@ create index if not exists participants_email_idx on participants (event_id, ema
 
 -- v3.2：名额上限（报名候补判断）
 alter table events add column if not exists capacity integer not null default 160;
+
+-- v4：活动列表 / 反馈 / 赞助 / 通知
+-- 这几类是「内容型」数据，量小（一届几十条）、不需要按字段查询，
+-- 用一张 JSONB 表存整份，避免为它们各建一套表和三套映射。
+create table if not exists event_extras (
+  event_slug text primary key,
+  data       jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
