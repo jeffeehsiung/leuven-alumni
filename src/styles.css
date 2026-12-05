@@ -1021,3 +1021,9 @@ select.input {
 @media (max-width: 560px) { .manual-row { grid-template-columns: 1fr; } }
 
 .env-flag { background: rgba(168,135,78,.16); color: #7a5c22; }
+
+.lookup { margin-bottom: 18px; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 1px var(--hairline); }
+.lookup-hits { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.lookup-hit { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 12px; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px var(--hairline); cursor: pointer; text-align: left; }
+.lookup-hit:hover { box-shadow: inset 0 0 0 1px rgba(16,16,20,.28); }
+.lookup-name { font-weight: 700; font-size: 14px; }

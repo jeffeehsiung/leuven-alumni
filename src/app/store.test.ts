@@ -266,3 +266,57 @@ describe('updateProfile', () => {
     expect(store.getSnapshot().needs.filter((n) => n.authorId === person.id)).toHaveLength(0)
   })
 })
+
+describe('校友名录', () => {
+  it('批量导入写进名录，不直接变成报名', async () => {
+    const { store } = await makeStore()
+    const result = store.importRoster([
+      { name: '张伟', cohort: '2012', industry: '半导体/集成电路', company: '华虹' },
+      { name: '李雷', cohort: '2015', industry: '生物医药/医疗', company: '某某资本' },
+    ])
+    expect(result.created).toBe(2)
+    expect(store.getSnapshot().people).toHaveLength(2)
+    expect(store.getSnapshot().participants).toHaveLength(0)
+  })
+
+  it('重复导入同一个人只更新，不重复', async () => {
+    const { store } = await makeStore()
+    store.importRoster([{ name: '张伟', cohort: '2012', industry: '半导体/集成电路', company: '华虹' }])
+    const second = store.importRoster([
+      { name: '张伟', cohort: '2012', industry: '半导体/集成电路', company: '中芯国际' },
+    ])
+    expect(second.updated).toBe(1)
+    expect(store.getSnapshot().people).toHaveLength(1)
+  })
+
+  it('报名成功后自动进名录', async () => {
+    const { store } = await makeStore()
+    const created = await store.register({ ...input, needText: '想找材料企业', needTypes: ['找合作'] })
+    if (!created.ok) throw new Error('register failed')
+    const people = store.getSnapshot().people
+    expect(people).toHaveLength(1)
+    expect(people[0].name).toBe(input.name)
+    expect(people[0].source).toBe('registration')
+  })
+
+  it('改资料会同步到名录', async () => {
+    const { store } = await makeStore()
+    const created = await store.register({ ...input, needText: '想找材料企业', needTypes: ['找合作'] })
+    if (!created.ok) throw new Error('register failed')
+    store.updateProfile(created.value.id, {
+      keywords: ['新关键词'],
+      needTypes: ['找投资'],
+      needText: '换成找投资',
+      title: '新职位',
+      company: '新公司',
+      industry: '金融/投资',
+      interests: created.value.interests,
+      contrib: created.value.contrib,
+      consent: created.value.consent,
+    })
+    const record = store.getSnapshot().people[0]
+    expect(record.needTypes).toEqual(['找投资'])
+    expect(record.company).toBe('新公司')
+    expect(record.keywords).toEqual(['新关键词'])
+  })
+})

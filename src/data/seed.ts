@@ -159,6 +159,7 @@ export function createSeedSnapshot(now: Date = new Date()): AppSnapshot {
 
   const participants: readonly Participant[] = PEOPLE.map((person, index) => ({
     id: newParticipantId(),
+    personId: '',
     code: formatRegistrationCode(index + 1),
     name: person.name,
     cohort: person.cohort,
@@ -218,6 +219,7 @@ export function createSeedSnapshot(now: Date = new Date()): AppSnapshot {
   return {
     version: STORAGE.schemaVersion,
     demo: true,
+    people: [],
     participants,
     needs,
     suggestions,
@@ -236,6 +238,7 @@ export function createEmptySnapshot(settings: AppSnapshot['settings']): AppSnaps
   return {
     version: STORAGE.schemaVersion,
     demo: false,
+    people: [],
     participants: [],
     needs: [],
     suggestions: [],

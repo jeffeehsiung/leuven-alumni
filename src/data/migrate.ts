@@ -39,6 +39,7 @@ function normalizeParticipant(raw: unknown): Participant | null {
       raw.status === 'pending' || raw.status === 'waitlisted'
         ? (raw.status as Participant['status'])
         : 'confirmed',
+    personId: typeof raw.personId === 'string' ? raw.personId : '',
     title: typeof raw.title === 'string' ? raw.title : '',
     email: typeof raw.email === 'string' ? raw.email : '',
     companyStage: typeof raw.companyStage === 'string' ? (raw.companyStage as Participant['companyStage']) : '大型企业',
@@ -102,6 +103,7 @@ export function migrateSnapshot(raw: unknown, fallback: () => AppSnapshot): AppS
           updatedAt: item.updatedAt ?? item.createdAt,
         }))
       : [],
+    people: Array.isArray(raw.people) ? (raw.people as AppSnapshot['people']) : [],
     participants,
     needs: Array.isArray(raw.needs) ? (raw.needs as AppSnapshot['needs']) : [],
     suggestions: Array.isArray(raw.suggestions)

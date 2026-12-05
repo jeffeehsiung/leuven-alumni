@@ -49,6 +49,8 @@ export const EMPTY_INTERESTS: Interests = {
 }
 
 export interface Participant {
+  /** 对应校友名录里的那个人；空表示还没建档 */
+  readonly personId: string
   readonly id: ParticipantId
   readonly code: RegistrationCode
   readonly name: string
@@ -110,6 +112,31 @@ export interface EventRecap {
   readonly netdiskCode: string
   readonly photoCount: number
   readonly highlights: readonly string[]
+}
+
+/**
+ * 校友名录：一个人只存一份，跨活动复用。
+ * 活动报名（Participant）是「这个人参加了这一场」，两者分开。
+ */
+export interface PersonRecord {
+  readonly id: string
+  readonly name: string
+  /** 微信群里的备注名 / 花名，用于让人搜到自己 */
+  readonly alias: string
+  readonly cohort: string
+  readonly industry: string
+  readonly company: string
+  readonly title: string
+  readonly email: string
+  readonly contact: string
+  readonly keywords: readonly string[]
+  readonly needTypes: readonly NeedType[]
+  readonly needText: string
+  readonly interests: Interests
+  readonly contrib: Contribution
+  readonly consent: Consent
+  readonly updatedAt: string
+  readonly source: 'import' | 'registration'
 }
 
 export interface EventItem {
@@ -194,6 +221,7 @@ export interface EventSettings {
 export interface AppSnapshot {
   readonly version: number
   readonly demo: boolean
+  readonly people: readonly PersonRecord[]
   readonly participants: readonly Participant[]
   readonly needs: readonly NeedPost[]
   readonly suggestions: readonly Suggestion[]

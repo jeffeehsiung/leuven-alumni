@@ -106,7 +106,7 @@ export default function Admin() {
       <Card className="pad">
         <SectionHead
           title="批量导入校友"
-          desc="把微信群成员备注整段粘进来，或者粘名单截图的文字。解析完先核对，再一次性导入。"
+          desc="把微信群成员备注整段粘进来，导入到校友名录。之后他们报名时能搜到自己，资料自动带出。"
         />
         <textarea
           className="input textarea"
@@ -133,14 +133,16 @@ export default function Admin() {
             disabled={rosterPreview.length === 0 || rosterBusy}
             onClick={async () => {
               setRosterBusy(true)
-              const result = await importRoster(rosterPreview)
+              const result = importRoster(rosterPreview)
               setRosterBusy(false)
-              setRosterResult(`导入 ${result.created} 人${result.failed ? `，${result.failed} 人失败` : ''}`)
+              setRosterResult(
+                `新增 ${result.created} 人${result.updated ? `，更新 ${result.updated} 人` : ''}`,
+              )
               setRosterPreview([])
               setRosterText('')
             }}
           >
-            {rosterBusy ? '导入中…' : `导入 ${rosterPreview.length} 人`}
+            {rosterBusy ? '导入中…' : `导入名录 ${rosterPreview.length} 人`}
           </button>
           {rosterResult ? <span className="muted small">{rosterResult}</span> : null}
         </div>

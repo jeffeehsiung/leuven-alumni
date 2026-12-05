@@ -286,6 +286,21 @@ src/components/PosterStudio.tsx  弹窗：切风格、下载、复制链接
 - 解析不出中文姓名的行会被丢弃；同名同届自动去重
 - **解析结果必须人工过一眼**：公司名、行业都可能猜错
 
+## 7.7.0 校友名录 vs 活动报名
+
+```
+people（PersonRecord）      一个人一份，跨活动
+   │ 报名时带出姓名/行业/需求/兴趣
+   ▼
+participants（Participant） 一场活动一份，带 L-003 编号与状态
+```
+
+- 名录存在 `event_extras` 的固定行 `__directory`，不随活动切换
+- 名录匹配用 `name + cohort`（没有唯一证件号）
+- 报名成功后 `withPersonRecord()` 把资料写回名录
+- 改资料（`updateProfile`）同时更新报名记录与名录
+- **不要在名录里存报名状态**：状态属于某一场活动，不是人
+
 ## 7.7.1 校友自助改资料
 
 `store.updateProfile(id, patch)`，只允许改：关键词、需求类型/描述、职位、公司、行业、

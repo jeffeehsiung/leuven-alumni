@@ -106,6 +106,48 @@ export default function Register({ go }: { go: (id: string) => void }) {
   const [done, setDone] = useState<Participant | null>(null)
   const [mailState, setMailState] = useState<{ ok: boolean; channel: string } | null>(null)
   const [copied, setCopied] = useState(false)
+  const [lookup, setLookup] = useState('')
+  const [claimed, setClaimed] = useState<string | null>(null)
+
+  // 名录检索：按姓名、别名、届别，最多给 6 个候选
+  const candidates = useMemo(() => {
+    const keyword = lookup.trim().toLowerCase()
+    if (keyword.length < 1) return []
+    return snapshot.people
+      .filter((person) =>
+        [person.name, person.alias, person.cohort, person.company, person.keywords.join(' ')]
+          .join(' ')
+          .toLowerCase()
+          .includes(keyword),
+      )
+      .slice(0, 6)
+  }, [lookup, snapshot.people])
+
+  const claim = (person: (typeof snapshot.people)[number]) => {
+    setRestored(false)
+    setClaimed(person.name)
+    setLookup('')
+    setForm({
+      ...EMPTY,
+      name: person.name,
+      cohort: person.cohort,
+      title: person.title,
+      company: person.company,
+      industry: person.industry,
+      keywords: person.keywords.join('、'),
+      interests: { ...EMPTY.interests, ...person.interests },
+      needTypes: [...person.needTypes],
+      needText: person.needText,
+      contribTypes: [...person.contrib.types],
+      contribForm: person.contrib.form,
+      contribNote: person.contrib.note,
+      contact: person.contact,
+      email: person.email,
+      publishIndustry: person.consent.publishIndustry,
+      publishCompany: person.consent.publishCompany,
+      publishContact: person.consent.publishContact,
+    })
+  }
 
   // 草稿自动保存：填到一半去接个电话、换个设备回来还能继续
   useEffect(() => {
@@ -291,6 +333,36 @@ export default function Register({ go }: { go: (id: string) => void }) {
           desc="填得越具体，匹配越准。表单会自动保存草稿，随时可以中断再回来。"
           action={<span className="muted">已有 {participants.length} 人</span>}
         />
+
+        {snapshot.people.length > 0 ? (
+          <div className="lookup">
+            <div className="field-label">已经在校友名录里？搜名字或届别，资料自动带出来</div>
+            <input
+              className="input"
+              data-testid="reg-lookup"
+              value={lookup}
+              onChange={(e) => setLookup(e.target.value)}
+              placeholder={`名录里有 ${snapshot.people.length} 人，输入姓名或届别…`}
+            />
+            {candidates.length > 0 ? (
+              <div className="lookup-hits">
+                {candidates.map((person) => (
+                  <button key={person.id} className="lookup-hit" onClick={() => claim(person)}>
+                    <span className="lookup-name">{person.name}</span>
+                    <span className="muted small">
+                      {person.cohort || '—'} 届 · {person.company || person.industry}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {claimed ? (
+              <div className="notice" style={{ marginTop: 10 }}>
+                已带出 {claimed} 的资料，确认或修改后提交即可，不用重新填。
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         {restored ? <div className="notice">已恢复上次未提交的草稿，继续填即可。</div> : null}
 

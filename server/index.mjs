@@ -96,7 +96,7 @@ async function loadSnapshot(slug) {
   const event = eventResult.rows[0]
   if (!event) return null
 
-  const [participants, needs, suggestions, ledger, extras] = await Promise.all([
+  const [participants, needs, suggestions, ledger, extras, directoryRow] = await Promise.all([
     pool.query('select * from participants where event_id = $1 order by code', [event.id]),
     pool.query(
       `select n.*, coalesce(array_agg(h.helper) filter (where h.helper is not null), '{}') as helpers
@@ -112,9 +112,12 @@ async function loadSnapshot(slug) {
     ),
     pool.query('select * from ledger where event_id = $1 order by entry_date desc, created_at desc', [event.id]),
     pool.query('select data from event_extras where event_slug = $1', [slug]),
+    pool.query("select data from event_extras where event_slug = '__directory'"),
   ])
 
   const extra = extras.rows[0]?.data ?? {}
+  // 校友名录是跨活动的，单独存一行
+  const directory = directoryRow.rows[0]?.data ?? {}
 
   return {
     version: 3,
@@ -129,6 +132,7 @@ async function loadSnapshot(slug) {
       rounds: event.rounds,
       capacity: event.capacity,
     },
+    people: directory.people ?? [],
     events: extra.events ?? [],
     feedback: extra.feedback ?? [],
     sponsors: extra.sponsors ?? [],
@@ -267,6 +271,13 @@ async function replaceSnapshot(client, slug, snapshot) {
       [eventId, entry.date, entry.direction, entry.category, entry.amount, entry.note ?? '', entry.createdBy ?? '', entry.createdAt ?? new Date().toISOString()],
     )
   }
+
+  await client.query(
+    `insert into event_extras (event_slug, data, updated_at)
+     values ('__directory', $1::jsonb, now())
+     on conflict (event_slug) do update set data = excluded.data, updated_at = now()`,
+    [JSON.stringify({ people: snapshot.people ?? [] })],
+  )
 
   await client.query(
     `insert into event_extras (event_slug, data, updated_at)

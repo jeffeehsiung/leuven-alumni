@@ -22,6 +22,7 @@ import {
   sequenceOf,
 } from '../domain/ids'
 import type {
+  PersonRecord,
   AppSnapshot,
   EventItem,
   EventRecap,
@@ -154,7 +155,7 @@ export class AppStore {
             ? [this.buildNeed(person, person.needTypes[0])]
             : []
         this.commit({
-          ...this.snapshot,
+          ...this.withPersonRecord(this.snapshot, person),
           participants: [...this.snapshot.participants, person],
           needs: [...createdNeeds, ...this.snapshot.needs],
         })
@@ -172,12 +173,44 @@ export class AppStore {
         : []
 
     this.commit({
-      ...this.snapshot,
+      ...this.withPersonRecord(this.snapshot, person),
       participants: [...this.snapshot.participants, person],
       needs: [...createdNeeds, ...this.snapshot.needs],
     })
 
     return ok(person)
+  }
+
+  /** 报名成功后，把资料同步进校友名录（同一人只留一条） */
+  private withPersonRecord(snapshot: AppSnapshot, person: Participant): AppSnapshot {
+    const now = isoNow(this.clock)
+    const index = snapshot.people.findIndex(
+      (item) => item.name === person.name && item.cohort === person.cohort,
+    )
+    const base = index >= 0 ? snapshot.people[index] : null
+    const record: PersonRecord = {
+      id: base?.id ?? 'p-' + newParticipantId().slice(0, 8),
+      name: person.name,
+      alias: base?.alias ?? '',
+      cohort: person.cohort,
+      industry: person.industry,
+      company: person.company,
+      title: person.title,
+      email: person.email || base?.email || '',
+      contact: person.contact || base?.contact || '',
+      keywords: person.keywords,
+      needTypes: person.needTypes,
+      needText: person.needText,
+      interests: person.interests,
+      contrib: person.contrib,
+      consent: person.consent,
+      updatedAt: now,
+      source: base?.source ?? 'registration',
+    }
+    const people = [...snapshot.people]
+    if (index >= 0) people[index] = record
+    else people.push(record)
+    return { ...snapshot, people }
   }
 
   private buildParticipant(value: ValidRegistration): Participant {
@@ -188,6 +221,7 @@ export class AppStore {
 
     return {
       id: newParticipantId(),
+      personId: '',
       code: formatRegistrationCode(this.nextSequence()),
       name: value.name,
       cohort: value.cohort,
@@ -307,62 +341,121 @@ export class AppStore {
   }
 
   /**
-   * 批量导入校友（微信群备注 / 名单截图 OCR）。
-   * 走和报名同一条写入路径，所以编号仍由数据库原子分配。
+   * 批量导入校友到**名录**（不是直接报名）。
+   * 导入后他们在报名页可以搜到自己，一键带出资料。
    */
-  async importRoster(
+  importRoster(
     entries: readonly { name: string; cohort: string; industry: string; company: string }[],
-  ): Promise<{ created: number; failed: number }> {
-    const created: Participant[] = []
-    const newNeeds: NeedPost[] = []
-    let failed = 0
+  ): { created: number; updated: number } {
+    const now = isoNow(this.clock)
+    const people = [...this.snapshot.people]
+    let created = 0
+    let updated = 0
 
     for (const entry of entries) {
-      const input: RegisterInput = {
+      const index = people.findIndex(
+        (person) => person.name === entry.name && person.cohort === entry.cohort,
+      )
+      if (index >= 0) {
+        people[index] = {
+          ...people[index],
+          industry: people[index].industry || entry.industry,
+          company: people[index].company || entry.company,
+          updatedAt: now,
+        }
+        updated += 1
+        continue
+      }
+      people.push({
+        id: 'p-' + newParticipantId().slice(0, 8),
         name: entry.name,
+        alias: '',
         cohort: entry.cohort,
-        program: '',
-        title: '',
-        company: entry.company,
-        companyStage: '大型企业',
-        isFounder: false,
-        hasStartupIdea: false,
-        startupIdeaNote: '',
-        city: '上海',
         industry: entry.industry,
-        keywords: '',
-        interests: { bizCollab: [], bizEvent: [], socialCollab: [], socialEvent: [] },
+        company: entry.company,
+        title: '',
+        email: '',
+        contact: '',
+        keywords: [],
         needTypes: [],
         needText: '',
-        contact: '',
-        email: '',
-        kids: 0,
-        dietary: '',
+        interests: { bizCollab: [], bizEvent: [], socialCollab: [], socialEvent: [] },
         contrib: { types: [], form: '', note: '' },
-        consent: { publishIndustry: false, publishCompany: false, publishContact: false },
-      }
-      try {
-        const person = this.repository.createParticipant
-          ? await this.repository.createParticipant({ ...input, keywords: '' })
-          : this.buildParticipant({
-              ...input,
-              industry: input.industry as ValidRegistration['industry'],
-              keywords: [],
-            })
-        created.push(person)
-      } catch {
-        failed += 1
-      }
+        consent: { publishIndustry: true, publishCompany: true, publishContact: false },
+        updatedAt: now,
+        source: 'import',
+      })
+      created += 1
     }
 
-    if (created.length > 0) {
-      this.commit({
-        ...this.snapshot,
-        participants: [...this.snapshot.participants, ...created],
-        needs: [...newNeeds, ...this.snapshot.needs],
-      })
+    this.commit({ ...this.snapshot, people })
+    return { created, updated }
+  }
+
+  /** 在某场活动里，用名录里的资料报名 */
+  async registerFromPerson(
+    personId: string,
+    extra: Partial<RegisterInput> = {},
+  ): Promise<Result<Participant, readonly ValidationIssue[]>> {
+    const person = this.snapshot.people.find((item) => item.id === personId)
+    if (!person) return fail([{ field: 'form', message: '名录里没找到这个人' }])
+    return this.register({
+      name: person.name,
+      cohort: person.cohort,
+      program: '',
+      title: person.title,
+      company: person.company,
+      companyStage: '大型企业',
+      isFounder: false,
+      hasStartupIdea: false,
+      startupIdeaNote: '',
+      city: '上海',
+      industry: person.industry,
+      keywords: person.keywords.join('、'),
+      interests: person.interests,
+      needTypes: person.needTypes,
+      needText: person.needText,
+      contact: person.contact,
+      email: person.email,
+      kids: 0,
+      dietary: '',
+      contrib: person.contrib,
+      consent: person.consent,
+      ...extra,
+    })
+  }
+
+  /** 把名录里的信息同步成报名资料 / 或把报名写回名录 */
+  upsertPersonFromParticipant(person: Participant): void {
+    const now = isoNow(this.clock)
+    const index = person.personId
+      ? this.snapshot.people.findIndex((item) => item.id === person.personId)
+      : this.snapshot.people.findIndex(
+          (item) => item.name === person.name && item.cohort === person.cohort,
+        )
+    const record: PersonRecord = {
+      id: index >= 0 ? this.snapshot.people[index].id : 'p-' + newParticipantId().slice(0, 8),
+      name: person.name,
+      alias: index >= 0 ? this.snapshot.people[index].alias : '',
+      cohort: person.cohort,
+      industry: person.industry,
+      company: person.company,
+      title: person.title,
+      email: person.email,
+      contact: person.contact,
+      keywords: person.keywords,
+      needTypes: person.needTypes,
+      needText: person.needText,
+      interests: person.interests,
+      contrib: person.contrib,
+      consent: person.consent,
+      updatedAt: now,
+      source: index >= 0 ? this.snapshot.people[index].source : 'registration',
     }
-    return { created: created.length, failed }
+    const people = [...this.snapshot.people]
+    if (index >= 0) people[index] = record
+    else people.push(record)
+    this.commit({ ...this.snapshot, people })
   }
 
   /**
@@ -395,7 +488,9 @@ export class AppStore {
         ? updated.needTypes.map((type) => this.buildNeed(updated, type))
         : []
 
-    this.commit({ ...this.snapshot, participants, needs: [...rebuilt, ...others] })
+    // 名录里的同一人也跟着更新，下次报名能带出最新资料
+    const next = this.withPersonRecord({ ...this.snapshot, participants, needs: [...rebuilt, ...others] }, updated)
+    this.commit(next)
   }
 
   /** 记住某场活动选定的海报风格 */
@@ -707,6 +802,8 @@ export const importRoster = (entries: Parameters<AppStore['importRoster']>[0]) =
   store.importRoster(entries)
 export const updateProfile = (id: string, patch: Parameters<AppStore['updateProfile']>[1]): void =>
   store.updateProfile(id, patch)
+export const registerFromPerson = (personId: string, extra?: Parameters<AppStore['registerFromPerson']>[1]) =>
+  store.registerFromPerson(personId, extra)
 export const removeEvent = (id: string): void => store.removeEvent(id)
 export const addLedgerEntry = (input: Parameters<AppStore['addLedgerEntry']>[0]): void =>
   store.addLedgerEntry(input)
