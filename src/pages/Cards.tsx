@@ -310,7 +310,7 @@ export default function Cards({ go }: { go?: (tab: string) => void }) {
         <SectionHead
           title={tr("找人")}
           desc={tr("按行业、阶段、身份、兴趣标签筛。没目的也能筛出「周末一起徒步的人」。")}
-          action={<span className="muted">{filtered.length} / {ranked.length} 人</span>}
+          action={<span className="muted">{filtered.length} / {ranked.length} {tr("人")}</span>}
         />
 
         <div className="filter-bar filter-bar-5">
@@ -330,13 +330,13 @@ export default function Cards({ go }: { go?: (tab: string) => void }) {
           <select className="input" value={need} onChange={(e) => setNeed(e.target.value)} data-testid="cards-need">
             <option value="全部">{tr("全部需求")}</option>
             {NEED_TYPES.map((type) => (
-              <option key={type} value={type}>{type}</option>
+              <option key={type} value={type}>{tr(type)}</option>
             ))}
           </select>
           <select className="input" value={interest} onChange={(e) => setInterest(e.target.value)}>
             <option value="全部">{tr("全部兴趣")}</option>
             {INTEREST_DIMENSIONS.map((dimension) => (
-              <optgroup key={dimension.key} label={dimension.short}>
+              <optgroup key={dimension.key} label={tr(dimension.short)}>
                 {dimension.tags.map((tag) => (
                   <option key={tag} value={tag}>
                     {tag}
