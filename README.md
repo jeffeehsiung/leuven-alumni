@@ -15,9 +15,36 @@
 ```bash
 npm install
 npm run dev      # 本地开发，默认 http://localhost:5273
-npm run build    # 生产构建，产物在 dist/
+npm run build    # 生产构建（含 tsc --noEmit），产物在 dist/
+npm test         # 29 个单元测试（vitest，无需浏览器）
 npm run preview  # 预览构建结果，http://localhost:4173
 ```
+
+## 架构
+
+```
+presentation  src/pages, src/ui.tsx          渲染
+application   src/app/{store,selectors}.ts   用例 + 派生数据
+domain        src/domain/{models,config,     纯函数，无副作用
+                        validation,seating}
+infrastructure src/data/{repository,          可替换适配器
+                        localRepository,
+                        memoryRepository,csv}
+```
+
+- 仓储端口 + 适配器：换存储不改业务代码（`src/data/repository.ts`）
+- 换桌用策略模式：`DiversitySeatingStrategy implements SeatingStrategy`
+- 品牌类型：`ParticipantId` / `RegistrationCode` 编译期不可混用
+- 全只读模型 + 不可变快照
+- 零 `any`，零魔法数字（全部集中在 `src/domain/config.ts`）
+
+详见 [docs/12-架构设计.md](docs/12-架构设计.md)。
+
+## 数据库
+
+PostgreSQL schema 已写好：[db/schema.sql](db/schema.sql) —— 枚举类型、数组 + GIN 索引、
+活动级多租户、`v_public_cards` 按授权脱敏视图、GDPR 匿名化函数。
+设计取舍与迁移路径见 [db/README.md](db/README.md)。
 
 `dist/` 是纯静态文件，可以直接拖到 Netlify / Vercel / Cloudflare Pages / GitHub Pages，或者放进任何一台服务器。
 

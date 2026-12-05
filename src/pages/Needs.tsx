@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { addNeed, helpNeed, useApp } from '../store'
-import { NEED_COLOR, NEED_TYPES } from '../taxonomy'
-import type { NeedType } from '../types'
+import { addNeed, helpNeed, useApp } from '../app/store'
+import { NEED_COLOR, NEED_TYPES } from '../domain/config'
+import type { NeedType } from '../domain/models'
 import { Card, Empty, Field, SectionHead } from '../ui'
 
 export default function Needs() {

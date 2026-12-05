@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { clearDemo, deleteParticipant, importState, resetToDemo, updateSettings, useApp } from '../store'
-import { download, participantsToCSV, suggestionsToCSV, todayStamp } from '../csv'
+import { clearDemo, deleteParticipant, importState, resetToDemo, updateSettings, useApp } from '../app/store'
+import { download, participantsToCSV, suggestionsToCSV, todayStamp } from '../data/csv'
 import { Card, Field, SectionHead } from '../ui'
 
 export default function Admin() {

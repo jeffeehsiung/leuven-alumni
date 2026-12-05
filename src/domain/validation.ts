@@ -1,0 +1,80 @@
+/**
+ * 领域校验：把关卡放在领域层，而不是散落在各个表单里。
+ * 返回 Result，调用方必须处理失败分支。
+ */
+import { INDUSTRIES, LIMITS, type Industry } from './config'
+import type { RegisterInput } from './models'
+import { fail, ok, type Result } from './result'
+
+export interface ValidationIssue {
+  readonly field: string
+  readonly message: string
+}
+
+/** 校验通过后的窄化类型：industry 一定是合法枚举，keywords 已切分 */
+export type ValidRegistration = Omit<RegisterInput, 'industry' | 'keywords'> & {
+  readonly industry: Industry
+  readonly keywords: readonly string[]
+}
+
+const isIndustry = (value: string): value is Industry =>
+  (INDUSTRIES as readonly string[]).includes(value)
+
+const splitKeywords = (raw: string): readonly string[] =>
+  raw
+    .split(/[,，、\s]+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, LIMITS.keywords.max)
+
+/** 时间 O(k)，空间 O(k)，k = 关键词个数 */
+export function validateRegistration(
+  input: RegisterInput,
+): Result<ValidRegistration, readonly ValidationIssue[]> {
+  const issues: ValidationIssue[] = []
+
+  const name = input.name.trim()
+  if (!name) issues.push({ field: 'name', message: '请填写姓名' })
+  else if (name.length > LIMITS.name.max) {
+    issues.push({ field: 'name', message: `姓名不能超过 ${LIMITS.name.max} 个字` })
+  }
+
+  const cohort = input.cohort.trim()
+  if (!cohort) issues.push({ field: 'cohort', message: '请填写届别，例如 2015' })
+  else if (!LIMITS.cohort.pattern.test(cohort)) {
+    issues.push({ field: 'cohort', message: '届别应为 4 位年份，例如 2015' })
+  }
+
+  if (!input.industry) issues.push({ field: 'industry', message: '请选择行业' })
+  else if (!isIndustry(input.industry)) {
+    issues.push({ field: 'industry', message: '行业不在可选范围内' })
+  }
+
+  if (input.needText.length > LIMITS.needText.max) {
+    issues.push({ field: 'needText', message: `需求描述不能超过 ${LIMITS.needText.max} 字` })
+  }
+
+  if (input.contrib.note.length > LIMITS.contribNote.max) {
+    issues.push({ field: 'contribNote', message: `贡献说明不能超过 ${LIMITS.contribNote.max} 字` })
+  }
+
+  if (input.contact.length > LIMITS.contact.max) {
+    issues.push({ field: 'contact', message: `联系方式不能超过 ${LIMITS.contact.max} 字` })
+  }
+
+  const kids = Math.trunc(input.kids)
+  if (!Number.isFinite(kids) || kids < LIMITS.kids.min || kids > LIMITS.kids.max) {
+    issues.push({ field: 'kids', message: `随行儿童数量应在 ${LIMITS.kids.min}–${LIMITS.kids.max} 之间` })
+  }
+
+  if (issues.length > 0) return fail(issues)
+
+  return ok({
+    ...input,
+    name,
+    cohort,
+    industry: input.industry as Industry,
+    keywords: splitKeywords(input.keywords),
+    kids,
+  })
+}

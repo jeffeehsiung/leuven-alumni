@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest'
+import type { RegisterInput } from './models'
+import { validateRegistration } from './validation'
+
+const base: RegisterInput = {
+  name: '张靖',
+  cohort: '2008',
+  program: '材料科学与工程',
+  company: '中芯国际',
+  city: '上海',
+  industry: '半导体/集成电路',
+  keywords: '光刻胶, 薄膜工艺',
+  needTypes: ['找技术伙伴'],
+  needText: '在找做先进封装的高校课题组',
+  contact: 'zhangjing_demo',
+  kids: 1,
+  dietary: '素食',
+  contrib: { types: ['技术咨询'], form: '无偿帮忙', note: '' },
+  consent: { publishIndustry: true, publishCompany: true, publishContact: false },
+}
+
+describe('validateRegistration', () => {
+  it('合法输入通过，并切分关键词', () => {
+    const result = validateRegistration(base)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.value.keywords).toEqual(['光刻胶', '薄膜工艺'])
+    expect(result.value.industry).toBe('半导体/集成电路')
+  })
+
+  it('缺姓名时报错', () => {
+    const result = validateRegistration({ ...base, name: '   ' })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error.map((i) => i.field)).toContain('name')
+  })
+
+  it('届别必须是 4 位年份', () => {
+    const result = validateRegistration({ ...base, cohort: '08' })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error.map((i) => i.field)).toContain('cohort')
+  })
+
+  it('行业必须在枚举内', () => {
+    const result = validateRegistration({ ...base, industry: '区块链' })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error.map((i) => i.field)).toContain('industry')
+  })
+
+  it('儿童数量有上限', () => {
+    const result = validateRegistration({ ...base, kids: 99 })
+    expect(result.ok).toBe(false)
+  })
+
+  it('需求描述有长度上限', () => {
+    const result = validateRegistration({ ...base, needText: 'x'.repeat(500) })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error.map((i) => i.field)).toContain('needText')
+  })
+
+  it('错误可以一次返回多条', () => {
+    const result = validateRegistration({ ...base, name: '', cohort: 'x', industry: 'y' })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error.length).toBeGreaterThanOrEqual(3)
+  })
+})

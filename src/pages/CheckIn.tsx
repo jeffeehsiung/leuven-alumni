@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { toggleCheckIn, useApp } from '../store'
+import { toggleCheckIn, useApp } from '../app/store'
 import { Card, Empty, Progress, SectionHead, Stat } from '../ui'
 
 export default function CheckIn() {

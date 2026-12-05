@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { addParticipant, useApp } from '../store'
-import { CONTRIB_FORMS, CONTRIB_TYPES, DIETARY_HINTS, INDUSTRIES, NEED_TYPES, PROGRAM_HINTS } from '../taxonomy'
-import type { NeedType, Participant } from '../types'
+import { addParticipant, useApp } from '../app/store'
+import { CONTRIB_FORMS, CONTRIB_TYPES, DIETARY_HINTS, INDUSTRIES, NEED_TYPES, PROGRAM_HINTS } from '../domain/config'
+import type { ContribForm, ContribType, NeedType, Participant } from '../domain/models'
 import { Card, Field, SectionHead } from '../ui'
 
 interface FormState {
@@ -14,8 +14,8 @@ interface FormState {
   keywords: string
   needTypes: NeedType[]
   needText: string
-  contribTypes: string[]
-  contribForm: string
+  contribTypes: ContribType[]
+  contribForm: ContribForm | ''
   contribNote: string
   contact: string
   kids: number
@@ -60,7 +60,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
       needTypes: f.needTypes.includes(t) ? f.needTypes.filter((x) => x !== t) : [...f.needTypes, t],
     }))
 
-  const toggleContrib = (t: string) =>
+  const toggleContrib = (t: ContribType) =>
     setForm((f) => ({
       ...f,
       contribTypes: f.contribTypes.includes(t)
@@ -73,7 +73,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
     if (!form.cohort.trim()) return setError('请填写届别，例如 2015')
     if (!form.industry) return setError('请选择行业 —— 这是现场匹配的关键字段')
     setError('')
-    const person = addParticipant({
+    const result = addParticipant({
       name: form.name,
       cohort: form.cohort,
       program: form.program,
@@ -97,7 +97,10 @@ export default function Register({ go }: { go: (id: string) => void }) {
         publishContact: form.publishContact,
       },
     })
-    setDone(person)
+    if (!result.ok) {
+      return setError(result.error.map((issue) => issue.message).join('；'))
+    }
+    setDone(result.value)
     setForm(EMPTY)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -245,7 +248,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
 
           <div className="form-grid" style={{ marginTop: 14 }}>
             <Field label="贡献形式" hint="提前把边界说清楚，避免事后尴尬">
-              <select className="input" value={form.contribForm} onChange={(e) => set('contribForm', e.target.value)}>
+              <select className="input" value={form.contribForm} onChange={(e) => set('contribForm', e.target.value as ContribForm | '')}>
                 <option value="">暂不确定</option>
                 {CONTRIB_FORMS.map((f) => (
                   <option key={f} value={f}>

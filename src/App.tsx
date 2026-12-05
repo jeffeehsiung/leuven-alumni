@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useApp } from './store'
+import { useApp } from './app/store'
 import Dashboard from './pages/Dashboard'
 import Register from './pages/Register'
 import Wall from './pages/Wall'

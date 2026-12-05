@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { useApp } from '../store'
-import { INDUSTRIES, NEED_COLOR } from '../taxonomy'
-import type { Participant } from '../types'
+import { useApp } from '../app/store'
+import { INDUSTRIES, NEED_COLOR } from '../domain/config'
+import type { Participant } from '../domain/models'
 import { Card, Empty, Modal, SectionHead } from '../ui'
 
 const STAR_KEY = 'leuven-alumni-starred'

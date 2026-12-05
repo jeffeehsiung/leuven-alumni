@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { buildSeating, type RoundPlan } from '../seating'
-import { updateSettings, useApp } from '../store'
+import { buildSeating, industryDiversityScore, type RoundPlan } from '../domain/seating'
+import { updateSettings, useApp } from '../app/store'
 import { Card, Empty, SectionHead } from '../ui'
 
 export default function Seating() {
@@ -11,16 +11,7 @@ export default function Seating() {
   const capacity = settings.tables * settings.seatsPerTable
   const overflow = Math.max(0, participants.length - capacity)
 
-  const industryDiversity = useMemo(() => {
-    if (plans.length === 0) return 0
-    const first = plans[0]
-    const pairs = first.tables.reduce((acc, t) => {
-      const set = new Set(t.members.map((m) => m.industry))
-      return acc + set.size
-    }, 0)
-    const total = first.tables.reduce((acc, t) => acc + t.members.length, 0)
-    return total ? Math.round((pairs / total) * 100) : 0
-  }, [plans])
+  const diversity = useMemo(() => industryDiversityScore(plans), [plans])
 
   const generate = () => {
     setPlans(buildSeating(participants, settings.tables, settings.seatsPerTable, settings.rounds))
@@ -92,7 +83,7 @@ export default function Seating() {
       ) : (
         <div className="stack">
           <div className="notice">
-            已生成 · {genAt} · 行业多样性指数 {industryDiversity}%（越高越不容易「一桌全是同行」）
+            已生成 · {genAt} · 行业多样性指数 {diversity}%（越高越不容易「一桌全是同行」）
           </div>
           {plans.map((plan) => (
             <Card className="pad" key={plan.round}>

@@ -1,71 +1,62 @@
 import { useMemo } from 'react'
-import { useApp } from '../store'
+import { computeStats, industryDistribution } from '../app/selectors'
+import { useApp } from '../app/store'
 import { Card, Progress, SectionHead, Stat } from '../ui'
 
 export default function Dashboard({ go }: { go: (id: string) => void }) {
-  const { participants, needs, suggestions, settings, demo } = useApp()
+  const snapshot = useApp()
+  const { settings, demo } = snapshot
 
-  const checked = participants.filter((p) => p.checkedInAt).length
-  const kids = participants.reduce((acc, p) => acc + p.kids, 0)
-  const industries = useMemo(() => {
-    const map: Record<string, number> = {}
-    participants.forEach((p) => {
-      map[p.industry] = (map[p.industry] ?? 0) + 1
-    })
-    return Object.entries(map).sort((a, b) => b[1] - a[1])
-  }, [participants])
-  const maxIndustry = industries.length ? industries[0][1] : 1
-
-  const tagged = participants.filter((p) => p.industry && p.keywords.length > 0).length
-  const withContact = participants.filter((p) => p.consent.publishContact && p.contact).length
-  const contributing = participants.filter((p) => (p.contrib?.types?.length ?? 0) > 0).length
-  const pendingSuggestions = suggestions.filter((s) => !s.reply).length
+  // 派生数据统一走 selectors：页面只负责渲染，不负责计算
+  const stats = useMemo(() => computeStats(snapshot), [snapshot])
+  const industries = useMemo(() => industryDistribution(snapshot.participants), [snapshot.participants])
+  const busiestIndustry = industries[0]?.count ?? 1
 
   const health = [
     {
-      ok: tagged === participants.length && participants.length > 0,
+      ok: stats.taggedCount === stats.registered && stats.registered > 0,
       title: '名帖标签完整度',
-      detail: `${tagged} / ${participants.length} 位校友填了行业 + 关键词`,
+      detail: `${stats.taggedCount} / ${stats.registered} 位校友填了行业 + 关键词`,
       hint: '标签是现场破冰和换桌分组的燃料，报名表里设为必填最有效。',
       action: '去报名表',
       tab: 'register',
     },
     {
-      ok: needs.length > 0,
+      ok: stats.needCount > 0,
       title: '需求墙已开张',
-      detail: `${needs.length} 条需求，累计 ${needs.reduce((a, n) => a + n.helpers.length, 0)} 次「我能帮」`,
+      detail: `${stats.needCount} 条需求，累计 ${stats.helperCount} 次「我能帮」`,
       hint: '哪怕只有 5 条，现场就有一个自然的搭话理由。',
       action: '去看看',
       tab: 'needs',
     },
     {
-      ok: contributing > 0,
+      ok: stats.contributingCount > 0,
       title: '贡献意愿有人填',
-      detail: `${contributing} 人写明了「促成合作愿意贡献什么」`,
+      detail: `${stats.contributingCount} 人写明了「促成合作愿意贡献什么」`,
       hint: '有这一栏，谈合作就不用从「你能给我什么」开始，从「我能给什么」开始。',
       action: '看名帖墙',
       tab: 'wall',
     },
     {
-      ok: pendingSuggestions === 0 && suggestions.length > 0,
+      ok: stats.pendingReplyCount === 0 && stats.suggestionCount > 0,
       title: '建议都有回复',
-      detail: `${suggestions.length} 条建议，${pendingSuggestions} 条待回复`,
+      detail: `${stats.suggestionCount} 条建议，${stats.pendingReplyCount} 条待回复`,
       hint: '回复比采纳更重要 —— 不回复的建议，明年就变成不来的人。',
       action: '去建议区',
       tab: 'feedback',
     },
     {
-      ok: kids > 0,
+      ok: stats.kids > 0,
       title: '儿童区有人数底数',
-      detail: `已登记 ${kids} 位小朋友`,
+      detail: `已登记 ${stats.kids} 位小朋友`,
       hint: '按 1 位志愿者看 5–6 个孩子的比例排班，现场就不会失控。',
       action: '看名单',
       tab: 'wall',
     },
     {
-      ok: participants.length > 0 && checked > 0,
+      ok: stats.checkedIn > 0,
       title: '签到流程',
-      detail: `${checked} 人已签到`,
+      detail: `${stats.checkedIn} 人已签到`,
       hint: '签到即触发「欢迎 + 你的桌号 + 需求墙位置」的消息，转化率最高。',
       action: '去签到',
       tab: 'checkin',
@@ -92,34 +83,30 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
           </div>
         </div>
         <div className="hero-side">
-          <div className="hero-num">{participants.length}</div>
+          <div className="hero-num">{stats.registered}</div>
           <div className="hero-num-label">已报名</div>
-          <Progress value={checked} max={Math.max(participants.length, 1)} />
+          <Progress value={stats.checkedIn} max={Math.max(stats.registered, 1)} />
           <div className="hero-foot">
-            已签到 {checked} 人 · 儿童 {kids} 位
+            已签到 {stats.checkedIn} 人 · 儿童 {stats.kids} 位
           </div>
         </div>
       </section>
 
       {demo ? (
         <div className="notice">
-          当前是<strong>演示数据</strong>（12 位虚构校友）。正式启用前，请到「后台 → 清空演示数据」。
+          当前是<strong>演示数据</strong>（{stats.registered} 位虚构校友）。正式启用前，请到「后台 → 清空演示数据」。
         </div>
       ) : null}
 
       <div className="grid grid-4">
-        <Stat label="报名人数" value={participants.length} hint="含家属登记" />
-        <Stat label="行业覆盖" value={industries.length} hint="换桌分组的多样性基数" />
-        <Stat label="需求条目" value={needs.length} hint="现场对接的抓手" />
-        <Stat label="愿贡献资源" value={contributing} hint="促成合作时愿意给什么" />
-        <Stat label="公开联系方式" value={withContact} hint="仅在本人授权后展示" />
-        <Stat label="随行儿童" value={kids} hint="决定儿童区人手" />
-        <Stat label="建议反馈" value={suggestions.length} hint={pendingSuggestions + ' 条待回复'} />
-        <Stat
-          label="签到率"
-          value={participants.length ? Math.round((checked / participants.length) * 100) + '%' : '—'}
-          hint="现场实时"
-        />
+        <Stat label="报名人数" value={stats.registered} hint="含家属登记" />
+        <Stat label="行业覆盖" value={stats.industryCount} hint="换桌分组的多样性基数" />
+        <Stat label="需求条目" value={stats.needCount} hint="现场对接的抓手" />
+        <Stat label="愿贡献资源" value={stats.contributingCount} hint="促成合作时愿意给什么" />
+        <Stat label="公开联系方式" value={stats.contactableCount} hint="仅在本人授权后展示" />
+        <Stat label="随行儿童" value={stats.kids} hint="决定儿童区人手" />
+        <Stat label="建议反馈" value={stats.suggestionCount} hint={`${stats.pendingReplyCount} 条待回复`} />
+        <Stat label="签到率" value={stats.registered ? stats.checkInRate + '%' : '—'} hint="现场实时" />
       </div>
 
       <div className="grid grid-2">
@@ -129,13 +116,16 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
             <div className="empty">还没有报名数据</div>
           ) : (
             <div className="bar-list">
-              {industries.map(([name, n]) => (
-                <div className="bar-row" key={name}>
-                  <span className="bar-label">{name}</span>
+              {industries.map((bucket) => (
+                <div className="bar-row" key={bucket.industry}>
+                  <span className="bar-label">{bucket.industry}</span>
                   <span className="bar-track">
-                    <span className="bar-fill" style={{ width: Math.round((n / maxIndustry) * 100) + '%' }} />
+                    <span
+                      className="bar-fill"
+                      style={{ width: Math.round((bucket.count / busiestIndustry) * 100) + '%' }}
+                    />
                   </span>
-                  <span className="bar-val">{n}</span>
+                  <span className="bar-val">{bucket.count}</span>
                 </div>
               ))}
             </div>
@@ -145,16 +135,16 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
         <Card className="pad">
           <SectionHead title="筹备健康度" desc="这六项是「参与感」的先行指标" />
           <div className="list">
-            {health.map((h) => (
-              <div className="list-row" key={h.title}>
-                <span className={'dot ' + (h.ok ? 'dot-ok' : 'dot-warn')} />
+            {health.map((item) => (
+              <div className="list-row" key={item.title}>
+                <span className={'dot ' + (item.ok ? 'dot-ok' : 'dot-warn')} />
                 <div className="row-main">
-                  <div className="row-title">{h.title}</div>
-                  <div className="row-sub">{h.detail}</div>
-                  <div className="row-hint">{h.hint}</div>
+                  <div className="row-title">{item.title}</div>
+                  <div className="row-sub">{item.detail}</div>
+                  <div className="row-hint">{item.hint}</div>
                 </div>
-                <button className="btn btn-sm btn-ghost" onClick={() => go(h.tab)}>
-                  {h.action}
+                <button className="btn btn-sm btn-ghost" onClick={() => go(item.tab)}>
+                  {item.action}
                 </button>
               </div>
             ))}

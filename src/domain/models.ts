@@ -1,0 +1,111 @@
+/**
+ * 领域模型（纯类型，无行为）。
+ * 全部 immutable：任何"修改"都产生新对象，便于 React 做引用比较与快照回放。
+ */
+import type {
+  ContribForm,
+  ContribType,
+  Industry,
+  NeedType,
+  SuggestCat,
+  SuggestStatus,
+} from './config'
+import type { NeedId, ParticipantId, RegistrationCode, SuggestionId } from './ids'
+
+export type { ContribForm, ContribType, Industry, NeedType, SuggestCat, SuggestStatus }
+
+export interface Consent {
+  readonly publishIndustry: boolean
+  readonly publishCompany: boolean
+  readonly publishContact: boolean
+}
+
+export interface Contribution {
+  readonly types: readonly ContribType[]
+  readonly form: ContribForm | ''
+  readonly note: string
+}
+
+export interface Participant {
+  readonly id: ParticipantId
+  readonly code: RegistrationCode
+  readonly name: string
+  readonly cohort: string
+  readonly program: string
+  readonly company: string
+  readonly city: string
+  readonly industry: Industry
+  readonly keywords: readonly string[]
+  readonly needTypes: readonly NeedType[]
+  readonly needText: string
+  readonly contact: string
+  readonly consent: Consent
+  readonly contrib: Contribution
+  readonly kids: number
+  readonly dietary: string
+  readonly registeredAt: string
+  readonly checkedInAt: string | null
+}
+
+export interface NeedPost {
+  readonly id: NeedId
+  readonly authorId: ParticipantId | null
+  readonly authorName: string
+  readonly type: NeedType
+  readonly text: string
+  readonly contact: string
+  readonly createdAt: string
+  readonly helpers: readonly string[]
+}
+
+export interface Suggestion {
+  readonly id: SuggestionId
+  readonly cat: SuggestCat
+  readonly text: string
+  readonly author: string
+  readonly anonymous: boolean
+  readonly createdAt: string
+  readonly votes: number
+  readonly status: SuggestStatus
+  readonly reply: string
+  readonly repliedAt: string | null
+}
+
+export interface EventSettings {
+  readonly eventName: string
+  readonly eventDate: string
+  readonly venue: string
+  readonly tables: number
+  readonly seatsPerTable: number
+  readonly rounds: number
+}
+
+/** 全局快照：应用状态的唯一真源，任何变更都整份替换 */
+export interface AppSnapshot {
+  readonly version: number
+  readonly demo: boolean
+  readonly participants: readonly Participant[]
+  readonly needs: readonly NeedPost[]
+  readonly suggestions: readonly Suggestion[]
+  readonly settings: EventSettings
+}
+
+export type AppState = AppSnapshot
+
+/** 报名表单的领域输入（已从 UI 表单剥离） */
+export interface RegisterInput {
+  readonly name: string
+  readonly cohort: string
+  readonly program: string
+  readonly company: string
+  readonly city: string
+  readonly industry: string
+  readonly keywords: string
+  readonly needTypes: readonly NeedType[]
+  readonly needText: string
+  readonly contact: string
+  readonly kids: number
+  readonly dietary: string
+  readonly contrib: Contribution
+  readonly consent: Consent
+}

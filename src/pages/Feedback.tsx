@@ -6,9 +6,9 @@ import {
   setSuggestionStatus,
   useApp,
   voteSuggestion,
-} from '../store'
-import { SUGGEST_CATS, SUGGEST_STATUS, STATUS_COLOR } from '../taxonomy'
-import type { SuggestCat, SuggestStatus } from '../types'
+} from '../app/store'
+import { SUGGEST_CATS, SUGGEST_STATUS, STATUS_COLOR } from '../domain/config'
+import type { SuggestCat, SuggestStatus } from '../domain/models'
 import { Card, Empty, Field, SectionHead, Stat } from '../ui'
 
 const VOTED_KEY = 'leuven-alumni-voted'
