@@ -259,7 +259,7 @@ export default function App() {
       </Modal>
 
       <footer className="footer">
-        鲁汶大学上海校友会 · 活动操作台 v0.2 · 数据存于本机浏览器或你自己的数据库，不会上传第三方
+        {t('鲁汶大学上海校友会 · 活动操作台 v0.2 · 数据存于本机浏览器或你自己的数据库，不会上传第三方')}
       </footer>
     </div>
   )
