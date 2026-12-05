@@ -135,6 +135,17 @@ npm run dev:http  # 前端以 Postgres 为数据源
 | [docs/17-密钥与账号管理.md](docs/17-密钥与账号管理.md) | 账号、密钥、权限、交接 |
 | [docs/18-协作与权限.md](docs/18-协作与权限.md) | 怎么开放贡献、分支保护、Review 成本 |
 | [docs/19-新人任务清单.md](docs/19-新人任务清单.md) | 12 个可认领的任务（已同步为 GitHub Issues） |
+| [docs/20-上线记录.md](docs/20-上线记录.md) | 线上地址、每个配置在哪、发布流程、沙盒、监控 |
+| [docs/21-给校友会的说明.md](docs/21-给校友会的说明.md) | 给理事会/志愿者的说明（采纳了哪些建议、要决定什么） |
+
+对外材料（可直接转发）：
+
+| 文件 | 用途 |
+|---|---|
+| [docs/采纳说明.pdf](docs/采纳说明.pdf) | 两页说明，给理事会 |
+| [docs/演示操作卡.pdf](docs/演示操作卡.pdf) | 一页纸演示脚本，给志愿者 |
+| [docs/海报风格对照.pdf](docs/海报风格对照.pdf) | 8 种海报风格，投票用 |
+| [docs/print/wechat-message.txt](docs/print/wechat-message.txt) | 微信群可直接粘贴的一段话 |
 
 ## 部署与自动化
 
