@@ -19,7 +19,8 @@
     "sandbox": "node scripts/sandbox.mjs",
     "test:server": "node --test server/importers/importers.test.mjs",
     "typecheck": "tsc --noEmit",
-    "verify": "npm run typecheck && npm test && npm run test:server && npm run build"
+    "verify": "npm run typecheck && npm test && npm run test:server && npm run build",
+    "hooks:install": "node scripts/install-hooks.mjs"
   },
   "dependencies": {
     "pg": "^8.23.1",

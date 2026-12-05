@@ -381,7 +381,26 @@ participants（Participant） 一场活动一份，带 L-003 编号与状态
 |---|---|---|
 | `npm run build` | 生产代码 | Vercel / GitHub Pages 部署 |
 | `npm run typecheck` | 生产代码 + 测试 | CI |
-| `npm run verify` | typecheck + 单测 + 导入器测试 + build | **提交前自己跑** |
+| `npm run verify` | typecheck + 单测 + 导入器测试 + build | **push 前自动跑**（pre-push hook） |
+
+### pre-push hook
+
+仓库里有 `.githooks/pre-push`，一次性启用：
+
+```bash
+npm run hooks:install     # = git config core.hooksPath .githooks
+```
+
+之后每次 `git push`（只推 tag 除外）都会跑 `npm run verify`，不通过就拦下。
+
+| 场景 | 做法 |
+|---|---|
+| 急事要推 | `git push --no-verify` |
+| 临时关掉 | `SKIP_VERIFY=1 git push` |
+| 看失败原因 | `/tmp/leuven-verify.log` |
+
+为什么用 `.githooks` 而不是 husky：不引依赖，脚本就是 20 行 bash，
+谁 clone 下来跑一次 `npm run hooks:install` 就行。
 
 ## 8. 测试
 
