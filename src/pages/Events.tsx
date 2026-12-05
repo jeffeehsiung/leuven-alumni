@@ -257,12 +257,12 @@ export default function Events({ go }: { go: (id: string) => void }) {
                     {tr('打开百度网盘')}（{detail.recap.photoCount} {tr(tr('张照片'))}）
                   </a>
                   <button className="btn btn-sm btn-ghost" onClick={() => copyCode(detail.recap!.netdiskCode)}>
-                    提取码 {detail.recap.netdiskCode} {copied ? '✓' : '· 复制'}
+                    {tr("提取码")} {detail.recap.netdiskCode} {copied ? '✓' : '· 复制'}
                   </button>
                 </div>
                 <div className="btn-row" style={{ marginTop: 14 }}>
                   <button className="btn btn-sm btn-primary" onClick={() => { setReviewFor(detail); setDetail(null) }}>
-                    填写活动反馈
+                    {tr('填写活动反馈')}
                   </button>
                 </div>
               </div>
@@ -329,13 +329,13 @@ export default function Events({ go }: { go: (id: string) => void }) {
           <div className="stack center">
             <div className="success-mark">✓</div>
             <h3>{tr("活动已创建")}</h3>
-            <p className="muted small">{created} 已经出现在「即将到来」，可以直接报名。</p>
+            <p className="muted small">{created} {tr("已经出现在「即将到来」，可以直接报名。")}</p>
             <button className="btn btn-ghost" onClick={() => { setImportOpen(false); setCreated(''); setParsed(null); setImportText('') }}>{tr("关闭")}</button>
           </div>
         ) : (
           <div className="stack">
             <p className="muted small">
-              把海报上的文字粘进来，或者直接上传海报图片。识别后所有字段都能改，不会直接上架。
+              {tr("把海报上的文字粘进来，或者直接上传海报图片。识别后所有字段都能改，不会直接上架。")}
             </p>
 
             <Field label={tr("① 粘贴活动链接")} hint={tr("目前支持活动行（huodongxing.com）")}>
@@ -370,7 +370,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
                       capacity: d.capacity,
                       kind: tr('年度聚会'),
                       summary: d.summary,
-                      hits: ['标题', tr('日期'), '时间', '地点', '人数', '票价'].filter((_, i) =>
+                      hits: [tr('标题'), tr('日期'), tr('时间'), tr('地点'), tr('人数'), tr('票价')].filter((_, i) =>
                         [d.title, d.date, d.time, d.venue, d.capacity, d.price][i],
                       ),
                     })
@@ -391,7 +391,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
                     })
                   }}
                 >
-                  {urlBusy ? '抓取中…' : '从链接识别'}
+                  {urlBusy ? tr('抓取中…') : tr('从链接识别')}
                 </button>
               </div>
             </Field>
@@ -428,12 +428,12 @@ export default function Events({ go }: { go: (id: string) => void }) {
                       venue: result.venue,
                       capacity: result.capacity || 40,
                       kind: result.kind,
-                      summary: [result.time && `时间 ${result.time}`, result.price && `¥${result.price}`, result.summary]
+                      summary: [result.time && `${tr('时间')} ${result.time}`, result.price && `¥${result.price}`, result.summary]
                         .filter(Boolean)
                         .join(' · '),
                     })
                   } catch (error) {
-                    setImportError(error instanceof Error ? error.message : '识别失败')
+                    setImportError(error instanceof Error ? error.message : tr('识别失败'))
                   } finally {
                     setImportBusy('')
                   }
@@ -456,19 +456,19 @@ export default function Events({ go }: { go: (id: string) => void }) {
                   venue: result.venue,
                   capacity: result.capacity || 40,
                   kind: result.kind,
-                  summary: [result.time && `时间 ${result.time}`, result.price && `¥${result.price}`, result.summary]
+                  summary: [result.time && `${tr('时间')} ${result.time}`, result.price && `¥${result.price}`, result.summary]
                     .filter(Boolean)
                     .join(' · '),
                 })
               }}
             >
-              识别文字
+              {tr('识别文字')}
             </button>
 
             {parsed ? (
               <div className="import-preview">
                 <div className="import-hits">
-                  识别到：{parsed.hits.length > 0 ? parsed.hits.join('、') : '没什么把握'}
+                  {tr('识别到：')}{parsed.hits.map((h) => tr(h)).join(' / ') || tr('没什么把握')}
                 </div>
                 <div className="form-grid">
                   <label className="field">
@@ -503,9 +503,9 @@ export default function Events({ go }: { go: (id: string) => void }) {
                   data-testid="import-create"
                   onClick={() => {
                     if (!draft.title.trim() || !draft.date) return
-                    createEvent({ ...draft, hostName: '校友会', hostContact: '' })
+                    createEvent({ ...draft, hostName: tr('校友会'), hostContact: '' })
                     addNotification({
-                      channel: '活动导入',
+                      channel: tr('活动导入'),
                       title: `智能导入：${draft.title}`,
                       body: `${draft.date} · ${draft.venue}`,
                       ok: true,
@@ -513,7 +513,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
                     setCreated(draft.title)
                   }}
                 >
-                  创建活动
+                  {tr('创建活动')}
                 </button>
               </div>
             ) : null}
@@ -533,8 +533,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
         ) : (
           <div className="stack">
             <p className="muted small">
-              校友会只负责审核、宣传与报名入口；场地、内容、现场都由发起人自己搞定。
-              一年 6 场小活动，每人负责一场，比 4 个志愿者扛一整年更可持续。
+              {tr('校友会只负责审核、宣传与报名入口；场地、内容、现场都由发起人自己搞定。 一年 6 场小活动，每人负责一场，比 4 个志愿者扛一整年更可持续。')}
             </p>
             <Field label={tr("活动名称")} required>
               <input className="input" data-testid="propose-title" value={proposeForm.title} onChange={(e) => setProposeForm({ ...proposeForm, title: e.target.value })} placeholder={tr("例：半导体设备闭门沙龙")} />
