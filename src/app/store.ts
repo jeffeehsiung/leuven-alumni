@@ -406,6 +406,23 @@ export class AppStore {
     return { created, updated }
   }
 
+  /** 补录 / 修改某个人的微信号；重复会被拒绝 */
+  setPersonWechat(id: string, raw: string): { ok: boolean; error?: string } {
+    const wechat = raw.trim()
+    if (wechat) {
+      const normalized = wechat.toLowerCase()
+      const clash = this.snapshot.people.find(
+        (person) => person.id !== id && person.wechat.toLowerCase() === normalized,
+      )
+      if (clash) return { ok: false, error: `这个微信号已经是「${clash.name}」的` }
+    }
+    const people = this.snapshot.people.map((person) =>
+      person.id === id ? { ...person, wechat, updatedAt: isoNow(this.clock) } : person,
+    )
+    this.commit({ ...this.snapshot, people })
+    return { ok: true }
+  }
+
   /** 在某场活动里，用名录里的资料报名 */
   async registerFromPerson(
     personId: string,
@@ -821,6 +838,7 @@ export const updateProfile = (id: string, patch: Parameters<AppStore['updateProf
   store.updateProfile(id, patch)
 export const registerFromPerson = (personId: string, extra?: Parameters<AppStore['registerFromPerson']>[1]) =>
   store.registerFromPerson(personId, extra)
+export const setPersonWechat = (id: string, wechat: string) => store.setPersonWechat(id, wechat)
 export const removeEvent = (id: string): void => store.removeEvent(id)
 export const addLedgerEntry = (input: Parameters<AppStore['addLedgerEntry']>[0]): void =>
   store.addLedgerEntry(input)

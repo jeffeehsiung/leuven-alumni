@@ -1,11 +1,11 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import {
   clearDemo, confirmParticipant, deleteParticipant, importState,
   rejectParticipant, resetToDemo, setSponsorStatus, updateEventRecap,
   updateSettings, useApp,
 } from '../app/store'
 import { SPONSOR_STATUSES, SPONSOR_STATUS_LABEL, sponsorBand, type SponsorStatus } from '../domain/config'
-import { addSponsor, importRoster } from '../app/store'
+import { addSponsor, importRoster, setPersonWechat } from '../app/store'
 import { parseRoster, type RosterEntry } from '../domain/roster'
 import { isOrganizer, useRole } from '../app/roles'
 import { download, participantsToCSV, suggestionsToCSV, todayStamp } from '../data/csv'
@@ -33,6 +33,12 @@ export default function Admin() {
   const [rosterPreview, setRosterPreview] = useState<readonly RosterEntry[]>([])
   const [rosterBusy, setRosterBusy] = useState(false)
   const [rosterResult, setRosterResult] = useState('')
+  const [wechatDraft, setWechatDraft] = useState<Record<string, string>>({})
+  const [wechatError, setWechatError] = useState<Record<string, string>>({})
+  const missingWechat = useMemo(
+    () => state.people.filter((person) => !person.wechat.trim()),
+    [state.people],
+  )
   const avg = (values: number[]) =>
     values.length === 0 ? '—' : (values.reduce((a, b) => a + b, 0) / values.length).toFixed(1)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -168,6 +174,73 @@ export default function Admin() {
             </table>
           </div>
         ) : null}
+      </Card>
+
+      <Card className="pad">
+        <SectionHead
+          title="名录健康度"
+          desc="没有微信号的人，同名同届时会撞成一个人。补上就不用担心了。"
+          action={
+            <span className="muted small">
+              共 {state.people.length} 人 · 缺微信号 {missingWechat.length} 人
+            </span>
+          }
+        />
+        {state.people.length === 0 ? (
+          <div className="empty">名录还是空的。先用上面的「批量导入校友」导入微信群备注。</div>
+        ) : missingWechat.length === 0 ? (
+          <div className="notice">全部都有微信号了 👍 同名同届也不会再撞。</div>
+        ) : (
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr><th>姓名</th><th>届别</th><th>公司</th><th>微信号</th><th /></tr>
+              </thead>
+              <tbody>
+                {missingWechat.slice(0, 40).map((person) => (
+                  <tr key={person.id}>
+                    <td>{person.name}</td>
+                    <td className="mono">{person.cohort || '—'}</td>
+                    <td>{person.company || '—'}</td>
+                    <td>
+                      <input
+                        className="input input-sm"
+                        placeholder="填微信号"
+                        value={wechatDraft[person.id] ?? ''}
+                        onChange={(e) => setWechatDraft({ ...wechatDraft, [person.id]: e.target.value })}
+                      />
+                      {wechatError[person.id] ? (
+                        <div className="muted small" style={{ color: '#b3261e' }}>{wechatError[person.id]}</div>
+                      ) : null}
+                    </td>
+                    <td>
+                      <button
+                        className="btn btn-sm btn-ok"
+                        disabled={!(wechatDraft[person.id] ?? '').trim()}
+                        onClick={() => {
+                          const result = setPersonWechat(person.id, wechatDraft[person.id] ?? '')
+                          if (!result.ok) {
+                            setWechatError({ ...wechatError, [person.id]: result.error ?? '保存失败' })
+                            return
+                          }
+                          setWechatError({ ...wechatError, [person.id]: '' })
+                          setWechatDraft({ ...wechatDraft, [person.id]: '' })
+                        }}
+                      >
+                        保存
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {missingWechat.length > 40 ? (
+              <p className="muted small" style={{ marginTop: 8 }}>
+                还有 {missingWechat.length - 40} 人没显示，补完这批再刷新即可。
+              </p>
+            ) : null}
+          </div>
+        )}
       </Card>
 
       <Card className="pad">

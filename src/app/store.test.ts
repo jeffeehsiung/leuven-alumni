@@ -348,3 +348,26 @@ describe('名录按微信号去重', () => {
     expect(store.getSnapshot().people).toHaveLength(2)
   })
 })
+
+describe('补录微信号', () => {
+  it('补上之后不算缺失', async () => {
+    const { store } = await makeStore()
+    store.importRoster([{ name: '张伟', cohort: '2012', industry: '半导体/集成电路', company: '华虹' }])
+    const person = store.getSnapshot().people[0]
+    const result = store.setPersonWechat(person.id, 'zhangwei88')
+    expect(result.ok).toBe(true)
+    expect(store.getSnapshot().people[0].wechat).toBe('zhangwei88')
+  })
+
+  it('微信号已被别人占用时拒绝', async () => {
+    const { store } = await makeStore()
+    store.importRoster([
+      { name: '张伟', cohort: '2012', industry: '半导体/集成电路', company: '华虹', wechat: 'dup_wx' },
+      { name: '李雷', cohort: '2015', industry: '生物医药/医疗', company: '某资本' },
+    ])
+    const second = store.getSnapshot().people[1]
+    const result = store.setPersonWechat(second.id, 'DUP_WX')
+    expect(result.ok).toBe(false)
+    expect(result.error).toContain('张伟')
+  })
+})
