@@ -6,9 +6,14 @@
 
 ## 线上地址
 
-- 本地预览：`npm run preview` → http://localhost:4173
-- 临时公网：见 [docs/10-免费上线指南.md](docs/10-免费上线指南.md) 方案 C
-- 永久免费：同文档方案 A（GitHub Pages）/ 方案 B（Cloudflare Pages）
+| 用途 | 地址 |
+|---|---|
+| 前端（GitHub Pages） | https://jeffeehsiung.github.io/leuven-alumni/ |
+| API（Vercel Serverless） | https://leuven-alumni-iota.vercel.app |
+| 数据库（Neon PostgreSQL） | 见 [docs/20-上线记录.md](docs/20-上线记录.md) |
+
+本地：`npm run preview` → http://localhost:4173
+一键体检：`node scripts/healthcheck.mjs`
 
 ## 快速开始
 
