@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { tr } from '../i18n'
 import { useApp } from '../app/store'
 import { confirmedParticipants } from '../app/selectors'
 import { getCardMeId, setCardMeId } from '../app/prefs'
@@ -132,7 +133,7 @@ export default function Cards() {
     <div className="stack">
       <Card className="pad">
         <SectionHead
-          title="电子名片"
+          title={tr("电子名片")}
           desc="报名信息自动生成名片。只有勾选了公开意愿的字段才会出现。"
           action={
             <select className="input" style={{ width: 'auto' }} value={me.id} onChange={(e) => chooseMe(e.target.value)}>
@@ -233,7 +234,7 @@ export default function Cards() {
         <div className="filter-bar filter-bar-5">
           <input className="input" placeholder="搜姓名 / 公司 / 职位 / 关键词" value={q} onChange={(e) => setQ(e.target.value)} />
           <select className="input" value={industry} onChange={(e) => setIndustry(e.target.value)}>
-            <option value="全部">全部行业</option>
+            <option value="全部">{tr("全部行业")}</option>
             {INDUSTRIES.map((item) => (
               <option key={item} value={item}>
                 {item}
@@ -249,7 +250,7 @@ export default function Cards() {
             ))}
           </select>
           <select className="input" value={need} onChange={(e) => setNeed(e.target.value)} data-testid="cards-need">
-            <option value="全部">全部需求</option>
+            <option value="全部">{tr("全部需求")}</option>
             {NEED_TYPES.map((type) => (
               <option key={type} value={type}>{type}</option>
             ))}
@@ -295,7 +296,7 @@ export default function Cards() {
         )}
       </Card>
 
-      <Modal open={active !== null} onClose={() => setActive(null)} title="电子名片">
+      <Modal open={active !== null} onClose={() => setActive(null)} title={tr("电子名片")}>
         {active ? (
           <div className="stack">
             <CardFace person={active} />

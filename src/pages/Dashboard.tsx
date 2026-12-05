@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { tr } from '../i18n'
 import { computeStats, industryDistribution } from '../app/selectors'
 import { useApp } from '../app/store'
 import { Card, Progress, SectionHead, Stat } from '../ui'
@@ -99,7 +100,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
 
       <section className="hero">
         <div>
-          <div className="hero-kicker">校友会活动操作台</div>
+          <div className="hero-kicker">{tr("校友会活动操作台")}</div>
           <h1 className="hero-title">{settings.eventName}</h1>
           <p className="hero-meta">
             {settings.eventDate} · {settings.venue} · {settings.tables} 桌 × {settings.seatsPerTable} 人 ·{' '}
@@ -118,7 +119,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
           {isOrganizer_ ? (
             <>
               <div className="hero-num">{stats.registered}</div>
-              <div className="hero-num-label">已报名</div>
+              <div className="hero-num-label">{tr("已报名")}</div>
               <Progress value={stats.checkedIn} max={Math.max(stats.registered, 1)} />
               <div className="hero-foot">
                 已签到 {stats.checkedIn} 人 · 儿童 {stats.kids} 位
@@ -126,9 +127,9 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
             </>
           ) : (
             <>
-              <div className="hero-num">开放</div>
-              <div className="hero-num-label">报名中</div>
-              <div className="hero-foot">名额有限，报满即止</div>
+              <div className="hero-num">{tr("开放")}</div>
+              <div className="hero-num-label">{tr("报名中")}</div>
+              <div className="hero-foot">{tr("名额有限，报满即止")}</div>
             </>
           )}
         </div>
@@ -136,7 +137,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
 
       {demo ? (
         <div className="notice">
-          当前是<strong>演示数据</strong>（{stats.registered} 位虚构校友）。正式启用前，请到「后台 → 清空演示数据」。
+          当前是<strong>{tr("演示数据")}</strong>（{stats.registered} 位虚构校友）。正式启用前，请到「后台 → 清空演示数据」。
         </div>
       ) : null}
 
@@ -148,7 +149,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
         <Stat label="需求条目" value={stats.needCount} hint="现场对接的抓手" />
         <Stat label="愿贡献资源" value={stats.contributingCount} hint="促成合作时愿意给什么" />
         <Stat label="公开联系方式" value={stats.contactableCount} hint="仅在本人授权后展示" />
-        <Stat label="随行儿童" value={stats.kids} hint="决定儿童区人手" />
+        <Stat label={tr("随行儿童")} value={stats.kids} hint="决定儿童区人手" />
         <Stat label="建议反馈" value={stats.suggestionCount} hint={`${stats.pendingReplyCount} 条待回复`} />
         <Stat label="签到率" value={stats.registered ? stats.checkInRate + '%' : '—'} hint="现场实时" />
       </div>
@@ -157,7 +158,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
         <Card className="pad">
           <SectionHead title="行业分布" desc="看这张图就知道圆桌论坛该请谁" />
           {industries.length === 0 ? (
-            <div className="empty">还没有报名数据</div>
+            <div className="empty">{tr("还没有报名数据")}</div>
           ) : (
             <div className="bar-list">
               {industries.map((bucket) => (

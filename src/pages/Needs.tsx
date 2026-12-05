@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { tr } from '../i18n'
 import { addNeed, helpNeed, useApp } from '../app/store'
 import { NEED_COLOR, NEED_TYPES } from '../domain/config'
 import type { NeedType } from '../domain/models'
@@ -22,7 +23,7 @@ export default function Needs() {
     <div className="stack">
       <Card className="pad">
         <SectionHead
-          title="需求墙"
+          title={tr("需求墙")}
           desc="现场那块白板的电子版：写下你要找什么，别人可以点「我能帮」。"
           action={<span className="muted">{needs.length} 条</span>}
         />
@@ -50,7 +51,7 @@ export default function Needs() {
             placeholder="例：找做 ADC 药物偶联的早期团队，可提供临床前 CRO 资源"
           />
         </Field>
-        <Field label="联系方式" hint="可选">
+        <Field label={tr("联系方式")} hint="可选">
           <input className="input" value={contact} onChange={(e) => setContact(e.target.value)} />
         </Field>
         <div className="btn-row">

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { tr } from '../i18n'
 import { buildSeating, industryDiversityScore, type RoundPlan } from '../domain/seating'
 import { updateSettings, useApp } from '../app/store'
 import { confirmedParticipants } from '../app/selectors'
@@ -24,14 +25,14 @@ export default function Seating() {
     <div className="stack">
       <Card className="pad">
         <SectionHead
-          title="换桌分组"
+          title={tr("换桌分组")}
           desc="算法会同时避开「同行业扎堆」「同公司同桌」「和刚聊过的人再撞见」。"
-          action={<button className="btn btn-primary" onClick={generate}>生成方案</button>}
+          action={<button className="btn btn-primary" onClick={generate}>{tr("生成方案")}</button>}
         />
 
         <div className="form-grid form-grid-4">
           <label className="field">
-            <span className="field-label">桌数</span>
+            <span className="field-label">{tr("桌数")}</span>
             <input
               className="input"
               type="number"
@@ -42,7 +43,7 @@ export default function Seating() {
             />
           </label>
           <label className="field">
-            <span className="field-label">每桌人数</span>
+            <span className="field-label">{tr("每桌人数")}</span>
             <input
               className="input"
               type="number"
@@ -53,7 +54,7 @@ export default function Seating() {
             />
           </label>
           <label className="field">
-            <span className="field-label">轮换次数</span>
+            <span className="field-label">{tr("轮换次数")}</span>
             <input
               className="input"
               type="number"
@@ -64,7 +65,7 @@ export default function Seating() {
             />
           </label>
           <div className="field">
-            <span className="field-label">容量</span>
+            <span className="field-label">{tr("容量")}</span>
             <div className="capacity">
               {participants.length} / {capacity} 人
             </div>

@@ -3,6 +3,7 @@
  * 三个尺寸共用同一个组件，改样式不会漏。
  */
 import { INTEREST_DIMENSIONS, STARTUP_STAGES } from '../domain/config'
+import { tr } from '../i18n'
 import type { Participant } from '../domain/models'
 import { personaLabel } from '../domain/matching'
 
@@ -11,7 +12,7 @@ export default function CardFace({ person, large = false }: { person: Participan
   return (
     <div className={'ecard' + (large ? ' ecard-lg' : '')}>
       <div className="ecard-head">
-        <span className="ecard-brand">KUL · 校友名片</span>
+        <span className="ecard-brand">{tr("KUL · 校友名片")}</span>
         <span className="ecard-code">{person.code}</span>
       </div>
 

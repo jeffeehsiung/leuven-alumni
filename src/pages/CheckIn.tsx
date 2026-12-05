@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { tr } from '../i18n'
 import { toggleCheckIn, useApp } from '../app/store'
 import { Card, Empty, Progress, SectionHead, Stat } from '../ui'
 
@@ -21,13 +22,13 @@ export default function CheckIn() {
     <div className="stack">
       <div className="grid grid-3">
         <Stat label="应到" value={participants.length} />
-        <Stat label="已签到" value={checked.length} />
+        <Stat label={tr("已签到")} value={checked.length} />
         <Stat label="签到率" value={participants.length ? Math.round((checked.length / participants.length) * 100) + '%' : '—'} />
       </div>
 
       <Card className="pad">
         <SectionHead
-          title="现场签到"
+          title={tr("现场签到")}
           desc="搜姓名或编号，点一下即签到。建议两位志愿者各管一条队。"
           action={<div style={{ minWidth: 200 }}><Progress value={checked.length} max={Math.max(participants.length, 1)} /></div>}
         />

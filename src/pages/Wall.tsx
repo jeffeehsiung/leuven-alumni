@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { tr } from '../i18n'
 import { useApp } from '../app/store'
 import { confirmedParticipants } from '../app/selectors'
 import { INDUSTRIES, NEED_COLOR } from '../domain/config'
@@ -62,7 +63,7 @@ export default function Wall() {
     <div className="stack">
       <Card className="pad">
         <SectionHead
-          title="名帖墙"
+          title={tr("名帖墙")}
           desc="按行业和需求筛选，比「随缘寒暄」高一个数量级的命中率。"
           action={<span className="muted">{list.length} / {participants.length} 人</span>}
         />
@@ -70,7 +71,7 @@ export default function Wall() {
         <div className="filter-bar">
           <input className="input" placeholder="搜姓名 / 公司 / 关键词" value={q} onChange={(e) => setQ(e.target.value)} />
           <select className="input" value={industry} onChange={(e) => setIndustry(e.target.value)}>
-            <option value="全部">全部行业</option>
+            <option value="全部">{tr("全部行业")}</option>
             {INDUSTRIES.map((i) => (
               <option key={i} value={i}>
                 {i}
@@ -78,7 +79,7 @@ export default function Wall() {
             ))}
           </select>
           <select className="input" value={need} onChange={(e) => setNeed(e.target.value)}>
-            <option value="全部">全部需求</option>
+            <option value="全部">{tr("全部需求")}</option>
             {Object.keys(NEED_COLOR).map((n) => (
               <option key={n} value={n}>
                 {n}
@@ -101,7 +102,7 @@ export default function Wall() {
                   <div>
                     <div className="person-name">
                       {p.name}
-                      {p.checkedInAt ? <span className="badge-ok">已签到</span> : null}
+                      {p.checkedInAt ? <span className="badge-ok">{tr("已签到")}</span> : null}
                     </div>
                     <div className="person-meta">
                       {p.cohort} 届 · {p.program || '—'}
@@ -148,27 +149,27 @@ export default function Wall() {
               </div>
             </div>
             <div className="kv">
-              <span>编号</span>
+              <span>{tr("编号")}</span>
               <b>{active.code}</b>
             </div>
             <div className="kv">
-              <span>公司</span>
+              <span>{tr("公司")}</span>
               <b>{active.consent.publishCompany ? active.company || '—' : '未公开'}</b>
             </div>
             <div className="kv">
-              <span>行业</span>
+              <span>{tr("行业")}</span>
               <b>{active.industry}</b>
             </div>
             <div className="kv">
-              <span>关键词</span>
+              <span>{tr("关键词")}</span>
               <b>{active.keywords.join(' / ') || '—'}</b>
             </div>
             <div className="kv">
-              <span>需求</span>
+              <span>{tr("需求")}</span>
               <b>{active.needText || '未填写'}</b>
             </div>
             <div className="kv">
-              <span>愿贡献</span>
+              <span>{tr("愿贡献")}</span>
               <b>
                 {active.contrib?.types?.length
                   ? active.contrib.types.join(' / ') +
@@ -178,12 +179,12 @@ export default function Wall() {
             </div>
             {active.contrib?.note ? (
               <div className="kv">
-                <span>贡献说明</span>
+                <span>{tr("贡献说明")}</span>
                 <b>{active.contrib.note}</b>
               </div>
             ) : null}
             <div className="kv">
-              <span>联系方式</span>
+              <span>{tr("联系方式")}</span>
               <b>{active.consent.publishContact ? active.contact || '—' : '未授权公开'}</b>
             </div>
             <div className="btn-row">

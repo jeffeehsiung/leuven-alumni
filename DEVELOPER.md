@@ -402,6 +402,28 @@ npm run hooks:install     # = git config core.hooksPath .githooks
 为什么用 `.githooks` 而不是 husky：不引依赖，脚本就是 20 行 bash，
 谁 clone 下来跑一次 `npm run hooks:install` 就行。
 
+## 7.12 中英文（i18n）
+
+实现：`src/i18n/`，**用中文原文当 key**，英文查表。
+
+```ts
+// en.ts
+export const EN = { '报名': 'Register', '名额已满': 'Fully booked' }
+
+// 组件里
+import { tr } from '../i18n'
+<span>{tr('报名')}</span>
+```
+
+为什么不用 i18next：没有插值复数等复杂需求，字典就是一个对象；漏翻自动退回中文，
+不会出现 `errors.unknown`。
+
+- 语言存在 localStorage，`?lang=en` 可覆盖，浏览器非中文默认英文
+- 纯函数/Canvas 里用 `tr()`；需要随切换重渲染的地方用 `useI18n()`
+- 海报的日期格式、`Organiser`、`Scan to register` 都走同一套
+
+**补翻译**：在 `en.ts` 加一行，然后把页面里的 `>中文<` 换成 `>{tr('中文')}<`。
+
 ## 8. 测试
 
 - 单测覆盖领域逻辑与 store 用例（49 个），不需要 DOM。

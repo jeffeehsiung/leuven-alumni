@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { tr } from '../i18n'
 import { autoStyleFor, getPosterStyle, POSTER_STYLES, renderPoster, type PosterEvent } from '../domain/poster'
 import { Modal } from '../ui'
 
@@ -142,14 +143,14 @@ export default function PosterStudio({
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="活动海报" wide>
+    <Modal open={open} onClose={onClose} title={tr("活动海报")} wide>
       <div className="poster-studio">
         <div className="poster-preview">
           <canvas ref={canvasRef} className="poster-canvas" />
         </div>
 
         <div className="poster-controls">
-          <div className="field-label">风格</div>
+          <div className="field-label">{tr("风格")}</div>
           <div className="chip-row">
             {POSTER_STYLES.map((style) => (
               <button
@@ -187,7 +188,7 @@ export default function PosterStudio({
           {showDetails ? (
             <div className="poster-details">
               <label className="field">
-                <span className="field-label">招呼语</span>
+                <span className="field-label">{tr("招呼语")}</span>
                 <input
                   className="input"
                   value={details.greeting}
@@ -197,7 +198,7 @@ export default function PosterStudio({
                 />
               </label>
               <label className="field">
-                <span className="field-label">活动主题</span>
+                <span className="field-label">{tr("活动主题")}</span>
                 <input
                   className="input"
                   value={details.theme}
@@ -225,7 +226,7 @@ export default function PosterStudio({
                 ))}
               </div>
               <label className="field">
-                <span className="field-label">着装要求</span>
+                <span className="field-label">{tr("着装要求")}</span>
                 <input
                   className="input"
                   value={details.dressCode}
@@ -235,7 +236,7 @@ export default function PosterStudio({
                 />
               </label>
               <label className="field">
-                <span className="field-label">注意事项</span>
+                <span className="field-label">{tr("注意事项")}</span>
                 <textarea
                   className="input textarea"
                   rows={3}
@@ -246,7 +247,7 @@ export default function PosterStudio({
                 />
               </label>
               <label className="field">
-                <span className="field-label">活动方</span>
+                <span className="field-label">{tr("活动方")}</span>
                 <input
                   className="input"
                   value={details.host}

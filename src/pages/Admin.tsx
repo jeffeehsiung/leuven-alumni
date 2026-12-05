@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { tr } from '../i18n'
 import {
   clearDemo, confirmParticipant, deleteParticipant, importState,
   rejectParticipant, resetToDemo, setSponsorStatus, updateEventRecap,
@@ -70,7 +71,7 @@ export default function Admin() {
           <Field label="活动名称">
             <input className="input" value={settings.eventName} onChange={(e) => updateSettings({ eventName: e.target.value })} />
           </Field>
-          <Field label="日期">
+          <Field label={tr("日期")}>
             <input className="input" type="date" value={settings.eventDate} onChange={(e) => updateSettings({ eventDate: e.target.value })} />
           </Field>
           <Field label="地点">
@@ -80,7 +81,7 @@ export default function Admin() {
       </Card>
 
       <Card className="pad">
-        <SectionHead title="数据" desc={`${participants.length} 位校友 · ${needs.length} 条需求 · ${suggestions.length} 条建议 · 全部只存在这台电脑上`} />
+        <SectionHead title={tr("数据")} desc={`${participants.length} 位校友 · ${needs.length} 条需求 · ${suggestions.length} 条建议 · 全部只存在这台电脑上`} />
         <div className="btn-row">
           <button className="btn btn-primary" onClick={exportCSV}>
             导出 CSV（Excel 可直接打开）
@@ -157,7 +158,7 @@ export default function Admin() {
           <div className="table-wrap" style={{ marginTop: 12 }}>
             <table className="table">
               <thead>
-                <tr><th>姓名</th><th>微信号</th><th>届别</th><th>行业</th><th>公司</th><th>原始行</th></tr>
+                <tr><th>{tr("姓名")}</th><th>{tr("微信号")}</th><th>{tr("届别")}</th><th>{tr("行业")}</th><th>{tr("公司")}</th><th>{tr("原始行")}</th></tr>
               </thead>
               <tbody>
                 {rosterPreview.map((entry, index) => (
@@ -189,12 +190,12 @@ export default function Admin() {
         {state.people.length === 0 ? (
           <div className="empty">名录还是空的。先用上面的「批量导入校友」导入微信群备注。</div>
         ) : missingWechat.length === 0 ? (
-          <div className="notice">全部都有微信号了 👍 同名同届也不会再撞。</div>
+          <div className="notice">{tr("全部都有微信号了 👍 同名同届也不会再撞。")}</div>
         ) : (
           <div className="table-wrap">
             <table className="table">
               <thead>
-                <tr><th>姓名</th><th>届别</th><th>公司</th><th>微信号</th><th /></tr>
+                <tr><th>{tr("姓名")}</th><th>{tr("届别")}</th><th>{tr("公司")}</th><th>{tr("微信号")}</th><th /></tr>
               </thead>
               <tbody>
                 {missingWechat.slice(0, 40).map((person) => (
@@ -249,12 +250,12 @@ export default function Admin() {
           <table className="table">
             <thead>
               <tr>
-                <th>编号</th>
-                <th>姓名</th>
-                <th>届别</th>
-                <th>行业</th>
-                <th>需求</th>
-                <th>签到</th>
+                <th>{tr("编号")}</th>
+                <th>{tr("姓名")}</th>
+                <th>{tr("届别")}</th>
+                <th>{tr("行业")}</th>
+                <th>{tr("需求")}</th>
+                <th>{tr("签到")}</th>
                 <th />
               </tr>
             </thead>
@@ -408,10 +409,10 @@ export default function Admin() {
           ) : (
             <>
               <div className="grid grid-4" style={{ marginBottom: 16 }}>
-                <div className="stat"><div className="stat-value">{avg(feedback.map((f) => f.goalScore))}</div><div className="stat-label">目标达成 / 5</div></div>
-                <div className="stat"><div className="stat-value">{avg(feedback.map((f) => f.icebreakScore))}</div><div className="stat-label">破冰感 / 5</div></div>
-                <div className="stat"><div className="stat-value">{avg(feedback.map((f) => f.circleScore))}</div><div className="stat-label">交友圈 / 5</div></div>
-                <div className="stat"><div className="stat-value">{feedback.filter((f) => f.businessDeal !== 'no').length}</div><div className="stat-label">有商机线索</div></div>
+                <div className="stat"><div className="stat-value">{avg(feedback.map((f) => f.goalScore))}</div><div className="stat-label">{tr("目标达成 / 5")}</div></div>
+                <div className="stat"><div className="stat-value">{avg(feedback.map((f) => f.icebreakScore))}</div><div className="stat-label">{tr("破冰感 / 5")}</div></div>
+                <div className="stat"><div className="stat-value">{avg(feedback.map((f) => f.circleScore))}</div><div className="stat-label">{tr("交友圈 / 5")}</div></div>
+                <div className="stat"><div className="stat-value">{feedback.filter((f) => f.businessDeal !== 'no').length}</div><div className="stat-label">{tr("有商机线索")}</div></div>
               </div>
               <div className="list">
                 {feedback.slice(0, 5).map((item) => (
@@ -463,7 +464,7 @@ export default function Admin() {
           </div>
 
           <div className="manual-sponsor">
-            <div className="field-label">手动添加（企业微信里谈定的，不用等对方填表）</div>
+            <div className="field-label">{tr("手动添加（企业微信里谈定的，不用等对方填表）")}</div>
             <div className="manual-row">
               <input
                 className="input"
@@ -509,12 +510,12 @@ export default function Admin() {
           </div>
 
           {sponsors.length === 0 ? (
-            <div className="empty">还没有赞助意向。活动页右上角有「我要赞助」入口。</div>
+            <div className="empty">{tr("还没有赞助意向。活动页右上角有「我要赞助」入口。")}</div>
           ) : (
             <div className="table-wrap">
               <table className="table">
                 <thead>
-                  <tr><th>公司</th><th>金额</th><th>档位</th><th>联系人</th><th>状态</th><th>跟进备注</th></tr>
+                  <tr><th>{tr("公司")}</th><th>{tr("金额")}</th><th>{tr("档位")}</th><th>{tr("联系人")}</th><th>{tr("状态")}</th><th>{tr("跟进备注")}</th></tr>
                 </thead>
                 <tbody>
                   {sponsors.map((item) => (
@@ -524,7 +525,7 @@ export default function Admin() {
                           {item.logoUrl ? (
                             <img className="sponsor-thumb" src={item.logoUrl} alt="" loading="lazy" />
                           ) : (
-                            <span className="sponsor-thumb sponsor-thumb-empty">无图</span>
+                            <span className="sponsor-thumb sponsor-thumb-empty">{tr("无图")}</span>
                           )}
                           {item.company}
                         </span>
@@ -575,7 +576,7 @@ export default function Admin() {
           action={<span className="muted">{notifications.length} 条</span>}
         />
         {notifications.length === 0 ? (
-          <div className="empty">还没有通知。提交一次报名就会看到。</div>
+          <div className="empty">{tr("还没有通知。提交一次报名就会看到。")}</div>
         ) : (
           <div className="list">
             {notifications.slice(0, 8).map((item) => (

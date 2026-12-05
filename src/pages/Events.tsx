@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { tr } from '../i18n'
 import {
   addFeedback, addNotification, addSponsor, approveEvent,
   createEvent, proposeEvent, removeEvent, setEventPosterStyle, updateEventDetails, useApp,
@@ -143,7 +144,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
     <div className="stack">
       <Card className="pad">
         <SectionHead
-          title="活动中心"
+          title={tr("活动中心")}
           desc="往届回顾、报名入口、赞助都在这里。回顾内容含百度网盘原图与提取码。"
           action={
             <div className="btn-row">
@@ -197,7 +198,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
           </>
         ) : null}
 
-        <div className="event-section-title">往届回顾</div>
+        <div className="event-section-title">{tr("往届回顾")}</div>
         <div className="event-grid">
           {past.length === 0 ? <Empty text="还没有往届活动。" /> : null}
           {past.map((event) => (
@@ -451,7 +452,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
                     <input className="input" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
                   </label>
                   <label className="field">
-                    <span className="field-label">日期</span>
+                    <span className="field-label">{tr("日期")}</span>
                     <input className="input" type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} />
                   </label>
                   <label className="field">
@@ -497,13 +498,13 @@ export default function Events({ go }: { go: (id: string) => void }) {
       </Modal>
 
       {/* 发起活动 */}
-      <Modal open={proposeOpen} onClose={() => setProposeOpen(false)} title="发起一个活动">
+      <Modal open={proposeOpen} onClose={() => setProposeOpen(false)} title={tr("发起一个活动")}>
         {proposeDone ? (
           <div className="stack center">
             <div className="success-mark">✓</div>
             <h3>已提交给理事会</h3>
             <p className="muted small">通过后会自动出现在「即将到来」，并开启报名。</p>
-            <button className="btn btn-ghost" onClick={() => { setProposeOpen(false); setProposeDone(false) }}>关闭</button>
+            <button className="btn btn-ghost" onClick={() => { setProposeOpen(false); setProposeDone(false) }}>{tr("关闭")}</button>
           </div>
         ) : (
           <div className="stack">
@@ -515,7 +516,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
               <input className="input" data-testid="propose-title" value={proposeForm.title} onChange={(e) => setProposeForm({ ...proposeForm, title: e.target.value })} placeholder="例：半导体设备闭门沙龙" />
             </Field>
             <div className="form-grid">
-              <Field label="日期">
+              <Field label={tr("日期")}>
                 <input className="input" type="date" value={proposeForm.date} onChange={(e) => setProposeForm({ ...proposeForm, date: e.target.value })} />
               </Field>
               <Field label="形式">
@@ -537,7 +538,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
               <Field label="发起人">
                 <input className="input" value={proposeForm.hostName} onChange={(e) => setProposeForm({ ...proposeForm, hostName: e.target.value })} placeholder="姓名 + 届别" />
               </Field>
-              <Field label="联系方式">
+              <Field label={tr("联系方式")}>
                 <input className="input" value={proposeForm.hostContact} onChange={(e) => setProposeForm({ ...proposeForm, hostContact: e.target.value })} />
               </Field>
             </div>
@@ -613,7 +614,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
                 ))}
               </div>
             </div>
-            <Field label="公司 / 机构" required>
+            <Field label={tr("公司 / 机构")} required>
               <input className="input" data-testid="sponsor-company" value={sponsorForm.company} onChange={(e) => setSponsorForm({ ...sponsorForm, company: e.target.value })} />
             </Field>
             <Field label="联系人（微信 / 邮箱）">
@@ -643,7 +644,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
             <div className="success-mark">✓</div>
             <h3>谢谢你的反馈</h3>
             <p className="muted small">你的「可被帮助方式」会进入校友能力地图，其他校友可以直接找到你。</p>
-            <button className="btn btn-ghost" onClick={() => setReviewFor(null)}>关闭</button>
+            <button className="btn btn-ghost" onClick={() => setReviewFor(null)}>{tr("关闭")}</button>
           </div>
         ) : (
           <div className="stack">

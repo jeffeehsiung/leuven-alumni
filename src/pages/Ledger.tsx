@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { tr } from '../i18n'
 import { addLedgerEntry, removeLedgerEntry, useApp } from '../app/store'
 import { ledgerSummary } from '../app/selectors'
 import { LEDGER_CATEGORIES, type LedgerCategory } from '../domain/config'
@@ -61,18 +62,18 @@ export default function Ledger() {
         />
         <div className="form-grid form-grid-4">
           <label className="field">
-            <span className="field-label">日期</span>
+            <span className="field-label">{tr("日期")}</span>
             <input className="input" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
           </label>
           <label className="field">
-            <span className="field-label">类型</span>
+            <span className="field-label">{tr("类型")}</span>
             <select className="input" value={form.direction} onChange={(e) => setForm({ ...form, direction: e.target.value as 'income' | 'expense' })}>
               <option value="expense">支出</option>
               <option value="income">收入</option>
             </select>
           </label>
           <label className="field">
-            <span className="field-label">分类</span>
+            <span className="field-label">{tr("分类")}</span>
             <select className="input" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as LedgerCategory })}>
               {LEDGER_CATEGORIES.map((category) => (
                 <option key={category} value={category}>{category}</option>
@@ -86,11 +87,11 @@ export default function Ledger() {
         </div>
         <div className="form-grid">
           <label className="field">
-            <span className="field-label">备注</span>
+            <span className="field-label">{tr("备注")}</span>
             <input className="input" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="例：场地定金" />
           </label>
           <label className="field">
-            <span className="field-label">记录人</span>
+            <span className="field-label">{tr("记录人")}</span>
             <input className="input" value={form.createdBy} onChange={(e) => setForm({ ...form, createdBy: e.target.value })} placeholder="例：秦燕" />
           </label>
         </div>
@@ -107,7 +108,7 @@ export default function Ledger() {
           <div className="table-wrap">
             <table className="table">
               <thead>
-                <tr><th>日期</th><th>类型</th><th>分类</th><th>金额</th><th>备注</th><th>记录人</th><th /></tr>
+                <tr><th>{tr("日期")}</th><th>{tr("类型")}</th><th>{tr("分类")}</th><th>{tr("金额")}</th><th>{tr("备注")}</th><th>{tr("记录人")}</th><th /></tr>
               </thead>
               <tbody>
                 {ledger.map((entry) => (
@@ -118,7 +119,7 @@ export default function Ledger() {
                     <td className={entry.direction === 'income' ? 'ledger-in' : 'ledger-out'}>{money(entry.amount)}</td>
                     <td>{entry.note || '—'}</td>
                     <td>{entry.createdBy}</td>
-                    <td><button className="btn btn-sm btn-danger" onClick={() => removeLedgerEntry(entry.id)}>删除</button></td>
+                    <td><button className="btn btn-sm btn-danger" onClick={() => removeLedgerEntry(entry.id)}>{tr("删除")}</button></td>
                   </tr>
                 ))}
               </tbody>

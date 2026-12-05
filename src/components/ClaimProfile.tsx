@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { tr } from '../i18n'
 import { useApp, claimPerson } from '../app/store'
 import { INDUSTRIES, NEED_TYPES } from '../domain/config'
 import type { PersonRecord } from '../domain/models'
@@ -79,7 +80,7 @@ export default function ClaimProfile({
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="认领我的资料" wide>
+    <Modal open={open} onClose={onClose} title={tr("认领我的资料")} wide>
       {done ? (
         <div className="stack center">
           <div className="success-mark">✓</div>
@@ -110,7 +111,7 @@ export default function ClaimProfile({
               <button key={person.id} className="lookup-hit" onClick={() => pick(person)}>
                 <span className="lookup-name">
                   {person.name}
-                  {person.claimedAt ? <span className="tag tag-green" style={{ marginLeft: 8 }}>已认领</span> : null}
+                  {person.claimedAt ? <span className="tag tag-green" style={{ marginLeft: 8 }}>{tr("已认领")}</span> : null}
                 </span>
                 <span className="muted small">
                   {person.cohort || '—'} 届 · {person.company || person.industry}
@@ -126,39 +127,39 @@ export default function ClaimProfile({
             不是你？点下面的「换一个人」。
           </div>
 
-          <Field label="微信号" required hint="用来确认这行是你，不对外展示">
+          <Field label={tr("微信号")} required hint="用来确认这行是你，不对外展示">
             <input
               className="input"
               data-testid="claim-wechat"
               value={form.wechat}
               onChange={(event) => setForm({ ...form, wechat: event.target.value })}
-              placeholder="例如：zhangwei2012"
+              placeholder={tr("例如：zhangwei2012")}
             />
           </Field>
 
           <div className="form-grid">
-            <Field label="职位">
+            <Field label={tr("职位")}>
               <input className="input" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
             </Field>
-            <Field label="公司">
+            <Field label={tr("公司")}>
               <input className="input" value={form.company} onChange={(event) => setForm({ ...form, company: event.target.value })} />
             </Field>
           </div>
 
-          <Field label="行业">
+          <Field label={tr("行业")}>
             <select className="input" value={form.industry} onChange={(event) => setForm({ ...form, industry: event.target.value })}>
-              <option value="">请选择</option>
+              <option value="">{tr("请选择")}</option>
               {INDUSTRIES.map((industry) => (
                 <option key={industry} value={industry}>{industry}</option>
               ))}
             </select>
           </Field>
 
-          <Field label="关键词" hint="用顿号分隔，会出现在名帖墙和匹配理由里">
+          <Field label={tr("关键词")} hint="用顿号分隔，会出现在名帖墙和匹配理由里">
             <input className="input" value={form.keywords} onChange={(event) => setForm({ ...form, keywords: event.target.value })} />
           </Field>
 
-          <Field label="我现在想找什么">
+          <Field label={tr("我现在想找什么")}>
             <div className="chip-row">
               {NEED_TYPES.map((type) => (
                 <button
@@ -172,7 +173,7 @@ export default function ClaimProfile({
             </div>
           </Field>
 
-          <Field label="一句话说清需求">
+          <Field label={tr("一句话说清需求")}>
             <textarea
               className="input textarea"
               rows={2}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { tr, useI18n } from '../i18n'
 import { addNotification, addParticipant, useApp } from '../app/store'
 import { capacityInfo, confirmedParticipants } from '../app/selectors'
 import { rankByMatch } from '../domain/matching'
@@ -98,6 +99,7 @@ function loadDraft(): { form: FormState; restored: boolean } {
 }
 
 export default function Register({ go }: { go: (id: string) => void }) {
+  const { t, tv } = useI18n()
   const snapshot = useApp()
   const { participants } = snapshot
   const capacity = capacityInfo(snapshot)
@@ -314,7 +316,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
           </p>
           {matches.length > 0 ? (
             <div className="success-matches">
-              <div className="success-matches-title">现在就能认识的人</div>
+              <div className="success-matches-title">{tr("现在就能认识的人")}</div>
               {matches.map(({ person, match }) => (
                 <div className="success-match-row" key={person.id}>
                   <b>{person.name}</b>
@@ -333,14 +335,14 @@ export default function Register({ go }: { go: (id: string) => void }) {
     <div className="stack">
       <Card className="pad">
         <SectionHead
-          title="校友报名 / 现场登记"
-          desc="填得越具体，匹配越准。表单会自动保存草稿，随时可以中断再回来。"
+          title={t('校友报名 / 现场登记')}
+          desc={t('填得越具体，匹配越准。表单会自动保存草稿，随时可以中断再回来。')}
           action={null}
         />
 
         {snapshot.people.length > 0 ? (
           <div className="lookup">
-            <div className="field-label">已经在校友名录里？搜名字或届别，资料自动带出来</div>
+            <div className="field-label">{tr("已经在校友名录里？搜名字或届别，资料自动带出来")}</div>
             <input
               className="input"
               data-testid="reg-lookup"
@@ -368,7 +370,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
           </div>
         ) : null}
 
-        {restored ? <div className="notice">已恢复上次未提交的草稿，继续填即可。</div> : null}
+        {restored ? <div className="notice">{tr("已恢复上次未提交的草稿，继续填即可。")}</div> : null}
 
         <div className={'capacity-bar' + (capacity.full ? ' is-full' : '')}>
           <span>{capacity.full ? '名额已满' : '报名开放中'}</span>
@@ -380,58 +382,52 @@ export default function Register({ go }: { go: (id: string) => void }) {
         </div>
 
         <div className="form-grid">
-          <Field label="姓名" required>
-            <input className="input" value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="例如：张靖" data-testid="reg-name" />
+          <Field label={t('姓名')} required>
+            <input className="input" value={form.name} onChange={(e) => set('name', e.target.value)} placeholder={t('例如：张靖')} data-testid="reg-name" />
           </Field>
-          <Field label="届别" required hint="毕业年份，例如 2008">
-            <input className="input" value={form.cohort} onChange={(e) => set('cohort', e.target.value)} placeholder="2008" data-testid="reg-cohort" />
+          <Field label={t('届别')} required hint={t('毕业年份，例如 2008')}>
+            <input className="input" value={form.cohort} onChange={(e) => set('cohort', e.target.value)} placeholder={t('2008')} data-testid="reg-cohort" />
           </Field>
-          <Field label="专业 / 学院">
+          <Field label={t('专业 / 学院')}>
             <select className="input" value={form.program} onChange={(e) => set('program', e.target.value)}>
-              <option value="">请选择</option>
+              <option value="">{tr("请选择")}</option>
               {PROGRAM_HINTS.map((program) => (
-                <option key={program} value={program}>
-                  {program}
-                </option>
+                <option key={program} value={program}>{t(program)}</option>
               ))}
             </select>
           </Field>
-          <Field label="职位" hint="例：研发经理 / 创始人 / 副教授">
-            <input className="input" value={form.title} onChange={(e) => set('title', e.target.value)} placeholder="研发经理" />
+          <Field label={t('职位')} hint={t('例：研发经理 / 创始人 / 副教授')}>
+            <input className="input" value={form.title} onChange={(e) => set('title', e.target.value)} placeholder={t('研发经理')} />
           </Field>
-          <Field label="公司 / 机构">
-            <input className="input" value={form.company} onChange={(e) => set('company', e.target.value)} placeholder="例如：中芯国际" data-testid="reg-company" />
+          <Field label={t('公司 / 机构')}>
+            <input className="input" value={form.company} onChange={(e) => set('company', e.target.value)} placeholder={t('例如：中芯国际')} data-testid="reg-company" />
           </Field>
-          <Field label="公司阶段" required hint="决定「新创」标签与匹配逻辑">
+          <Field label={t('公司阶段')} required hint={t('决定「新创」标签与匹配逻辑')}>
             <select
               className="input"
               value={form.companyStage}
               onChange={(e) => set('companyStage', e.target.value as CompanyStage)}
             >
               {COMPANY_STAGES.map((stage) => (
-                <option key={stage} value={stage}>
-                  {stage}
-                </option>
+                <option key={stage} value={stage}>{t(stage)}</option>
               ))}
             </select>
           </Field>
-          <Field label="城市">
+          <Field label={t('城市')}>
             <input className="input" value={form.city} onChange={(e) => set('city', e.target.value)} />
           </Field>
-          <Field label="行业" required hint="选最贴近的一个，用于换桌与匹配">
+          <Field label={t('行业')} required hint={t('选最贴近的一个，用于换桌与匹配')}>
             <select className="input" data-testid="reg-industry" value={form.industry} onChange={(e) => set('industry', e.target.value)}>
-              <option value="">请选择</option>
+              <option value="">{tr("请选择")}</option>
               {INDUSTRIES.map((industry) => (
-                <option key={industry} value={industry}>
-                  {industry}
-                </option>
+                <option key={industry} value={industry}>{t(industry)}</option>
               ))}
             </select>
           </Field>
-          <Field label="关键词" hint="2–3 个，逗号分隔。例：光刻胶, 薄膜工艺">
-            <input className="input" value={form.keywords} onChange={(e) => set('keywords', e.target.value)} placeholder="光刻胶, 薄膜工艺" />
+          <Field label={t('关键词')} hint={t('2–3 个，逗号分隔。例：光刻胶, 薄膜工艺')}>
+            <input className="input" value={form.keywords} onChange={(e) => set('keywords', e.target.value)} placeholder={t('光刻胶, 薄膜工艺')} />
           </Field>
-          <Field label="随行儿童" hint="0 表示不带">
+          <Field label={t('随行儿童')} hint={t('0 表示不带')}>
             <input
               className="input"
               type="number"
@@ -462,13 +458,13 @@ export default function Register({ go }: { go: (id: string) => void }) {
               style={{ flex: 1, minWidth: 220 }}
               value={form.startupIdeaNote}
               onChange={(e) => set('startupIdeaNote', e.target.value)}
-              placeholder="一句话说清：做什么、缺什么"
+              placeholder={t('一句话说清：做什么、缺什么')}
             />
           ) : null}
         </div>
 
         {INTEREST_DIMENSIONS.map((dimension) => (
-          <Field key={dimension.key} label={dimension.label} hint="可多选，会直接进入名片与匹配">
+          <Field key={dimension.key} label={dimension.label} hint={t('可多选，会直接进入名片与匹配')}>
             <div className="chip-row">
               {dimension.tags.map((tag) => (
                 <button
@@ -478,15 +474,13 @@ export default function Register({ go }: { go: (id: string) => void }) {
                     'chip' + (form.interests[dimension.key].includes(tag) ? ' chip-on chip-on-' + dimension.tone : '')
                   }
                   onClick={() => toggleInterest(dimension.key, tag)}
-                >
-                  {tag}
-                </button>
+                >{t(tag)}</button>
               ))}
             </div>
           </Field>
         ))}
 
-        <Field label="需求类型" hint="可多选，会同步出现在需求墙">
+        <Field label={t('需求类型')} hint={t('可多选，会同步出现在需求墙')}>
           <div className="chip-row">
             {NEED_TYPES.map((type) => (
               <button
@@ -494,27 +488,25 @@ export default function Register({ go }: { go: (id: string) => void }) {
                 type="button"
                 className={'chip' + (form.needTypes.includes(type) ? ' chip-on' : '')}
                 onClick={() => set('needTypes', toggleIn(form.needTypes, type))}
-              >
-                {type}
-              </button>
+              >{t(type)}</button>
             ))}
           </div>
         </Field>
 
-        <Field label="一句话说清你要找什么" hint="越具体越容易被接住，例：找做 ADC 药物偶联的早期团队">
+        <Field label={t('一句话说清你要找什么')} hint={t('越具体越容易被接住，例：找做 ADC 药物偶联的早期团队')}>
           <textarea
             className="input textarea"
             rows={3}
             value={form.needText}
             onChange={(e) => set('needText', e.target.value)}
-            placeholder="我在找……"
+            placeholder={t('我在找……')}
           />
         </Field>
 
         <div className="contrib-box">
           <div className="contrib-title">
             如果我促成了一次商务合作，我愿意贡献什么
-            <span className="muted">（选填，但填了会被优先推荐）</span>
+            <span className="muted">{tr("（选填，但填了会被优先推荐）")}</span>
           </div>
           <div className="chip-row">
             {CONTRIB_TYPES.map((type) => (
@@ -523,20 +515,18 @@ export default function Register({ go }: { go: (id: string) => void }) {
                 type="button"
                 className={'chip' + (form.contribTypes.includes(type) ? ' chip-on-green' : '')}
                 onClick={() => set('contribTypes', toggleIn(form.contribTypes, type))}
-              >
-                {type}
-              </button>
+              >{t(type)}</button>
             ))}
           </div>
 
           <div className="form-grid" style={{ marginTop: 14 }}>
-            <Field label="贡献形式" hint="提前把边界说清楚，避免事后尴尬">
+            <Field label={t('贡献形式')} hint={t('提前把边界说清楚，避免事后尴尬')}>
               <select
                 className="input"
                 value={form.contribForm}
                 onChange={(e) => set('contribForm', e.target.value as ContribForm | '')}
               >
-                <option value="">暂不确定</option>
+                <option value="">{tr("暂不确定")}</option>
                 {CONTRIB_FORMS.map((form_) => (
                   <option key={form_} value={form_}>
                     {form_}
@@ -544,54 +534,52 @@ export default function Register({ go }: { go: (id: string) => void }) {
                 ))}
               </select>
             </Field>
-            <Field label="补充说明" hint="例：可以帮忙对接验证线，前提是技术指标对得上">
+            <Field label={t('补充说明')} hint={t('例：可以帮忙对接验证线，前提是技术指标对得上')}>
               <input
                 className="input"
                 value={form.contribNote}
                 onChange={(e) => set('contribNote', e.target.value)}
-                placeholder="具体能提供什么，有什么前提"
+                placeholder={t('具体能提供什么，有什么前提')}
               />
             </Field>
           </div>
         </div>
 
         <div className="form-grid">
-          <Field label="邮箱" required hint="报名确认会发到这里，不对外公开">
+          <Field label={t('邮箱')} required hint={t('报名确认会发到这里，不对外公开')}>
             <input
               className="input"
               type="email"
               data-testid="reg-email"
               value={form.email}
               onChange={(e) => set('email', e.target.value)}
-              placeholder="you@example.com"
+              placeholder={t('you@example.com')}
             />
           </Field>
-          <Field label="微信号" required hint="只用于和校友名录对上，不对外展示；微信里「我」页面可以看到">
+          <Field label={t('微信号')} required hint={t('只用于和校友名录对上，不对外展示；微信里「我」页面可以看到')}>
             <input
               className="input"
               data-testid="reg-wechat"
               value={form.wechat}
               onChange={(e) => set('wechat', e.target.value)}
-              placeholder="例如：zhangwei2012"
+              placeholder={t('例如：zhangwei2012')}
             />
           </Field>
-          <Field label="公开联系方式（选填）" hint="名片上展示，留微信/手机都行">
+          <Field label={t('公开联系方式（选填）')} hint={t('名片上展示，留微信/手机都行')}>
             <input className="input" value={form.contact} onChange={(e) => set('contact', e.target.value)} />
           </Field>
         </div>
 
-        <Field label="饮食禁忌">
+        <Field label={t('饮食禁忌')}>
           <select className="input" value={form.dietary} onChange={(e) => set('dietary', e.target.value)}>
             {DIETARY_HINTS.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
+              <option key={item} value={item}>{t(item)}</option>
             ))}
           </select>
         </Field>
 
         <div className="consent-box">
-          <div className="consent-title">信息展示授权（GDPR / 个人信息保护法要求）</div>
+          <div className="consent-title">{tr("信息展示授权（GDPR / 个人信息保护法要求）")}</div>
           <label className="check-row">
             <input type="checkbox" checked={form.publishIndustry} onChange={(e) => set('publishIndustry', e.target.checked)} />
             同意在名帖墙展示我的行业标签

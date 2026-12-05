@@ -32,6 +32,7 @@ export interface PosterEvent {
 }
 
 import { KU_LEUVEN } from './brand'
+import { translate } from '../i18n'
 
 export interface PosterStyle {
   readonly id: string
@@ -432,14 +433,19 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
   }
 
   // 日期（北京时间）
-  const weekday = (() => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(event.date)) return ''
-    const day = new Date(`${event.date}T12:00:00+08:00`).getUTCDay()
-    return ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][day] ?? ''
-  })()
+  const WEEKDAY_ZH = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+  const WEEKDAY_EN = ['Sun', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  const weekdayIndex = /^\d{4}-\d{2}-\d{2}$/.test(event.date)
+    ? new Date(`${event.date}T12:00:00+08:00`).getUTCDay()
+    : -1
+  const isEnglish = translate('报到') === 'Check-in'
   const [, month, day] = event.date.split('-')
   const dateLine =
-    month && day ? `${event.date.slice(0, 4)} 年 ${Number(month)} 月 ${Number(day)} 日${weekday ? ` · ${weekday}` : ''}` : event.date
+    month && day
+      ? isEnglish
+        ? `${new Date(`${event.date}T12:00:00+08:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Shanghai' })}${weekdayIndex >= 0 ? ` · ${WEEKDAY_EN[weekdayIndex]}` : ''}`
+        : `${event.date.slice(0, 4)} 年 ${Number(month)} 月 ${Number(day)} 日${weekdayIndex >= 0 ? ` · ${WEEKDAY_ZH[weekdayIndex]}` : ''}`
+      : event.date
 
   ctx.fillStyle = style.accent
   ctx.font = font(30, 700)
@@ -448,9 +454,9 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
 
   // 时间三连：报到 / 开始 / 结束
   const times: Array<[string, string]> = [
-    ['报到', event.checkInTime ?? ''],
-    ['开始', event.startTime ?? event.time ?? ''],
-    ['结束', event.endTime ?? ''],
+    [translate('报到'), event.checkInTime ?? ''],
+    [translate('开始'), event.startTime ?? event.time ?? ''],
+    [translate('结束'), event.endTime ?? ''],
   ].filter(([, value]) => Boolean(value)) as Array<[string, string]>
 
   cursor += 6
@@ -489,7 +495,7 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
     ctx.fillStyle = style.mutedInk
     ctx.font = font(22, 600)
     ctx.letterSpacing = '3px'
-    ctx.fillText('注意事项', pad, cursor)
+    ctx.fillText(translate('注意事项'), pad, cursor)
     ctx.letterSpacing = '0px'
     cursor += 34
     drawWrapped(event.notes, contentWidth, 36, 4, style.mutedInk, 26, 400)
@@ -500,7 +506,7 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
     ctx.fillStyle = style.mutedInk
     ctx.font = font(22, 600)
     ctx.letterSpacing = '3px'
-    ctx.fillText('着装', pad, cursor)
+    ctx.fillText(translate('着装要求'), pad, cursor)
     ctx.letterSpacing = '0px'
     cursor += 34
     drawWrapped(event.dressCode, contentWidth, 36, 2, style.mutedInk, 26, 400)
@@ -553,10 +559,10 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
 
     ctx.fillStyle = style.ink
     ctx.font = font(34, 700)
-    ctx.fillText('扫码报名', pad + qrSize + 44, qrY + 120)
+    ctx.fillText(translate('扫码报名'), pad + qrSize + 44, qrY + 120)
     ctx.fillStyle = style.mutedInk
     ctx.font = font(24, 500)
-    ctx.fillText('微信扫一扫，或长按识别', pad + qrSize + 44, qrY + 168)
+    ctx.fillText(translate('微信扫一扫，或长按识别'), pad + qrSize + 44, qrY + 168)
     const shortUrl = options.url.replace(/^https?:\/\//, '')
     ctx.font = font(20, 400)
     wrap(ctx, shortUrl, width - (pad + qrSize + 44) - pad, 2).forEach((line, index) => {
@@ -568,7 +574,7 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
   ctx.fillStyle = style.mutedInk
   ctx.font = font(22, 600)
   ctx.letterSpacing = '3px'
-  ctx.fillText('主办', pad, qrY - 120)
+  ctx.fillText(translate('活动方'), pad, qrY - 120)
   ctx.letterSpacing = '0px'
   ctx.fillStyle = style.ink
   ctx.font = font(30, 700)
@@ -579,6 +585,6 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
   ctx.font = `500 22px ${style.bodyFont}`
   ctx.fillText('KU Leuven Alumni', pad, height - 84)
   ctx.textAlign = 'right'
-  ctx.fillText(`微信公众号 · ${KU_LEUVEN.wechat}`, width - pad, height - 84)
+  ctx.fillText(`${isEnglish ? 'WeChat' : '微信公众号'} · ${KU_LEUVEN.wechat}`, width - pad, height - 84)
   ctx.textAlign = 'left'
 }

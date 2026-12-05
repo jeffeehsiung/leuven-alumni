@@ -4,6 +4,7 @@ import { resolveEventSlug } from './data/createRepository'
 import { apiBase, getPasscode, needsPasscode, setPasscode, verifyPasscode } from './data/auth'
 import { canAccess, setRole, useRole } from './app/roles'
 import { ROLES, ROLE_LABEL, type TabId } from './domain/config'
+import { setLang, useI18n, type Lang } from './i18n'
 import { Modal } from './ui'
 import Events from './pages/Events'
 import Dashboard from './pages/Dashboard'
@@ -39,6 +40,7 @@ function daysUntil(dateStr: string): number {
 }
 
 export default function App() {
+  const { t, lang } = useI18n()
   const [passOpen, setPassOpen] = useState(false)
   const [passInput, setPassInput] = useState('')
   const [passError, setPassError] = useState('')
@@ -113,20 +115,30 @@ export default function App() {
             <div className="brand-title">{state.settings.eventName}</div>
             <div className="brand-sub">
               {state.settings.eventDate} · {state.settings.venue}
-              {state.demo ? <span className="demo-flag">演示数据</span> : null}
-              {sandboxSlug ? <span className="demo-flag env-flag">预览环境 · 数据会清空</span> : null}
+              {state.demo ? <span className="demo-flag">{t('演示数据')}</span> : null}
+              {sandboxSlug ? <span className="demo-flag env-flag">{t('预览环境 · 数据会清空')}</span> : null}
             </div>
           </div>
         </div>
 
         <div className="topbar-right">
-          {sync === 'saving' ? <span className="sync-chip">保存中…</span> : null}
-          {sync === 'error' ? <span className="sync-chip sync-error">同步失败</span> : null}
+          {sync === 'saving' ? <span className="sync-chip">{t('保存中…')}</span> : null}
+          {sync === 'error' ? <span className="sync-chip sync-error">{t('同步失败')}</span> : null}
           {sync === 'conflict' ? (
-            <span className="sync-chip sync-error" title="别人刚改过数据，你的这次操作没有保存">
-              已被他人更新，请重试
+            <span className="sync-chip sync-error" title={t('别人刚改过数据，你的这次操作没有保存')}>
+              {t('已被他人更新，请重试')}
             </span>
           ) : null}
+          <select
+            className="role-select lang-select"
+            data-testid="lang-select"
+            value={lang}
+            onChange={(e) => setLang(e.target.value as Lang)}
+            title="Language / 语言"
+          >
+            <option value="zh">中文</option>
+            <option value="en">EN</option>
+          </select>
           <select
             className="role-select"
             data-testid="role-select"
@@ -143,17 +155,17 @@ export default function App() {
               setRole(next)
               setTab('home')
             }}
-            title="切换视角（演示用）"
+            title={t('切换视角（演示用）')}
           >
             {ROLES.map((item) => (
               <option key={item} value={item}>
-                视角：{ROLE_LABEL[item]}
+                {t('视角：' + ROLE_LABEL[item])}
               </option>
             ))}
           </select>
           <div className="countdown">
             <span className="countdown-num">{days >= 0 ? days : 0}</span>
-            <span className="countdown-label">天后开场</span>
+            <span className="countdown-label">{t('天后开场')}</span>
           </div>
         </div>
       </header>
@@ -168,7 +180,7 @@ export default function App() {
             onClick={() => go(item.id)}
           >
             <span className="tab-icon">{item.icon}</span>
-            {item.label}
+            {t(item.label)}
           </button>
         ))}
       </nav>
@@ -207,12 +219,11 @@ export default function App() {
           setPassOpen(false)
           setRole('member')
         }}
-        title="管理员口令"
+        title={t('管理员口令')}
       >
         <div className="stack">
           <p className="muted small">
-            演示版给管理者加了道门，避免任何人拿到链接就能改数据。
-            口令是公开的：<b>kuleuven</b>（正式上线时由校友会换掉）。
+            {t('演示版给管理者加了道门。口令是公开的：')}<b>kuleuven</b>{t('（正式上线时由校友会换掉）')}
           </p>
           <input
             className="input"
@@ -224,12 +235,12 @@ export default function App() {
               if (event.key !== 'Enter') return
               void submitPasscode()
             }}
-            placeholder="输入口令"
+            placeholder={t('输入口令')}
           />
           {passError ? <div className="notice notice-warn">{passError}</div> : null}
           <div className="btn-row">
             <button className="btn btn-primary" data-testid="admin-passcode-ok" onClick={() => void submitPasscode()}>
-              进入管理者视角
+              {t('进入管理者视角')}
             </button>
             <button
               className="btn btn-ghost"
@@ -238,7 +249,7 @@ export default function App() {
                 setRole('member')
               }}
             >
-              算了，以校友身份看看
+              {t('算了，以校友身份看看')}
             </button>
           </div>
         </div>

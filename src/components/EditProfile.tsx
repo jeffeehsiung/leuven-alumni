@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { tr } from '../i18n'
 import { useApp, updateProfile } from '../app/store'
 import {
   CONTRIB_FORMS,
@@ -71,7 +72,7 @@ export default function EditProfile({
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="编辑我的信息" wide>
+    <Modal open={open} onClose={onClose} title={tr("编辑我的信息")} wide>
       <div className="stack">
         <p className="muted small">
           改完立刻生效，名帖墙、匹配推荐和需求墙都会跟着更新。编号和报名状态不在这里改。
@@ -79,23 +80,23 @@ export default function EditProfile({
         </p>
 
         <div className="form-grid">
-          <Field label="职位">
+          <Field label={tr("职位")}>
             <input className="input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
           </Field>
-          <Field label="公司">
+          <Field label={tr("公司")}>
             <input className="input" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} />
           </Field>
         </div>
 
-        <Field label="微信号" hint="用于把你和校友名录对上，不对外展示">
+        <Field label={tr("微信号")} hint="用于把你和校友名录对上，不对外展示">
           <input className="input" value={form.wechat} onChange={(e) => setForm({ ...form, wechat: e.target.value })} />
         </Field>
 
-        <Field label="关键词" hint="用顿号或逗号分隔，会出现在名帖墙和匹配理由里">
+        <Field label={tr("关键词")} hint="用顿号或逗号分隔，会出现在名帖墙和匹配理由里">
           <input className="input" value={form.keywords} onChange={(e) => setForm({ ...form, keywords: e.target.value })} />
         </Field>
 
-        <Field label="我现在想找什么">
+        <Field label={tr("我现在想找什么")}>
           <div className="chip-row">
             {NEED_TYPES.map((type) => (
               <button
@@ -109,7 +110,7 @@ export default function EditProfile({
           </div>
         </Field>
 
-        <Field label="一句话说清需求">
+        <Field label={tr("一句话说清需求")}>
           <textarea
             className="input textarea"
             rows={2}
@@ -142,7 +143,7 @@ export default function EditProfile({
           </Field>
         ))}
 
-        <Field label="我能帮什么">
+        <Field label={tr("我能帮什么")}>
           <div className="chip-row">
             {CONTRIB_TYPES.map((type) => (
               <button
@@ -156,7 +157,7 @@ export default function EditProfile({
           </div>
         </Field>
 
-        <Field label="愿意投入的时间">
+        <Field label={tr("愿意投入的时间")}>
           <select
             className="input"
             value={form.contribForm}
