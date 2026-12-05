@@ -183,47 +183,13 @@ export default function Cards({ go }: { go?: (tab: string) => void }) {
           title={tr("电子名片")}
           desc={tr("报名信息自动生成名片。只有勾选了公开意愿的字段才会出现。")}
           action={
-            <div className="card-picker">
-              <button
-                className="btn btn-ghost btn-sm"
-                data-testid="card-picker-open"
-                onClick={() => setPickerOpen((value) => !value)}
-              >
-                {isSample ? tr('示例名片') : `${me.name} · ${me.code}`} ▾
-              </button>
-              {pickerOpen ? (
-                <div className="card-picker-pop">
-                  <input
-                    className="input"
-                    autoFocus
-                    data-testid="card-picker-search"
-                    placeholder={tr('搜名字 / 编号 / 公司')}
-                    value={q2}
-                    onChange={(e) => setQ2(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Escape') setPickerOpen(false)
-                      if (e.key === 'Enter' && pickerResults[0]) chooseMe(pickerResults[0].id)
-                    }}
-                  />
-                  <div className="card-picker-list">
-                    {pickerResults.length === 0 ? (
-                      <div className="muted small" style={{ padding: 8 }}>{tr('没找到这个人')}</div>
-                    ) : (
-                      pickerResults.map((person) => (
-                        <button
-                          key={person.id}
-                          className={'card-picker-item' + (person.id === me.id ? ' is-active' : '')}
-                          onClick={() => chooseMe(person.id)}
-                        >
-                          <span>{person.name}</span>
-                          <span className="muted small">{person.code} · {tr(person.industry)}</span>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </div>
-              ) : null}
-            </div>
+            <button
+              className="btn btn-ghost btn-sm"
+              data-testid="card-picker-open"
+              onClick={() => setPickerOpen(true)}
+            >
+              {isSample ? tr('示例名片') : `${me.name} · ${me.code}`} ▾
+            </button>
           }
         />
 
@@ -391,6 +357,43 @@ export default function Cards({ go }: { go?: (tab: string) => void }) {
       </Modal>
 
       <EditProfile key={me.id} open={editing} onClose={() => setEditing(false)} person={me} />
+
+
+      <Modal open={pickerOpen} onClose={() => setPickerOpen(false)} title={tr('选择名片')}>
+        <div className="stack">
+          <input
+            className="input"
+            autoFocus
+            data-testid="card-picker-search"
+            placeholder={tr('搜名字 / 编号 / 公司')}
+            value={q2}
+            onChange={(e) => setQ2(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && pickerResults[0]) chooseMe(pickerResults[0].id)
+            }}
+          />
+          <div className="picker-list">
+            {pickerResults.length === 0 ? (
+              <div className="empty">{tr('没找到这个人')}</div>
+            ) : (
+              pickerResults.map((person) => (
+                <button
+                  key={person.id}
+                  className={'picker-row' + (person.id === me.id ? ' is-active' : '')}
+                  data-testid="card-picker-item"
+                  onClick={() => chooseMe(person.id)}
+                >
+                  <span className="picker-row-name">{person.name}</span>
+                  <span className="picker-row-meta">
+                    {person.code} · {tr(person.industry)}
+                    {person.company ? ` · ${person.company}` : ''}
+                  </span>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+      </Modal>
 
       <Modal open={faceToFace !== null} onClose={() => setFaceToFace(null)} title={tr("面对面 · 把这块给对方看")}>
         {faceToFace ? <CardFace person={faceToFace} large /> : null}

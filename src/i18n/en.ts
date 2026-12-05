@@ -829,4 +829,5 @@ export const EN: Record<string, string> = {
   "未授权公开": "Not public",
   "复制联系方式": "Copy contact",
   "每行一个人，例如：\n张伟 2012 半导体 华虹\n李雷-2015-生物医药-某某资本\n12级 韩梅梅 微电子": "One person per line, e.g.:\nWei Zhang 2012 Semiconductors Huahong\nLei Li-2015-Biotech-Some Capital",
+  "选择名片": "Select a card",
 }
