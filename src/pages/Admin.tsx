@@ -13,7 +13,7 @@ import { download, participantsToCSV, suggestionsToCSV, todayStamp } from '../da
 import { Card, Field, SectionHead } from '../ui'
 
 export default function Admin() {
-  const { tv } = useI18n()
+  const { tv, lang } = useI18n()
   const state = useApp()
   const { settings, participants, needs, suggestions } = state
   const { feedback, sponsors, notifications } = state
@@ -299,7 +299,9 @@ export default function Admin() {
                 }}
               >
                 {pastEvents.map((item) => (
-                  <option key={item.id} value={item.id}>{item.title}（{item.date}）</option>
+                  <option key={item.id} value={item.id}>
+                    {lang === 'en' && item.titleEn ? item.titleEn : item.title}（{item.date}）
+                  </option>
                 ))}
               </select>
             </Field>
