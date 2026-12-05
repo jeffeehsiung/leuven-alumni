@@ -125,7 +125,7 @@ export class AppStore {
           }
           this.sync = 'conflict'
           this.notify()
-          window.setTimeout(() => {
+          setTimeout(() => {
             if (this.sync === 'conflict') {
               this.sync = 'idle'
               this.notify()
