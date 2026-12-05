@@ -88,6 +88,7 @@ npm run dev      # 本地开发，默认 http://localhost:5273
 npm run hooks:install  # 一次性：启用 .githooks（push 前自动跑 verify）
 npm run verify   # 类型 + 单测 + 导入器测试 + 构建
 npm run gen:canonical  # 改完英文译法后同步服务端映射
+npm run gen:types      # 改完 db/schema.sql 后重新生成 TS 类型
 npm run build    # 生产构建（不含测试），产物在 dist/
 npm test         # 127 个单元测试（vitest）
 npm run test:server  # 7 个导入器单测（node:test，不联网）

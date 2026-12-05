@@ -24,3 +24,5 @@ jobs:
         run: npm run test:server
       - name: 漏翻检查（英文模式不应出现中文）
         run: npm run check:i18n
+      - name: 类型与 schema 一致
+        run: npm run check:types

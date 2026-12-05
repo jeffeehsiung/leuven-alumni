@@ -6,63 +6,35 @@
  * 改需求时只改这一个文件，其余代码通过类型自动跟随。
  */
 
+import {
+  COMPANY_STAGE,
+  CONTRIB_FORM,
+  CONTRIB_TYPE,
+  INDUSTRY,
+  NEED_TYPE,
+  SUGGEST_CAT,
+  SUGGEST_STATUS,
+} from './dbTypes'
+
 /* ---------------- 行业 ---------------- */
 
-export const INDUSTRIES = [
-  '半导体/集成电路',
-  '生物医药/医疗',
-  '金融/投资',
-  '制造业/工业',
-  '信息技术/软件',
-  '人工智能/数据',
-  '能源/碳中和',
-  '咨询/法律',
-  '学术/科研',
-  '文化/传媒',
-  '教育/培训',
-  '其他',
-] as const
+export const INDUSTRIES = INDUSTRY
 
 export type Industry = (typeof INDUSTRIES)[number]
 
 /* ---------------- 需求 ---------------- */
 
-export const NEED_TYPES = [
-  '找合作',
-  '招人',
-  '找工作',
-  '找技术伙伴',
-  '找投资',
-  '找客户',
-  '拓展交友圈',
-  '其他',
-] as const
+export const NEED_TYPES = NEED_TYPE
 
 export type NeedType = (typeof NEED_TYPES)[number]
 
 /* ---------------- 贡献意愿 ---------------- */
 
-export const CONTRIB_TYPES = [
-  '行业资源引荐',
-  '客户 / 渠道对接',
-  '技术咨询',
-  '投融资资源',
-  '招聘岗位',
-  '场地 / 活动支持',
-  '媒体曝光',
-  '导师 / 经验分享',
-  '资金赞助',
-] as const
+export const CONTRIB_TYPES = CONTRIB_TYPE
 
 export type ContribType = (typeof CONTRIB_TYPES)[number]
 
-export const CONTRIB_FORMS = [
-  '无偿帮忙',
-  '介绍费 / 佣金',
-  '按项目付费',
-  '股权 / 合作分成',
-  '视情况再谈',
-] as const
+export const CONTRIB_FORMS = CONTRIB_FORM
 
 export type ContribForm = (typeof CONTRIB_FORMS)[number]
 
@@ -71,24 +43,15 @@ export const NO_CONTRIB_FORM = '' as const
 
 /* ---------------- 建议区 ---------------- */
 
-export const SUGGEST_CATS = [
-  '现场形式',
-  '社交链接',
-  '餐饮',
-  '亲子',
-  '组织与志愿者',
-  '宣传与报名',
-  '其他',
-] as const
+export const SUGGEST_CATS = SUGGEST_CAT
 
 export type SuggestCat = (typeof SUGGEST_CATS)[number]
 
-export const SUGGEST_STATUSES = ['待处理', '计划中', '已采纳', '暂不采纳'] as const
+export const SUGGEST_STATUSES = SUGGEST_STATUS
+/** 兼容旧命名 */
+export { SUGGEST_STATUS }
 
 export type SuggestStatus = (typeof SUGGEST_STATUSES)[number]
-
-/** 兼容旧命名 */
-export const SUGGEST_STATUS = SUGGEST_STATUSES
 
 /* ---------------- 视觉标签色 ---------------- */
 
@@ -217,17 +180,7 @@ export const DEFAULT_EVENT = {
 
 /* ---------------- 电子名片 ---------------- */
 
-export const COMPANY_STAGES = [
-  '大型企业',
-  '中小企业',
-  '初创公司',
-  '自己创业',
-  '投资机构',
-  '高校 / 科研',
-  '政府 / 非营利',
-  '自由职业',
-  '学生',
-] as const
+export const COMPANY_STAGES = COMPANY_STAGE
 
 export type CompanyStage = (typeof COMPANY_STAGES)[number]
 
