@@ -308,6 +308,20 @@ export class AppStore {
       hostName: input.hostName.trim() || '匿名校友',
       hostContact: input.hostContact.trim(),
     posterStyle: '',
+
+    theme: '',
+
+    greeting: '',
+
+    checkInTime: '',
+
+    startTime: '',
+
+    endTime: '',
+
+    dressCode: '',
+
+    notes: '',
     }
     this.commit({ ...this.snapshot, events: [...this.snapshot.events, event] })
     return event
@@ -337,7 +351,14 @@ export class AppStore {
       kind: input.kind,
       hostName: input.hostName.trim() || '校友会',
       hostContact: input.hostContact.trim(),
-    posterStyle: '',
+      theme: '',
+      greeting: '',
+      checkInTime: '',
+      startTime: '',
+      endTime: '',
+      dressCode: '',
+      notes: '',
+      posterStyle: '',
     }
     this.commit({ ...this.snapshot, events: [...this.snapshot.events, event] })
     return event
@@ -525,6 +546,22 @@ export class AppStore {
     // 名录里的同一人也跟着更新，下次报名能带出最新资料
     const next = this.withPersonRecord({ ...this.snapshot, participants, needs: [...rebuilt, ...others] }, updated)
     this.commit(next)
+  }
+
+  /** 更新活动详情（海报上要展示的那些字段） */
+  updateEventDetails(
+    id: string,
+    patch: Partial<
+      Pick<
+        EventItem,
+        'theme' | 'greeting' | 'checkInTime' | 'startTime' | 'endTime' | 'dressCode' | 'notes' | 'venue' | 'hostName'
+      >
+    >,
+  ): void {
+    const events = this.snapshot.events.map((event) =>
+      event.id === id ? { ...event, ...patch } : event,
+    )
+    this.commit({ ...this.snapshot, events })
   }
 
   /** 记住某场活动选定的海报风格 */
@@ -832,6 +869,8 @@ export const createEvent = (input: Parameters<AppStore['createEvent']>[0]): Even
   store.createEvent(input)
 export const setEventPosterStyle = (id: string, styleId: string): void =>
   store.setEventPosterStyle(id, styleId)
+export const updateEventDetails = (id: string, patch: Parameters<AppStore['updateEventDetails']>[1]): void =>
+  store.updateEventDetails(id, patch)
 export const importRoster = (entries: Parameters<AppStore['importRoster']>[0]) =>
   store.importRoster(entries)
 export const updateProfile = (id: string, patch: Parameters<AppStore['updateProfile']>[1]): void =>

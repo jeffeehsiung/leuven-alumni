@@ -60,6 +60,13 @@ function normalizeEvent(raw: unknown): AppSnapshot['events'][number] | null {
   return {
     ...(raw as unknown as AppSnapshot['events'][number]),
     posterStyle: typeof raw.posterStyle === 'string' ? raw.posterStyle : '',
+    theme: typeof raw.theme === 'string' ? raw.theme : '',
+    greeting: typeof raw.greeting === 'string' ? raw.greeting : '',
+    checkInTime: typeof raw.checkInTime === 'string' ? raw.checkInTime : '',
+    startTime: typeof raw.startTime === 'string' ? raw.startTime : '',
+    endTime: typeof raw.endTime === 'string' ? raw.endTime : '',
+    dressCode: typeof raw.dressCode === 'string' ? raw.dressCode : '',
+    notes: typeof raw.notes === 'string' ? raw.notes : '',
   }
 }
 

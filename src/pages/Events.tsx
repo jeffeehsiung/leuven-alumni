@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import {
   addFeedback, addNotification, addSponsor, approveEvent,
-  createEvent, proposeEvent, removeEvent, setEventPosterStyle, useApp,
+  createEvent, proposeEvent, removeEvent, setEventPosterStyle, updateEventDetails, useApp,
 } from '../app/store'
 import { parseEventText, type ParsedEvent } from '../domain/importEvent'
 import { recognizeImage } from '../data/ocr'
@@ -270,6 +270,14 @@ export default function Events({ go }: { go: (id: string) => void }) {
         onStyleChange={(styleId) => {
           if (posterFor) setEventPosterStyle(posterFor.id, styleId)
         }}
+        onDetailsChange={(patch) => {
+          if (!posterFor) return
+          const { host, ...rest } = patch
+          updateEventDetails(posterFor.id, {
+            ...rest,
+            ...(host !== undefined ? { hostName: host } : {}),
+          })
+        }}
         event={{
           slug: posterFor?.slug ?? '',
           title: posterFor?.title ?? '',
@@ -278,6 +286,13 @@ export default function Events({ go }: { go: (id: string) => void }) {
           kind: posterFor?.kind ?? '',
           host: posterFor?.hostName ?? '',
           summary: posterFor?.summary ?? '',
+          theme: posterFor?.theme ?? '',
+          greeting: posterFor?.greeting ?? '',
+          checkInTime: posterFor?.checkInTime ?? '',
+          startTime: posterFor?.startTime ?? '',
+          endTime: posterFor?.endTime ?? '',
+          dressCode: posterFor?.dressCode ?? '',
+          notes: posterFor?.notes ?? '',
         }}
       />
 

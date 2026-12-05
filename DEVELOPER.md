@@ -243,6 +243,26 @@ src/components/PosterStudio.tsx  弹窗：切风格、下载、复制链接
 如果以后要加风格，建议先按它的原则设计（少色、大留白、一个强调色），
 再落成一个 style 对象，而不是引入运行时依赖。
 
+### 海报上有什么
+
+| 字段 | 来源 | 说明 |
+|---|---|---|
+| 招呼语 | `event.greeting` | Welcome to join our annual gathering |
+| 活动名称 | `event.title` | 自动换行、按长度降字号 |
+| 活动主题 | `event.theme` | 标题下的一行 |
+| 日期 | `event.date` | 自动补「周几」，按北京时间 |
+| 报到 / 开始 / 结束 | `checkInTime` `startTime` `endTime` | 三格时间条 |
+| 详细地点 | `event.venue` | 最多两行 |
+| 注意事项 | `event.notes` | 最多四行 |
+| 着装 | `event.dressCode` | 一行 |
+| 主办方 | `event.hostName` | 支持华东/华南/北京等不同分会 |
+| 二维码 | 自动生成 | 指向 `?event=<slug>` |
+| 赞助商 Logo | 已确认/已打款的赞助商 | 右上角，最多 4 个 |
+
+尺寸 1080×1600（2:3），比 A4 略窄，微信朋友圈和打印都合适。
+
+这些字段在「生成海报 → 补充信息」里改，改完自动存到活动上，下次打开还在。
+
 ### 风格怎么分配
 
 两种模式，优先手动：

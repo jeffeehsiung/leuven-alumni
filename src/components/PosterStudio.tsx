@@ -5,7 +5,18 @@ import { Modal } from '../ui'
 interface Props {
   readonly open: boolean
   readonly onClose: () => void
-  readonly event: PosterEvent & { readonly slug: string }
+  readonly event: PosterEvent & {
+    readonly slug: string
+    readonly theme?: string
+    readonly greeting?: string
+    readonly checkInTime?: string
+    readonly startTime?: string
+    readonly endTime?: string
+    readonly dressCode?: string
+    readonly notes?: string
+  }
+  /** 保存海报补充信息（主题/招呼语/时刻/着装/注意事项） */
+  readonly onDetailsChange: (patch: Record<string, string>) => void
   /** 已确认 / 已打款的赞助商（Logo 会印在海报上） */
   readonly sponsors: ReadonlyArray<{ readonly name: string; readonly logoUrl: string }>
   /** 该活动已保存的风格；空字符串表示还没选过 */
@@ -26,7 +37,13 @@ const loadLogo = (url: string): Promise<HTMLImageElement | null> =>
     setTimeout(() => resolve(null), 4000)
   })
 
-export default function PosterStudio({ open, onClose, event, sponsors, savedStyleId, onStyleChange }: Props) {
+export default function PosterStudio({
+  open, onClose, event, sponsors, savedStyleId, onStyleChange, onDetailsChange,
+}: Props) {
+  const [details, setDetails] = useState({
+    greeting: '', theme: '', checkInTime: '', startTime: '', endTime: '', dressCode: '', notes: '', host: '',
+  })
+  const [showDetails, setShowDetails] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   // 没选过就按活动稳定分配：同一场活动每次打开都是同一个风格
   const seed = event.slug || event.title
@@ -34,6 +51,21 @@ export default function PosterStudio({ open, onClose, event, sponsors, savedStyl
   const activeStyleId = styleId || savedStyleId || autoStyleFor(seed)
   const [ready, setReady] = useState(false)
   const [copied, setCopied] = useState(false)
+
+  // 打开时用活动里已存的值初始化表单
+  useEffect(() => {
+    if (!open) return
+    setDetails({
+      greeting: event.greeting ?? '',
+      theme: event.theme ?? '',
+      checkInTime: event.checkInTime ?? '',
+      startTime: event.startTime ?? '',
+      endTime: event.endTime ?? '',
+      dressCode: event.dressCode ?? '',
+      notes: event.notes ?? '',
+      host: event.host ?? '',
+    })
+  }, [open, event.greeting, event.theme, event.checkInTime, event.startTime, event.endTime, event.dressCode, event.notes, event.host])
 
   const url = typeof window === 'undefined'
     ? ''
@@ -64,7 +96,18 @@ export default function PosterStudio({ open, onClose, event, sponsors, savedStyl
 
       if (cancelled) return
       renderPoster(canvas, {
-        event: { ...event, sponsors: loaded },
+        event: {
+          ...event,
+          greeting: details.greeting,
+          theme: details.theme,
+          checkInTime: details.checkInTime,
+          startTime: details.startTime,
+          endTime: details.endTime,
+          dressCode: details.dressCode,
+          notes: details.notes,
+          host: details.host || event.host,
+          sponsors: loaded,
+        },
         url,
         style: getPosterStyle(activeStyleId),
         qr,
@@ -76,7 +119,7 @@ export default function PosterStudio({ open, onClose, event, sponsors, savedStyl
     return () => {
       cancelled = true
     }
-  }, [open, activeStyleId, event, url, sponsors])
+  }, [open, activeStyleId, event, url, sponsors, details])
 
   const download = () => {
     const canvas = canvasRef.current
@@ -127,6 +170,87 @@ export default function PosterStudio({ open, onClose, event, sponsors, savedStyl
             </button>
           </div>
 
+          <button
+            className="btn btn-ghost btn-sm"
+            onClick={() => setShowDetails((value) => !value)}
+          >
+            {showDetails ? '收起补充信息 ▴' : '补充信息（主题 / 时刻 / 着装 / 注意事项）▾'}
+          </button>
+
+          {showDetails ? (
+            <div className="poster-details">
+              <label className="field">
+                <span className="field-label">招呼语</span>
+                <input
+                  className="input"
+                  value={details.greeting}
+                  onChange={(e) => setDetails({ ...details, greeting: e.target.value })}
+                  onBlur={() => onDetailsChange({ greeting: details.greeting })}
+                  placeholder="Welcome to join our annual gathering"
+                />
+              </label>
+              <label className="field">
+                <span className="field-label">活动主题</span>
+                <input
+                  className="input"
+                  value={details.theme}
+                  onChange={(e) => setDetails({ ...details, theme: e.target.value })}
+                  onBlur={() => onDetailsChange({ theme: details.theme })}
+                  placeholder="把「听报告」换成「认识人」"
+                />
+              </label>
+              <div className="poster-times">
+                {([
+                  ['checkInTime', '报到'],
+                  ['startTime', '开始'],
+                  ['endTime', '结束'],
+                ] as const).map(([key, label]) => (
+                  <label className="field" key={key}>
+                    <span className="field-label">{label}</span>
+                    <input
+                      className="input"
+                      value={details[key]}
+                      onChange={(e) => setDetails({ ...details, [key]: e.target.value })}
+                      onBlur={() => onDetailsChange({ [key]: details[key] })}
+                      placeholder="18:30"
+                    />
+                  </label>
+                ))}
+              </div>
+              <label className="field">
+                <span className="field-label">着装要求</span>
+                <input
+                  className="input"
+                  value={details.dressCode}
+                  onChange={(e) => setDetails({ ...details, dressCode: e.target.value })}
+                  onBlur={() => onDetailsChange({ dressCode: details.dressCode })}
+                  placeholder="Smart casual"
+                />
+              </label>
+              <label className="field">
+                <span className="field-label">注意事项</span>
+                <textarea
+                  className="input textarea"
+                  rows={3}
+                  value={details.notes}
+                  onChange={(e) => setDetails({ ...details, notes: e.target.value })}
+                  onBlur={() => onDetailsChange({ notes: details.notes })}
+                  placeholder="名额 160 人，报满即止。活动全程有摄影，报名即视为同意使用照片。"
+                />
+              </label>
+              <label className="field">
+                <span className="field-label">活动方</span>
+                <input
+                  className="input"
+                  value={details.host}
+                  onChange={(e) => setDetails({ ...details, host: e.target.value })}
+                  onBlur={() => onDetailsChange({ host: details.host })}
+                  placeholder="鲁汶大学华东校友会 / 华南 / 北京…"
+                />
+              </label>
+            </div>
+          ) : null}
+
           <div className="poster-url">
             <span className="muted small">二维码指向</span>
             <code>{url.replace(/^https?:\/\//, '')}</code>
@@ -134,7 +258,7 @@ export default function PosterStudio({ open, onClose, event, sponsors, savedStyl
 
           <div className="btn-row">
             <button className="btn btn-primary" onClick={download} disabled={!ready}>
-              下载 PNG（1080×1440）
+              下载 PNG（1080×1600）
             </button>
             <button
               className="btn btn-ghost"

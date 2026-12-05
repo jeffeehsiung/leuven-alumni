@@ -82,6 +82,20 @@ export const EVENTS: readonly EventItem[] = [
     hostName: '校友会理事会',
     hostContact: 'president@kuleuven.sh',
   posterStyle: '',
+
+  theme: '',
+
+  greeting: '',
+
+  checkInTime: '',
+
+  startTime: '',
+
+  endTime: '',
+
+  dressCode: '',
+
+  notes: '',
   },
   {
     id: 'ev-2026',
@@ -96,6 +110,20 @@ export const EVENTS: readonly EventItem[] = [
     hostName: '校友会理事会',
     hostContact: 'president@kuleuven.sh',
     posterStyle: '',
+
+    theme: '',
+
+    greeting: '',
+
+    checkInTime: '',
+
+    startTime: '',
+
+    endTime: '',
+
+    dressCode: '',
+
+    notes: '',
     recap: {
       text: '今年第一次把轮番演讲砍成 8 段 3 分钟闪电分享，台下反馈明显更活跃。需求墙收到 41 张便利贴，其中 23 条在现场被接走。会后 3 个月，有 6 组校友建立了实质合作（半导体设备 2 组、生物医药 3 组、出海合规 1 组）。',
       netdiskUrl: 'https://pan.baidu.com/s/1kul2026demo',
@@ -117,6 +145,20 @@ export const EVENTS: readonly EventItem[] = [
     hostName: '校友会理事会',
     hostContact: 'president@kuleuven.sh',
     posterStyle: '',
+
+    theme: '',
+
+    greeting: '',
+
+    checkInTime: '',
+
+    startTime: '',
+
+    endTime: '',
+
+    dressCode: '',
+
+    notes: '',
     recap: {
       text: '首次尝试按行业分桌，半导体与生物医药各 3 桌。会后两个行业小群保留至今，每月一次线上分享。这次也暴露了问题：签到排队超过 20 分钟，第二年改成了预生成名帖。',
       netdiskUrl: 'https://pan.baidu.com/s/1kul2025demo',
@@ -141,6 +183,20 @@ export const PROPOSED_EVENT: EventItem = {
   hostName: '郑凯文 11 级',
   hostContact: 'zheng_kw_demo',
 posterStyle: '',
+
+theme: '',
+
+greeting: '',
+
+checkInTime: '',
+
+startTime: '',
+
+endTime: '',
+
+dressCode: '',
+
+notes: '',
 }
 
 const HOUR_MS = 3600_000

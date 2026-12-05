@@ -17,6 +17,16 @@ export interface PosterEvent {
   readonly host: string
   readonly time?: string
   readonly summary?: string
+  /** 活动主题，标题下的一行 */
+  readonly theme?: string
+  /** 招呼语，例如 Welcome to join our annual gathering */
+  readonly greeting?: string
+  /** 报到 / 开始 / 结束（北京时间，HH:mm） */
+  readonly checkInTime?: string
+  readonly startTime?: string
+  readonly endTime?: string
+  readonly dressCode?: string
+  readonly notes?: string
   /** 已确认/已打款的赞助商，logo 加载失败时 image 为 null，退化成文字 */
   readonly sponsors?: ReadonlyArray<{ name: string; image: HTMLImageElement | null }>
 }
@@ -345,7 +355,7 @@ export interface RenderOptions {
 /** 时间 O(W·H)，空间 O(1)（画在调用方给的 canvas 上） */
 export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions): void {
   const width = options.width ?? 1080
-  const height = options.height ?? 1440
+  const height = options.height ?? 1600
   canvas.width = width
   canvas.height = height
   const ctx = canvas.getContext('2d')
@@ -358,67 +368,145 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
 
   const pad = style.layout?.pad ?? 96
   const contentWidth = width - pad * 2
-  const titleTop = style.layout?.top ?? 340
+  let cursor = style.layout?.top ?? 250
 
-  // 顶部小标（有页头色块的风格不需要，色块里已经写了）
-  if (!style.layout) {
-    ctx.fillStyle = style.accent
-    ctx.font = `600 24px ${style.bodyFont}`
-    ctx.letterSpacing = '6px'
-    ctx.fillText('KUL · ALUMNI', pad, 190)
-    ctx.letterSpacing = '0px'
-  }
+  const font = (size: number, weight: number, family = style.bodyFont) =>
+    `${weight} ${size}px ${family}`
 
-  // 标题：长标题自动降字号
-  const title = event.title.trim() || '活动'
-  let titleSize = title.length > 18 ? 72 : title.length > 10 ? 88 : 104
-  let titleLines: string[] = []
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    ctx.font = `${style.titleWeight ?? 800} ${titleSize}px ${style.displayFont}`
-    titleLines = wrap(ctx, title, contentWidth, 3)
-    const tooWide = titleLines.some((line) => ctx.measureText(line).width > contentWidth)
-    if (!tooWide) break
-    titleSize -= 12
-  }
-  ctx.fillStyle = style.ink
-  ctx.font = `${style.titleWeight ?? 800} ${titleSize}px ${style.displayFont}`
-  titleLines.forEach((line, index) => {
-    ctx.fillText(line, pad, titleTop + index * (titleSize * 1.12))
-  })
-
-  const afterTitle = titleTop + titleLines.length * (titleSize * 1.12) + 40
-
-  // 元信息
-  ctx.fillStyle = style.accent
-  ctx.font = `700 40px ${style.bodyFont}`
-  const dateText = [formatDate(event.date), event.time].filter(Boolean).join(' · ')
-  ctx.fillText(dateText, pad, afterTitle + 30)
-
-  ctx.fillStyle = style.ink
-  ctx.font = `500 34px ${style.bodyFont}`
-  const venueLines = wrap(ctx, event.venue || '地点待定', contentWidth, 2)
-  venueLines.forEach((line, index) => {
-    ctx.fillText(line, pad, afterTitle + 90 + index * 46)
-  })
-
-  if (event.kind) {
-    ctx.fillStyle = style.mutedInk
-    ctx.font = `500 28px ${style.bodyFont}`
-    ctx.fillText(event.kind, pad, afterTitle + 90 + venueLines.length * 46 + 24)
-  }
-
-  // 一句话简介：填在空白区，避免短文案时海报中间太空
-  if (event.summary) {
-    ctx.fillStyle = style.mutedInk
-    ctx.font = `400 30px ${style.bodyFont}`
-    const summaryLines = wrap(ctx, event.summary, contentWidth, 4)
-    summaryLines.forEach((line, index) => {
-      ctx.fillText(line, pad, afterTitle + 210 + index * 46)
+  const drawWrapped = (
+    text: string,
+    maxWidth: number,
+    lineHeight: number,
+    maxLines: number,
+    color: string,
+    size: number,
+    weight = 400,
+    family = style.bodyFont,
+  ) => {
+    if (!text) return 0
+    ctx.fillStyle = color
+    ctx.font = font(size, weight, family)
+    const lines = wrap(ctx, text, maxWidth, maxLines)
+    lines.forEach((line, index) => {
+      ctx.fillText(line, pad, cursor + index * lineHeight)
     })
+    const used = lines.length * lineHeight
+    cursor += used
+    return used
   }
 
-  // 赞助商 Logo：统一放在右上角。
-  // 放在正文中间会跟简介打架（简介长短不定），右上角永远有空位。
+  // 招呼语
+  if (event.greeting) {
+    ctx.fillStyle = style.accent
+    ctx.font = font(26, 600)
+    ctx.letterSpacing = '2px'
+    const greetingLines = wrap(ctx, event.greeting, contentWidth, 2)
+    greetingLines.forEach((line, index) => {
+      ctx.fillText(line, pad, cursor + index * 36)
+    })
+    ctx.letterSpacing = '0px'
+    cursor += greetingLines.length * 36 + 64
+  }
+
+  // 活动名称
+  const title = event.title.trim() || '活动'
+  let titleSize = title.length > 20 ? 64 : title.length > 12 ? 78 : 92
+  let titleLines: string[] = []
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    ctx.font = font(titleSize, style.titleWeight ?? 800, style.displayFont)
+    titleLines = wrap(ctx, title, contentWidth, 3)
+    if (titleLines.every((line) => ctx.measureText(line).width <= contentWidth)) break
+    titleSize -= 8
+  }
+  ctx.fillStyle = style.ink
+  ctx.font = font(titleSize, style.titleWeight ?? 800, style.displayFont)
+  titleLines.forEach((line, index) => {
+    ctx.fillText(line, pad, cursor + titleSize * 0.86 + index * (titleSize * 1.14))
+  })
+  cursor += titleLines.length * (titleSize * 1.14) + 34
+
+  // 活动主题
+  if (event.theme) {
+    drawWrapped(event.theme, contentWidth, 46, 2, style.mutedInk, 34, 500)
+    cursor += 26
+  }
+
+  // 日期（北京时间）
+  const weekday = (() => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(event.date)) return ''
+    const day = new Date(`${event.date}T12:00:00+08:00`).getUTCDay()
+    return ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][day] ?? ''
+  })()
+  const [, month, day] = event.date.split('-')
+  const dateLine =
+    month && day ? `${event.date.slice(0, 4)} 年 ${Number(month)} 月 ${Number(day)} 日${weekday ? ` · ${weekday}` : ''}` : event.date
+
+  ctx.fillStyle = style.accent
+  ctx.font = font(30, 700)
+  ctx.fillText(dateLine, pad, cursor)
+  cursor += 46
+
+  // 时间三连：报到 / 开始 / 结束
+  const times: Array<[string, string]> = [
+    ['报到', event.checkInTime ?? ''],
+    ['开始', event.startTime ?? event.time ?? ''],
+    ['结束', event.endTime ?? ''],
+  ].filter(([, value]) => Boolean(value)) as Array<[string, string]>
+
+  cursor += 6
+  if (times.length > 0) {
+    const boxWidth = contentWidth
+    const cell = boxWidth / times.length
+    const boxTop = cursor
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'
+    ctx.beginPath()
+    ctx.roundRect(pad, boxTop, boxWidth, 118, 18)
+    ctx.fill()
+    times.forEach(([label, value], index) => {
+      const x = pad + cell * index + 34
+      ctx.fillStyle = style.mutedInk
+      ctx.font = font(22, 600)
+      ctx.letterSpacing = '3px'
+      ctx.fillText(label, x, boxTop + 44)
+      ctx.letterSpacing = '0px'
+      ctx.fillStyle = style.ink
+      ctx.font = font(44, 700)
+      ctx.fillText(value, x, boxTop + 92)
+    })
+    cursor = boxTop + 118 + 34
+  }
+
+
+  // 地点
+  if (event.venue) {
+    cursor += 10
+    drawWrapped(event.venue, contentWidth, 40, 2, style.ink, 30, 500)
+  }
+
+  // 注意事项 + 着装
+  if (event.notes) {
+    cursor += 14
+    ctx.fillStyle = style.mutedInk
+    ctx.font = font(22, 600)
+    ctx.letterSpacing = '3px'
+    ctx.fillText('注意事项', pad, cursor)
+    ctx.letterSpacing = '0px'
+    cursor += 34
+    drawWrapped(event.notes, contentWidth, 36, 4, style.mutedInk, 26, 400)
+  }
+
+  if (event.dressCode) {
+    cursor += 12
+    ctx.fillStyle = style.mutedInk
+    ctx.font = font(22, 600)
+    ctx.letterSpacing = '3px'
+    ctx.fillText('着装', pad, cursor)
+    ctx.letterSpacing = '0px'
+    cursor += 34
+    drawWrapped(event.dressCode, contentWidth, 36, 2, style.mutedInk, 26, 400)
+  }
+
+  // 赞助商 Logo：右上角
   const sponsors = event.sponsors ?? []
   if (sponsors.length > 0) {
     const inBand = Boolean(style.layout)
@@ -428,13 +516,11 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
     const totalWidth = list.length * logoBox + (list.length - 1) * gap
     let cursorX = width - pad - totalWidth
     const boxY = inBand ? 104 : 96
-
     for (const sponsor of list) {
       ctx.fillStyle = 'rgba(255,255,255,0.94)'
       ctx.beginPath()
       ctx.roundRect(cursorX, boxY, logoBox, logoBox, 14)
       ctx.fill()
-
       if (sponsor.image) {
         const inset = 12
         ctx.save()
@@ -455,38 +541,43 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
     }
   }
 
-  // 二维码区
+  // 主办方 + 二维码（固定在底部）
   const qrSize = 300
-  const qrY = height - 300 - qrSize / 2
+  const qrY = height - 300 - 150
   if (qr) {
-    const bg = style.qrInverted ? '#ffffff' : 'rgba(255,255,255,0.92)'
-    ctx.fillStyle = bg
+    ctx.fillStyle = 'rgba(255,255,255,0.94)'
     ctx.beginPath()
     ctx.roundRect(pad - 18, qrY - 18, qrSize + 36, qrSize + 36, 24)
     ctx.fill()
     ctx.drawImage(qr, pad, qrY, qrSize, qrSize)
 
     ctx.fillStyle = style.ink
-    ctx.font = `700 34px ${style.bodyFont}`
+    ctx.font = font(34, 700)
     ctx.fillText('扫码报名', pad + qrSize + 44, qrY + 120)
-
     ctx.fillStyle = style.mutedInk
-    ctx.font = `500 24px ${style.bodyFont}`
+    ctx.font = font(24, 500)
     ctx.fillText('微信扫一扫，或长按识别', pad + qrSize + 44, qrY + 168)
-
     const shortUrl = options.url.replace(/^https?:\/\//, '')
-    ctx.font = `400 20px ${style.bodyFont}`
-    ctx.fillStyle = style.mutedInk
-    const urlLines = wrap(ctx, shortUrl, width - (pad + qrSize + 44) - pad, 2)
-    urlLines.forEach((line, index) => {
+    ctx.font = font(20, 400)
+    wrap(ctx, shortUrl, width - (pad + qrSize + 44) - pad, 2).forEach((line, index) => {
       ctx.fillText(line, pad + qrSize + 44, qrY + 214 + index * 28)
     })
   }
 
+  // 主办方
+  ctx.fillStyle = style.mutedInk
+  ctx.font = font(22, 600)
+  ctx.letterSpacing = '3px'
+  ctx.fillText('主办', pad, qrY - 120)
+  ctx.letterSpacing = '0px'
+  ctx.fillStyle = style.ink
+  ctx.font = font(30, 700)
+  ctx.fillText(event.host || '鲁汶大学上海校友会', pad, qrY - 82)
+
   // 页脚
   ctx.fillStyle = style.mutedInk
-  ctx.font = `500 24px ${style.bodyFont}`
-  ctx.fillText(event.host || '鲁汶大学上海校友会', pad, height - 84)
+  ctx.font = `500 22px ${style.bodyFont}`
+  ctx.fillText('KU Leuven Alumni', pad, height - 84)
   ctx.textAlign = 'right'
   ctx.fillText(`微信公众号 · ${KU_LEUVEN.wechat}`, width - pad, height - 84)
   ctx.textAlign = 'left'

@@ -155,6 +155,14 @@ export interface EventItem {
   readonly kind: string
   readonly hostName: string
   readonly hostContact: string
+  /** 海报用的补充信息（北京时间的时刻、着装、注意事项等） */
+  readonly theme: string
+  readonly greeting: string
+  readonly checkInTime: string
+  readonly startTime: string
+  readonly endTime: string
+  readonly dressCode: string
+  readonly notes: string
   /** 该活动固定使用的海报风格 id；空 = 按活动 id 自动分配 */
   readonly posterStyle: string
   /** upcoming / past / proposed（校友发起待审核） */
