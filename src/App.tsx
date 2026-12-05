@@ -85,6 +85,18 @@ export default function App() {
     return () => observer.disconnect()
   }, [activeTab, ready])
 
+  const submitPasscode = async () => {
+    const ok = await verifyPasscode(apiBase(), passInput.trim())
+    if (!ok) {
+      setPassError('口令不对')
+      return
+    }
+    setPasscode(passInput.trim())
+    setPassOpen(false)
+    setRole('admin')
+    setTab('home')
+  }
+
   const go = (id: string) => {
     setTab(id)
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -188,6 +200,49 @@ export default function App() {
           </>
         )}
       </main>
+
+      <Modal
+        open={passOpen}
+        onClose={() => {
+          setPassOpen(false)
+          setRole('member')
+        }}
+        title="管理员口令"
+      >
+        <div className="stack">
+          <p className="muted small">
+            演示版给管理者加了道门，避免任何人拿到链接就能改数据。
+            口令是公开的：<b>kuleuven</b>（正式上线时由校友会换掉）。
+          </p>
+          <input
+            className="input"
+            data-testid="admin-passcode"
+            autoFocus
+            value={passInput}
+            onChange={(event) => setPassInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter') return
+              void submitPasscode()
+            }}
+            placeholder="输入口令"
+          />
+          {passError ? <div className="notice notice-warn">{passError}</div> : null}
+          <div className="btn-row">
+            <button className="btn btn-primary" data-testid="admin-passcode-ok" onClick={() => void submitPasscode()}>
+              进入管理者视角
+            </button>
+            <button
+              className="btn btn-ghost"
+              onClick={() => {
+                setPassOpen(false)
+                setRole('member')
+              }}
+            >
+              算了，以校友身份看看
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       <footer className="footer">
         鲁汶大学上海校友会 · 活动操作台 v0.2 · 数据存于本机浏览器或你自己的数据库，不会上传第三方
