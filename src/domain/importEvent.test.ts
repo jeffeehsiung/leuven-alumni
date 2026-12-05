@@ -11,7 +11,8 @@ MENU 268 RMB
 BEER DEALS 3*100 RMB
 上海市静安区南京西路1266号上海恒隆广场商场 W104B号铺位`
 
-const TODAY = new Date('2026-12-05T00:00:00Z')
+// 用本地日期构造，避免 CI 的时区让「今天」落在不同的日历天
+const TODAY = new Date(2026, 11, 5)
 
 describe('parseEventText', () => {
   it('从英文海报识别出日期、时间、价格、地点', () => {
@@ -45,7 +46,7 @@ describe('parseEventText', () => {
   })
 
   it('没写年份时取下一次出现的年份', () => {
-    const result = parseEventText('圣诞聚餐 12月25日 19:00', new Date('2026-12-26T00:00:00Z'))
+    const result = parseEventText('圣诞聚餐 12月25日 19:00', new Date(2026, 11, 26))
     expect(result.date).toBe('2027-12-25')
   })
 

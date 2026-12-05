@@ -43,10 +43,12 @@ export function parseEventText(raw: string, today: Date = new Date()): ParsedEve
   } else if (cn || en) {
     const month = cn ? Number(cn[1]) : MONTHS[(en as RegExpMatchArray)[1].toLowerCase().slice(0, 3)]
     const day = Number(cn ? cn[2] : (en as RegExpMatchArray)[2])
-    // 没写年份：取「下一次出现」的那一年
+    // 没写年份：取「下一次出现」的那一年。
+    // 用「当天 00:00」比较，避免时区与时分秒让边界日忽左忽右。
     let year = today.getFullYear()
+    const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate())
     const candidate = new Date(year, month - 1, day)
-    if (candidate.getTime() < today.getTime() - 86400000) year += 1
+    if (candidate.getTime() < startOfToday.getTime()) year += 1
     date = `${year}-${pad(month)}-${pad(day)}`
     hits.push('日期（年份按最近一次推断）')
   }
