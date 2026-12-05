@@ -9,6 +9,7 @@
  *   POST /api/notify                  企业微信群机器人
  */
 import { createServer } from 'node:http'
+import { pathToFileURL } from 'node:url'
 import { Pool } from 'pg'
 
 const PORT = Number(process.env.PORT ?? 8787)
@@ -391,11 +392,13 @@ export async function handleRequest(req, res) {
   }
 }
 
-// 只在直接运行时监听；被 serverless 函数 import 时不监听
-if (process.env.VERCEL !== '1' && process.env.SERVERLESS !== '1') {
+// 只有「直接运行这个文件」时才监听端口；
+// 被 api/[...path].mjs import 时（Vercel / 测试）不监听。
+const isEntryPoint = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]).href
+if (isEntryPoint) {
   const server = createServer(handleRequest)
   server.listen(PORT, () => {
-    console.log(`[api] listening on http://localhost:${PORT} → ${DATABASE_URL}`)
+    console.log(`[api] listening on http://localhost:${PORT}`)
   })
 }
 
