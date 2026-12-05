@@ -238,10 +238,10 @@ describe('updateProfile', () => {
       contrib: person.contrib,
       consent: person.consent,
     })
-    const updated = store.snapshot.participants.find((p) => p.id === person.id)!
+    const updated = store.getSnapshot().participants.find((p) => p.id === person.id)!
     expect(updated.needTypes).toEqual(['找投资'])
     expect(updated.keywords).toEqual(['新材料'])
-    const posts = store.snapshot.needs.filter((n) => n.authorId === person.id)
+    const posts = store.getSnapshot().needs.filter((n) => n.authorId === person.id)
     expect(posts).toHaveLength(1)
     expect(posts[0].type).toBe('找投资')
     expect(posts[0].text).toBe('想找天使轮')
@@ -263,6 +263,6 @@ describe('updateProfile', () => {
       contrib: person.contrib,
       consent: person.consent,
     })
-    expect(store.snapshot.needs.filter((n) => n.authorId === person.id)).toHaveLength(0)
+    expect(store.getSnapshot().needs.filter((n) => n.authorId === person.id)).toHaveLength(0)
   })
 })
