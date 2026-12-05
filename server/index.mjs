@@ -363,9 +363,21 @@ export async function handleRequest(req, res) {
           html: payload.html ?? '',
         }),
       })
-      const result = await response.text()
-      if (!response.ok) console.error('[resend]', response.status, result)
-      json(res, response.ok ? 200 : 502, { ok: response.ok, delivered: response.ok })
+      const raw = await response.text()
+      if (!response.ok) {
+        console.error('[resend]', response.status, raw)
+        let reason = `Resend ${response.status}`
+        try {
+          const parsed = JSON.parse(raw)
+          reason = parsed.message ?? parsed.error?.message ?? reason
+        } catch {
+          reason = raw.slice(0, 200) || reason
+        }
+        // 最常见的原因：域名没验证 / 发件人不在已验证域名下 / Key 无效
+        json(res, 502, { ok: false, delivered: false, reason })
+        return
+      }
+      json(res, 200, { ok: true, delivered: true })
       return
     }
 

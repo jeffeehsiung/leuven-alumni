@@ -75,12 +75,16 @@ export async function sendWelcomeEmail(input: WelcomeMailInput): Promise<NotifyR
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ to: input.to, subject, html }),
     })
-    const payload = (await response.json().catch(() => ({}))) as { delivered?: boolean; reason?: string }
-    return {
-      channel: payload.delivered ? 'Resend' : 'Resend 未配置',
-      ok: Boolean(payload.delivered),
+    const payload = (await response.json().catch(() => ({}))) as {
+      delivered?: boolean
+      reason?: string
     }
-  } catch {
-    return { channel: '发送失败', ok: false }
+    if (payload.delivered) return { channel: 'Resend', ok: true }
+    return {
+      channel: payload.reason ?? 'Resend 未配置',
+      ok: false,
+    }
+  } catch (error) {
+    return { channel: '发送失败：' + (error instanceof Error ? error.message : ''), ok: false }
   }
 }
