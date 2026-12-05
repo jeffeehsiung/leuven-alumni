@@ -264,7 +264,7 @@ async function replaceSnapshot(client, slug, snapshot) {
   return eventId
 }
 
-const server = createServer(async (req, res) => {
+export async function handleRequest(req, res) {
   const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`)
   const slug = url.searchParams.get('event') ?? DEFAULT_EVENT
 
@@ -384,8 +384,14 @@ const server = createServer(async (req, res) => {
     console.error('[api]', error)
     json(res, 500, { error: String(error?.message ?? error) })
   }
-})
+}
 
-server.listen(PORT, () => {
-  console.log(`[api] listening on http://localhost:${PORT} → ${DATABASE_URL}`)
-})
+// 只在直接运行时监听；被 serverless 函数 import 时不监听
+if (process.env.VERCEL !== '1' && process.env.SERVERLESS !== '1') {
+  const server = createServer(handleRequest)
+  server.listen(PORT, () => {
+    console.log(`[api] listening on http://localhost:${PORT} → ${DATABASE_URL}`)
+  })
+}
+
+export default handleRequest

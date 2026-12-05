@@ -27,6 +27,11 @@ jobs:
       - name: 单元测试（不通过不部署）
         run: npm test
       - run: npm run build
+        env:
+          # 在仓库 Settings → Variables 里设置；不设则回退到本地存储模式
+          VITE_DATA_SOURCE: ${{ vars.VITE_DATA_SOURCE }}
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_EVENT_SLUG: ${{ vars.VITE_EVENT_SLUG }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
