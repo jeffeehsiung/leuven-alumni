@@ -764,7 +764,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
         <div className="role-grid">
           {ROLES.map((item) => (
             <div className={'role-card' + (role === item ? ' is-active' : '')} key={item}>
-              <div className="role-name">{ROLE_LABEL[item]}</div>
+              <div className="role-name">{tr(ROLE_LABEL[item])}</div>
             </div>
           ))}
         </div>
