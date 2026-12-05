@@ -100,6 +100,12 @@ export class AppStore {
     this.notify()
   }
 
+  /** 只替换本地状态，不写库（服务端已经写好了） */
+  private replaceState(next: AppSnapshot): void {
+    this.snapshot = next
+    this.notify()
+  }
+
   private commit(next: AppSnapshot): void {
     this.snapshot = next
     this.notify()
@@ -165,21 +171,15 @@ export class AppStore {
             ? [this.buildNeed(person, person.needTypes[0])]
             : []
 
-        // 关键：报名已经由 /api/register 写进数据库了，这里必须用**服务端最新快照**做底，
-        // 否则拿到的是报名前的 rev，PUT 必然 409（每个报名都会撞一次）。
-        let base = this.snapshot
+        // 服务端已经在同一个事务里写好报名与需求墙，这里只刷新本地状态。
+        // 不再提交快照：写接口需要管理员口令，普通校友报名不该带口令。
         try {
           const latest = await this.repository.load()
-          if (latest) base = latest
+          if (latest) this.replaceState(latest)
+          else this.replaceState({ ...this.snapshot, participants: [...this.snapshot.participants, person] })
         } catch {
-          /* 拉取失败就退回内存快照 */
+          this.replaceState({ ...this.snapshot, participants: [...this.snapshot.participants, person] })
         }
-        const hasPerson = base.participants.some((item) => item.id === person.id)
-        this.commit({
-          ...this.withPersonRecord(base, person),
-          participants: hasPerson ? base.participants : [...base.participants, person],
-          needs: [...createdNeeds, ...base.needs],
-        })
         return ok(person)
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)

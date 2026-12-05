@@ -7,3 +7,6 @@ bin
 .env.*
 !.env.example
 debug/
+
+# 本地 http 模式的临时构建产物（不进仓库）
+dist-http/

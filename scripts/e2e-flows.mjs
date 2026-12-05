@@ -1,6 +1,24 @@
 /** 主流程回归：报名 → 名帖墙 → 改资料 → 确认 → 签到 → 换桌 → 记账 */
 import puppeteer from 'puppeteer-core'
 
+async function enterAdmin(page) {
+  await page.select('[data-testid="role-select"]', 'admin')
+  await new Promise((r) => setTimeout(r, 400))
+  const gate = await page.$('[data-testid="admin-passcode"]')
+  if (gate) {
+    await page.type('[data-testid="admin-passcode"]', process.env.ADMIN_PASSCODE ?? 'kuleuven')
+    await page.click('[data-testid="admin-passcode-ok"]')
+  }
+  // 口令校验是异步的，等角色真的切过去
+  for (let i = 0; i < 30; i += 1) {
+    const role = await page.evaluate(() => document.querySelector('[data-testid="role-select"]')?.value)
+    if (role === 'admin') return
+    await new Promise((r) => setTimeout(r, 100))
+  }
+  throw new Error('切管理员视角失败（口令没通过？）')
+}
+
+
 const ORIGIN = process.argv[2] ?? 'http://localhost:4173/'
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const results = []
@@ -72,8 +90,7 @@ await wait(300)
 check('资料改动被保存（重开弹窗仍是选中）', persisted)
 
 // 4. 确认（管理者）
-await page.select('[data-testid="role-select"]', 'admin')
-await wait(500)
+await enterAdmin(page)
 await go('后台')
 const confirmed = await page.evaluate(() => {
   const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === '确认')

@@ -310,12 +310,21 @@ async function replaceSnapshot(client, slug, snapshot) {
 
   // 只有客户端显式带了 people 才覆盖名录；旧缓存的前端不带这个字段，不能把名录清空
   if (Array.isArray(snapshot.people)) {
-    await client.query(
-      `insert into event_extras (event_slug, data, updated_at)
-       values ('__directory', $1::jsonb, now())
-       on conflict (event_slug) do update set data = excluded.data, updated_at = now()`,
-      [JSON.stringify({ people: snapshot.people })],
-    )
+    await client.query('delete from people')
+    const rows = snapshot.people
+    for (let start = 0; start < rows.length; start += 100) {
+      const chunk = rows.slice(start, start + 100)
+      const values = []
+      const placeholders = chunk.map((person, index) => {
+        values.push(person.id, JSON.stringify(person))
+        return `($${index * 2 + 1}, $${index * 2 + 2}::jsonb)`
+      })
+      await client.query(
+        `insert into people (id, data) values ${placeholders.join(',')}
+         on conflict (id) do update set data = excluded.data`,
+        values,
+      )
+    }
   }
 
   await client.query(
@@ -377,7 +386,6 @@ export async function handleRequest(req, res) {
 
     const requiresAdmin =
       (url.pathname === '/api/snapshot' && req.method === 'PUT') ||
-      (url.pathname === '/api/patch' && req.method === 'POST') ||
       (url.pathname === '/api/import-url' && req.method === 'POST')
     if (requiresAdmin && req.headers['x-admin-passcode'] !== ADMIN_PASSCODE) {
       return json(res, 401, { error: '需要管理员口令', needsPasscode: true })
@@ -432,6 +440,16 @@ export async function handleRequest(req, res) {
           PARTICIPANT_INSERT + ' returning *',
           participantParams(event.id, { ...payload, status: full ? 'waitlisted' : 'pending' }, codeRow.rows[0].code),
         )
+        // 需求墙的帖子在同一个事务里建，客户端就不用再写一次快照
+        const needText = String(payload.needText ?? '').trim()
+        const needTypes = Array.isArray(payload.needTypes) ? payload.needTypes : []
+        if (needText && needTypes.length > 0) {
+          await client.query(
+            `insert into needs (event_id, author_id, author_name, type, body, contact)
+             values ($1, $2, $3, $4, $5, $6)`,
+            [event.id, inserted.rows[0].id, payload.name, needTypes[0], needText, payload.contact ?? ''],
+          )
+        }
         await client.query('update events set rev = rev + 1 where id = $1', [event.id])
         await client.query('commit')
         json(res, 201, { participant: mapParticipant(inserted.rows[0]) })
@@ -507,7 +525,36 @@ export async function handleRequest(req, res) {
           await client.query('rollback')
           return json(res, 409, { error: `commit conflict: expected rev ${body.rev}, actual ${currentRev}`, conflict: true })
         }
-        await applyOps(client, event.id, slug, body.ops)
+
+        // 空操作直接返回，不涨 rev
+        if (body.ops.length === 0) {
+          await client.query('commit')
+          return json(res, 200, { ok: true, rev: currentRev, applied: 0 })
+        }
+
+        // 口令分级：校友能改自己的资料/需求、能追加通知日志，其余需要管理员口令
+        const authed = req.headers['x-admin-passcode'] === ADMIN_PASSCODE
+        if (!authed) {
+          const extrasRow = await client.query('select data from event_extras where event_slug = $1', [slug])
+          const currentExtras = extrasRow.rows[0]?.data ?? {}
+          const same = (a, b) => JSON.stringify(a ?? []) === JSON.stringify(b ?? [])
+
+          const allowed = body.ops.every((op) => {
+            if (op.entity === 'person' || op.entity === 'need') return true
+            if (op.entity === 'participant' && op.action === 'upsert') return true
+            // 通知日志：只允许追加，不能改赞助或反馈
+            if (op.entity === 'extras') {
+              return same(op.data?.sponsors, currentExtras.sponsors) && same(op.data?.feedback, currentExtras.feedback)
+            }
+            return false
+          })
+          if (!allowed) {
+            await client.query('rollback')
+            return json(res, 401, { error: '这个操作需要管理员口令', needsPasscode: true })
+          }
+        }
+
+        await applyOps(client, event.id, slug, body.ops, { limited: !authed })
         await client.query('update events set rev = rev + 1 where id = $1', [event.id])
         await client.query('commit')
         json(res, 200, { ok: true, rev: currentRev + 1, applied: body.ops.length })

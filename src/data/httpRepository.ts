@@ -24,6 +24,8 @@ export class HttpRepository implements Repository {
   readonly kind = 'http' as const
   /** 服务端最近一次的样子；用来算差异、也用来拿 rev */
   private last: AppSnapshot | null = null
+  /** 保存串行化：并发提交会拿同一个 rev，第二个必然 409 */
+  private queue: Promise<void> = Promise.resolve()
 
   constructor(
     private readonly baseUrl: string,
@@ -49,6 +51,16 @@ export class HttpRepository implements Repository {
    * 第一次保存（还没拿到服务端快照）走整份 PUT；/api/patch 不存在时也回退到 PUT。
    */
   async save(snapshot: AppSnapshot): Promise<void> {
+    const run = this.queue.then(() => this.persist(snapshot))
+    // 前一次失败不能卡住后面的保存
+    this.queue = run.then(
+      () => undefined,
+      () => undefined,
+    )
+    return run
+  }
+
+  private async persist(snapshot: AppSnapshot): Promise<void> {
     if (!this.last) {
       await this.putFull(snapshot)
       this.last = snapshot

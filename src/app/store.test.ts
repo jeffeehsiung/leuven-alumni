@@ -396,12 +396,18 @@ describe('保存冲突', () => {
 })
 
 describe('远端模式下报名', () => {
-  it('用服务端最新快照做底，不会撞 rev 冲突', async () => {
+  it('报名后只刷新本地状态，不再写整份快照（避免 409 与无谓写入）', async () => {
     let serverRev = 5
     const saved: number[] = []
+    let serverParticipants: Participant[] = []
     const repository = {
       async load() {
-        return { ...createEmptySnapshot({ ...DEFAULT_EVENT }), rev: serverRev, people: [], participants: [] }
+        return {
+          ...createEmptySnapshot({ ...DEFAULT_EVENT }),
+          rev: serverRev,
+          people: [],
+          participants: serverParticipants,
+        }
       },
       async save(next: AppSnapshot) {
         if (next.rev !== serverRev) throw Object.assign(new Error('conflict'), { status: 409 })
@@ -409,9 +415,8 @@ describe('远端模式下报名', () => {
         saved.push(next.rev)
       },
       async createParticipant() {
-        // 模拟报名接口写库并让 rev 前进
         serverRev += 1
-        return {
+        const person = {
           id: 'p-remote', personId: '', code: 'L-001', name: '远端甲', cohort: '2012',
           program: '', title: '', company: '', companyStage: '大型企业', isFounder: false,
           hasStartupIdea: false, startupIdeaNote: '', city: '上海', industry: '半导体/集成电路',
@@ -421,6 +426,8 @@ describe('远端模式下报名', () => {
           contrib: { types: [], form: '', note: '' }, kids: 0, dietary: '',
           registeredAt: new Date().toISOString(), checkedInAt: null, status: 'pending',
         } as unknown as Participant
+        serverParticipants = [person]
+        return person
       },
     } as unknown as Repository
 
@@ -429,52 +436,132 @@ describe('远端模式下报名', () => {
     const result = await store.register({ ...input, name: '远端甲', wechat: 'wx_remote' })
     expect(result.ok).toBe(true)
     await new Promise((resolve) => setTimeout(resolve, 30))
-    expect(store.getSyncState()).toBe('idle')
-    expect(saved.length).toBe(1)
+
+    expect(saved).toHaveLength(0)                 // 没有多余写入
+    expect(store.getSyncState()).toBe('idle')     // 也没有冲突提示
+    expect(store.getSnapshot().participants).toHaveLength(1) // 状态来自服务端刷新
   })
 })
 
-describe('认领名录', () => {
-  it('认领后写入微信号并标记 claimedAt', async () => {
+describe('校友名录', () => {
+  it('批量导入写进名录，不直接变成报名', async () => {
     const { store } = await makeStore()
-    store.importRoster([{ name: '周认领', cohort: '2016', industry: '人工智能/数据', company: '某科技' }])
-    const person = store.getSnapshot().people[0]
-    const result = store.claimPerson(person.id, {
-      wechat: 'zhou_claim',
-      title: '算法工程师',
-      company: '某科技',
-      industry: '人工智能/数据',
-      keywords: ['大模型'],
-      needTypes: ['找合作'],
-      needText: '想找落地场景',
-    })
-    expect(result.ok).toBe(true)
-    const updated = store.getSnapshot().people[0]
-    expect(updated.wechat).toBe('zhou_claim')
-    expect(updated.claimedAt).not.toBe('')
-    expect(updated.needTypes).toEqual(['找合作'])
+    const result = store.importRoster([
+      { name: '张伟', cohort: '2012', industry: '半导体/集成电路', company: '华虹' },
+      { name: '李雷', cohort: '2015', industry: '生物医药/医疗', company: '某某资本' },
+    ])
+    expect(result.created).toBe(2)
+    expect(store.getSnapshot().people).toHaveLength(2)
+    expect(store.getSnapshot().participants).toHaveLength(0)
   })
 
-  it('微信号被占用时拒绝认领', async () => {
+  it('重复导入同一个人只更新，不重复', async () => {
+    const { store } = await makeStore()
+    store.importRoster([{ name: '张伟', cohort: '2012', industry: '半导体/集成电路', company: '华虹' }])
+    const second = store.importRoster([
+      { name: '张伟', cohort: '2012', industry: '半导体/集成电路', company: '中芯国际' },
+    ])
+    expect(second.updated).toBe(1)
+    expect(store.getSnapshot().people).toHaveLength(1)
+  })
+
+  it('报名成功后自动进名录', async () => {
+    const { store } = await makeStore()
+    const created = await store.register({ ...input, needText: '想找材料企业', needTypes: ['找合作'] })
+    if (!created.ok) throw new Error('register failed')
+    const people = store.getSnapshot().people
+    expect(people).toHaveLength(1)
+    expect(people[0].name).toBe(input.name)
+    expect(people[0].source).toBe('registration')
+  })
+
+  it('改资料会同步到名录', async () => {
+    const { store } = await makeStore()
+    const created = await store.register({ ...input, needText: '想找材料企业', needTypes: ['找合作'] })
+    if (!created.ok) throw new Error('register failed')
+    store.updateProfile(created.value.id, {
+      keywords: ['新关键词'],
+      needTypes: ['找投资'],
+      needText: '换成找投资',
+      title: '新职位',
+      company: '新公司',
+      industry: '金融/投资',
+      wechat: 'test_wx_01',
+      interests: created.value.interests,
+      contrib: created.value.contrib,
+      consent: created.value.consent,
+    })
+    const record = store.getSnapshot().people[0]
+    expect(record.needTypes).toEqual(['找投资'])
+    expect(record.company).toBe('新公司')
+    expect(record.keywords).toEqual(['新关键词'])
+  })
+})
+
+describe('名录按微信号去重', () => {
+  it('同一个微信号再次导入是更新，不是新增', async () => {
     const { store } = await makeStore()
     store.importRoster([
-      { name: '甲', cohort: '2016', industry: '金融/投资', company: 'A', wechat: 'same_wx' },
-      { name: '乙', cohort: '2017', industry: '金融/投资', company: 'B' },
+      { name: '张伟', cohort: '2012', industry: '半导体/集成电路', company: '华虹', wechat: 'zhangwei88' },
     ])
-    const second = store.getSnapshot().people[1]
-    const result = store.claimPerson(second.id, {
-      wechat: 'SAME_WX', title: '', company: '', industry: '金融/投资', keywords: [], needTypes: [], needText: '',
-    })
-    expect(result.ok).toBe(false)
+    const second = store.importRoster([
+      { name: '张伟(改名)', cohort: '2013', industry: '金融/投资', company: '某基金', wechat: 'zhangwei88' },
+    ])
+    expect(second.updated).toBe(1)
+    expect(second.created).toBe(0)
+    expect(store.getSnapshot().people).toHaveLength(1)
   })
 
-  it('不填微信号不能认领', async () => {
+  it('同名同届但微信号不同 → 两个人', async () => {
     const { store } = await makeStore()
-    store.importRoster([{ name: '丙', cohort: '2018', industry: '教育/培训', company: 'C' }])
+    store.importRoster([
+      { name: '张伟', cohort: '2012', industry: '半导体/集成电路', company: '华虹', wechat: 'zw_a' },
+      { name: '张伟', cohort: '2012', industry: '金融/投资', company: '某基金', wechat: 'zw_b' },
+    ])
+    expect(store.getSnapshot().people).toHaveLength(2)
+  })
+})
+
+describe('补录微信号', () => {
+  it('补上之后不算缺失', async () => {
+    const { store } = await makeStore()
+    store.importRoster([{ name: '张伟', cohort: '2012', industry: '半导体/集成电路', company: '华虹' }])
     const person = store.getSnapshot().people[0]
-    const result = store.claimPerson(person.id, {
-      wechat: '', title: '', company: '', industry: '教育/培训', keywords: [], needTypes: [], needText: '',
-    })
+    const result = store.setPersonWechat(person.id, 'zhangwei88')
+    expect(result.ok).toBe(true)
+    expect(store.getSnapshot().people[0].wechat).toBe('zhangwei88')
+  })
+
+  it('微信号已被别人占用时拒绝', async () => {
+    const { store } = await makeStore()
+    store.importRoster([
+      { name: '张伟', cohort: '2012', industry: '半导体/集成电路', company: '华虹', wechat: 'dup_wx' },
+      { name: '李雷', cohort: '2015', industry: '生物医药/医疗', company: '某资本' },
+    ])
+    const second = store.getSnapshot().people[1]
+    const result = store.setPersonWechat(second.id, 'DUP_WX')
     expect(result.ok).toBe(false)
+    expect(result.error).toContain('张伟')
+  })
+})
+
+describe('保存冲突', () => {
+  it('409 时重新加载最新快照并标记 conflict，不静默丢改动', async () => {
+    const { store, repository } = await makeStore()
+    const fresh = createEmptySnapshot({ ...DEFAULT_EVENT })
+    const conflict = Object.assign(new Error('commit conflict'), { status: 409 })
+    repository.save = async () => {
+      throw conflict
+    }
+    repository.load = async () => ({
+      ...fresh,
+      participants: [],
+      people: [],
+      settings: { ...DEFAULT_EVENT, eventName: '别人刚改的' },
+    })
+    store.updateSettings({ eventName: '我改的' })
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(store.getSyncState()).toBe('conflict')
+    expect(store.getSnapshot().settings.eventName).toBe('别人刚改的')
   })
 })

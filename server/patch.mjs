@@ -71,7 +71,8 @@ async function batchUpsert(client, table, columns, rows) {
   }
 }
 
-export async function applyOps(client, eventId, slug, ops) {
+export async function applyOps(client, eventId, slug, ops, options = {}) {
+  const limited = options.limited === true
   // 先按「实体 + 动作」分组，能批量的批量
   const groups = new Map()
   for (const op of ops) {
@@ -80,7 +81,28 @@ export async function applyOps(client, eventId, slug, ops) {
     groups.get(key).push(op)
   }
 
-  const participantUpserts = (groups.get('participant:upsert') ?? []).map((op) => participantValues(eventId, op.data))
+  let participantUpserts = (groups.get('participant:upsert') ?? []).map((op) => participantValues(eventId, op.data))
+
+  // 无口令的写入只允许改「自己的资料」，状态与编号一律沿用数据库里的值，
+  // 防止校友自己把自己改成「已确认」。
+  if (limited && participantUpserts.length > 0) {
+    const ids = participantUpserts.map((row) => row[0])
+    const existing = await client.query(
+      'select id, code, status, registered_at, checked_in_at from participants where event_id = $1 and id = any($2::uuid[])',
+      [eventId, ids],
+    )
+    const byId = new Map(existing.rows.map((row) => [row.id, row]))
+    participantUpserts = participantUpserts.map((row) => {
+      const current = byId.get(row[0])
+      if (!current) return row
+      const copy = [...row]
+      copy[2] = current.code            // code
+      copy[32] = current.registered_at  // registered_at
+      copy[33] = current.checked_in_at  // checked_in_at
+      copy[34] = current.status         // status
+      return copy
+    })
+  }
   if (participantUpserts.length > 0) {
     await batchUpsert(client, 'participants', PARTICIPANT_COLUMNS, participantUpserts)
   }
@@ -139,7 +161,33 @@ export async function applyOps(client, eventId, slug, ops) {
     await client.query('delete from suggestions where event_id = $1 and id = any($2::uuid[])', [eventId, suggestionDeletes.map((op) => op.id)])
   }
 
-  // 剩下的（helpers / votes / event / settings / extras）逐条处理
+  // 活动列表存在 event_extras.data.events 里，是数组：必须读-改-写，
+  // 否则新增一场会把其他活动冲掉。
+  const eventOps = ops.filter((op) => op.entity === 'event')
+  if (eventOps.length > 0) {
+    const row = await client.query('select data from event_extras where event_slug = $1', [slug])
+    const data = row.rows[0]?.data ?? {}
+    let events = Array.isArray(data.events) ? [...data.events] : []
+    for (const op of eventOps) {
+      if (op.action === 'delete') {
+        events = events.filter((event) => event.id !== op.id)
+      } else {
+        const index = events.findIndex((event) => event.id === op.data.id)
+        if (index >= 0) events[index] = op.data
+        else events.push(op.data)
+      }
+    }
+    await client.query(
+      `insert into event_extras (event_slug, data, updated_at)
+       values ($1, jsonb_build_object('events', $2::jsonb), now())
+       on conflict (event_slug) do update
+         set data = coalesce(event_extras.data, '{}'::jsonb) || jsonb_build_object('events', $2::jsonb),
+             updated_at = now()`,
+      [slug, JSON.stringify(events)],
+    )
+  }
+
+  // 剩下的（helpers / votes / settings / extras）逐条处理
   const rest = ops.filter((op) => ![
     'participant:upsert', 'participant:delete', 'person:upsert', 'person:delete',
     'ledger:upsert', 'ledger:delete', 'need:upsert', 'need:delete',
@@ -183,19 +231,7 @@ export async function applyOps(client, eventId, slug, ops) {
         break
       }
       case 'event': {
-        if (op.action === 'delete') {
-          await client.query('delete from events where id = $1', [op.id])
-        } else {
-          // 活动本身存在 events 表；这里只同步海报/详情等附加字段到 extras
-          await client.query(
-            `insert into event_extras (event_slug, data, updated_at)
-             values ($1, jsonb_build_object('events', jsonb_build_array($2::jsonb)), now())
-             on conflict (event_slug) do update
-               set data = jsonb_set(coalesce(event_extras.data, '{}'::jsonb), '{events}', $3::jsonb),
-                   updated_at = now()`,
-            [slug, JSON.stringify(op.data), JSON.stringify([op.data])],
-          )
-        }
+        // 不会走到这里：活动在下面统一做读-改-写
         break
       }
       case 'settings': {

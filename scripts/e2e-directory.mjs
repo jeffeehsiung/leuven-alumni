@@ -1,5 +1,23 @@
 /** 名录 → 报名带出 → 提交 → 名录更新，全链路 */
 import puppeteer from 'puppeteer-core'
+
+async function enterAdmin(page) {
+  await page.select('[data-testid="role-select"]', 'admin')
+  await new Promise((r) => setTimeout(r, 400))
+  const gate = await page.$('[data-testid="admin-passcode"]')
+  if (gate) {
+    await page.type('[data-testid="admin-passcode"]', process.env.ADMIN_PASSCODE ?? 'kuleuven')
+    await page.click('[data-testid="admin-passcode-ok"]')
+  }
+  // 口令校验是异步的，等角色真的切过去
+  for (let i = 0; i < 30; i += 1) {
+    const role = await page.evaluate(() => document.querySelector('[data-testid="role-select"]')?.value)
+    if (role === 'admin') return
+    await new Promise((r) => setTimeout(r, 100))
+  }
+  throw new Error('切管理员视角失败（口令没通过？）')
+}
+
 const ORIGIN = process.argv[2] ?? 'http://localhost:4173/'
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const results = []
@@ -27,8 +45,7 @@ const go = async (l) => {
 }
 
 // 管理者导入两个带微信号的人
-await page.select('[data-testid="role-select"]', 'admin')
-await wait(400)
+await enterAdmin(page)
 await go('后台')
 await page.evaluate(() => {
   const el = document.querySelector('[data-testid="roster-text"]')
@@ -70,8 +87,7 @@ await wait(1200)
 check('可以提交报名', (await page.evaluate(() => document.body.innerText)).includes('登记成功'))
 
 // 回后台看名录：邮箱应已回写
-await page.select('[data-testid="role-select"]', 'admin')
-await wait(500)
+await enterAdmin(page)
 await go('后台')
 const inRoster = await page.evaluate(() => document.body.innerText.includes('周测试'))
 check('报名后仍在名录里', inRoster)

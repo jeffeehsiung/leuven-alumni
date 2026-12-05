@@ -1,5 +1,23 @@
 /** 边界：空字段活动也能出海报 + 导出 CSV 不出错 */
 import puppeteer from 'puppeteer-core'
+
+async function enterAdmin(page) {
+  await page.select('[data-testid="role-select"]', 'admin')
+  await new Promise((r) => setTimeout(r, 400))
+  const gate = await page.$('[data-testid="admin-passcode"]')
+  if (gate) {
+    await page.type('[data-testid="admin-passcode"]', process.env.ADMIN_PASSCODE ?? 'kuleuven')
+    await page.click('[data-testid="admin-passcode-ok"]')
+  }
+  // 口令校验是异步的，等角色真的切过去
+  for (let i = 0; i < 30; i += 1) {
+    const role = await page.evaluate(() => document.querySelector('[data-testid="role-select"]')?.value)
+    if (role === 'admin') return
+    await new Promise((r) => setTimeout(r, 100))
+  }
+  throw new Error('切管理员视角失败（口令没通过？）')
+}
+
 const ORIGIN = process.argv[2] ?? 'http://localhost:4173/'
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const results = []
@@ -23,8 +41,7 @@ const go = async (l) => {
   await wait(500)
 }
 
-await page.select('[data-testid="role-select"]', 'admin')
-await wait(400)
+await enterAdmin(page)
 
 // 1. 发起一个活动（只有标题/日期/地点）
 await go('活动')
