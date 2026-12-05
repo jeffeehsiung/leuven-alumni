@@ -19,6 +19,8 @@ export interface PosterEvent {
   readonly summary?: string
 }
 
+import { KU_LEUVEN } from './brand'
+
 export interface PosterStyle {
   readonly id: string
   readonly name: string
@@ -33,6 +35,8 @@ export interface PosterStyle {
   readonly decoration?: (ctx: CanvasRenderingContext2D, w: number, h: number) => void
   /** 二维码放在深色块上还是浅色块上 */
   readonly qrInverted: boolean
+  /** 版式微调：页头色块会把标题往下推 */
+  readonly layout?: { readonly top?: number; readonly pad?: number }
 }
 
 const SANS = '"Plus Jakarta Sans","PingFang SC","Hiragino Sans GB",system-ui,sans-serif'
@@ -122,6 +126,36 @@ export const POSTER_STYLES: readonly PosterStyle[] = [
     },
   },
   {
+    id: 'kuleuven',
+    name: '鲁汶蓝',
+    ink: KU_LEUVEN.dark,
+    mutedInk: KU_LEUVEN.muted,
+    accent: KU_LEUVEN.bg,
+    displayFont: SANS,
+    bodyFont: SANS,
+    qrInverted: false,
+    layout: { top: 470, pad: 96 },
+    background(ctx, w, h) {
+      ctx.fillStyle = KU_LEUVEN.light
+      ctx.fillRect(0, 0, w, h)
+      // 顶部深蓝色块，对应模板的 headline
+      ctx.fillStyle = KU_LEUVEN.dark
+      ctx.fillRect(0, 0, w, 300)
+      // 亮蓝强调线
+      ctx.fillStyle = KU_LEUVEN.bright
+      ctx.fillRect(0, 300, w, 10)
+      // 色块里的字标
+      ctx.fillStyle = '#ffffff'
+      ctx.font = `800 44px ${SANS}`
+      ctx.fillText('KU LEUVEN', 96, 150)
+      ctx.fillStyle = 'rgba(255,255,255,0.72)'
+      ctx.font = `600 24px ${SANS}`
+      ctx.fillText('ALUMNI · SHANGHAI', 96, 200)
+      ctx.fillStyle = 'rgba(255,255,255,0.16)'
+      ctx.fillRect(96, 232, w - 192, 2)
+    },
+  },
+  {
     id: 'grid',
     name: '网格',
     ink: '#0f1218',
@@ -203,15 +237,18 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
   style.background(ctx, width, height)
   style.decoration?.(ctx, width, height)
 
-  const pad = 96
+  const pad = style.layout?.pad ?? 96
   const contentWidth = width - pad * 2
+  const titleTop = style.layout?.top ?? 340
 
-  // 顶部小标
-  ctx.fillStyle = style.accent
-  ctx.font = `600 24px ${style.bodyFont}`
-  ctx.letterSpacing = '6px'
-  ctx.fillText('KUL · ALUMNI', pad, 190)
-  ctx.letterSpacing = '0px'
+  // 顶部小标（有页头色块的风格不需要，色块里已经写了）
+  if (!style.layout) {
+    ctx.fillStyle = style.accent
+    ctx.font = `600 24px ${style.bodyFont}`
+    ctx.letterSpacing = '6px'
+    ctx.fillText('KUL · ALUMNI', pad, 190)
+    ctx.letterSpacing = '0px'
+  }
 
   // 标题：长标题自动降字号
   const title = event.title.trim() || '活动'
@@ -227,10 +264,10 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
   ctx.fillStyle = style.ink
   ctx.font = `800 ${titleSize}px ${style.displayFont}`
   titleLines.forEach((line, index) => {
-    ctx.fillText(line, pad, 340 + index * (titleSize * 1.12))
+    ctx.fillText(line, pad, titleTop + index * (titleSize * 1.12))
   })
 
-  const afterTitle = 340 + titleLines.length * (titleSize * 1.12) + 40
+  const afterTitle = titleTop + titleLines.length * (titleSize * 1.12) + 40
 
   // 元信息
   ctx.fillStyle = style.accent

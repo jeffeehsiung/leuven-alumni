@@ -197,6 +197,22 @@ src/components/PosterStudio.tsx  弹窗：切风格、下载、复制链接
 }
 ```
 
+### 品牌色从哪来
+
+`src/domain/brand.ts` 的 `KU_LEUVEN` 取自
+[jeffeehsiung/kuleuven-templates](https://github.com/jeffeehsiung/kuleuven-templates)
+的 `definitions.tex`——那份论文/海报模板里已经定义好了学校标准色：
+
+| Token | 色值 | 用途 |
+|---|---|---|
+| `blue` | `#00407a` | 主蓝 |
+| `dark` | `#123c75` | 页头色块 |
+| `bright` | `#52bdec` | 强调线 |
+| `bg` | `#1d8db0` | 辅助青蓝 |
+| `light` | `#f0f7fa` | 页面底色 |
+
+海报里的「鲁汶蓝」风格就是这套色 + 顶部深蓝色块。
+
 ### 关于 taste-skill
 
 `github.com/Leonxlnx/taste-skill` 是**给 AI agent 的 SKILL.md 集合**，不是 CSS 框架，
