@@ -1,0 +1,299 @@
+/**
+ * 活动海报生成。
+ *
+ * 为什么用 Canvas 2D 而不是 HTML+截图：
+ *   1. 导出 PNG 是确定性的，不依赖 html2canvas 这类「猜样式」的库
+ *   2. 字体、行宽、留白都能精确控制，不会被用户的浏览器缩放影响
+ *   3. 一份绘制代码同时服务「预览」和「下载」，不会出现所见非所得
+ *
+ * 复杂度：绘制是 O(W·H) 像素填充 + O(字符数) 排版，一次几十毫秒。
+ */
+
+export interface PosterEvent {
+  readonly title: string
+  readonly date: string
+  readonly venue: string
+  readonly kind: string
+  readonly host: string
+  readonly time?: string
+  readonly summary?: string
+}
+
+export interface PosterStyle {
+  readonly id: string
+  readonly name: string
+  readonly ink: string
+  readonly mutedInk: string
+  readonly accent: string
+  readonly displayFont: string
+  readonly bodyFont: string
+  /** 背景层：纯色 / 渐变 / 图案都在这里画 */
+  readonly background: (ctx: CanvasRenderingContext2D, w: number, h: number) => void
+  /** 装饰层：雪花、网格、色块 */
+  readonly decoration?: (ctx: CanvasRenderingContext2D, w: number, h: number) => void
+  /** 二维码放在深色块上还是浅色块上 */
+  readonly qrInverted: boolean
+}
+
+const SANS = '"Plus Jakarta Sans","PingFang SC","Hiragino Sans GB",system-ui,sans-serif'
+const SERIF = '"Songti SC","Noto Serif SC",Georgia,serif'
+
+const gradient = (ctx: CanvasRenderingContext2D, w: number, h: number, from: string, to: string) => {
+  const g = ctx.createLinearGradient(0, 0, w, h)
+  g.addColorStop(0, from)
+  g.addColorStop(1, to)
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, w, h)
+}
+
+export const POSTER_STYLES: readonly PosterStyle[] = [
+  {
+    id: 'paper',
+    name: '纸质',
+    ink: '#141311',
+    mutedInk: '#6b655c',
+    accent: '#a8874e',
+    displayFont: SERIF,
+    bodyFont: SANS,
+    qrInverted: false,
+    background(ctx, w, h) {
+      ctx.fillStyle = '#f6f2e9'
+      ctx.fillRect(0, 0, w, h)
+      ctx.strokeStyle = 'rgba(20,19,17,0.10)'
+      ctx.lineWidth = 2
+      ctx.strokeRect(56, 56, w - 112, h - 112)
+    },
+    decoration(ctx, w, h) {
+      ctx.strokeStyle = 'rgba(168,135,78,0.35)'
+      ctx.lineWidth = 1.5
+      ctx.beginPath()
+      ctx.moveTo(96, h * 0.58)
+      ctx.lineTo(w - 96, h * 0.58)
+      ctx.stroke()
+    },
+  },
+  {
+    id: 'midnight',
+    name: '深夜蓝',
+    ink: '#f4f1e8',
+    mutedInk: 'rgba(244,241,232,0.62)',
+    accent: '#d8b26a',
+    displayFont: SANS,
+    bodyFont: SANS,
+    qrInverted: true,
+    background(ctx, w, h) {
+      gradient(ctx, w, h, '#0f1b33', '#1c3b7a')
+    },
+    decoration(ctx, w, h) {
+      ctx.globalAlpha = 0.16
+      ctx.fillStyle = '#6f8fc4'
+      ctx.beginPath()
+      ctx.arc(w * 0.82, h * 0.16, 260, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.beginPath()
+      ctx.arc(w * 0.12, h * 0.82, 180, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.globalAlpha = 1
+    },
+  },
+  {
+    id: 'festive',
+    name: '节日红',
+    ink: '#fff6e6',
+    mutedInk: 'rgba(255,246,230,0.7)',
+    accent: '#f0c96b',
+    displayFont: SERIF,
+    bodyFont: SANS,
+    qrInverted: true,
+    background(ctx, w, h) {
+      gradient(ctx, w, h, '#7c1220', '#3d0a12')
+    },
+    decoration(ctx, w, h) {
+      ctx.fillStyle = 'rgba(255,255,255,0.55)'
+      const dots = [[0.1, 0.12], [0.24, 0.07], [0.78, 0.09], [0.9, 0.2], [0.14, 0.72], [0.86, 0.78], [0.68, 0.9], [0.32, 0.88]]
+      for (const [x, y] of dots) {
+        ctx.beginPath()
+        ctx.arc(w * x, h * y, 4, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.strokeStyle = 'rgba(240,201,107,0.5)'
+      ctx.lineWidth = 2
+      ctx.strokeRect(64, 64, w - 128, h - 128)
+    },
+  },
+  {
+    id: 'grid',
+    name: '网格',
+    ink: '#0f1218',
+    mutedInk: '#5c6270',
+    accent: '#2b6cf6',
+    displayFont: SANS,
+    bodyFont: SANS,
+    qrInverted: false,
+    background(ctx, w, h) {
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(0, 0, w, h)
+      ctx.strokeStyle = 'rgba(15,18,24,0.07)'
+      ctx.lineWidth = 1
+      for (let x = 0; x <= w; x += 72) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke()
+      }
+      for (let y = 0; y <= h; y += 72) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke()
+      }
+    },
+    decoration(ctx, w, h) {
+      ctx.fillStyle = '#2b6cf6'
+      ctx.fillRect(0, 0, w, 18)
+      ctx.fillStyle = 'rgba(43,108,246,0.10)'
+      ctx.fillRect(w - 380, h - 620, 380, 620)
+    },
+  },
+]
+
+export function getPosterStyle(id: string): PosterStyle {
+  return POSTER_STYLES.find((style) => style.id === id) ?? POSTER_STYLES[0]
+}
+
+/** 按宽度折行，返回行数组。时间 O(字符数)。 */
+function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, maxLines: number): string[] {
+  const lines: string[] = []
+  let current = ''
+  for (const char of text) {
+    const next = current + char
+    if (ctx.measureText(next).width > maxWidth && current) {
+      lines.push(current)
+      current = char
+      if (lines.length === maxLines) break
+    } else {
+      current = next
+    }
+  }
+  if (lines.length < maxLines && current) lines.push(current)
+  return lines
+}
+
+const formatDate = (date: string): string => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return date
+  const [, month, day] = date.split('-')
+  return `${Number(month)} 月 ${Number(day)} 日`
+}
+
+export interface RenderOptions {
+  readonly event: PosterEvent
+  readonly url: string
+  readonly style: PosterStyle
+  /** 已生成好的二维码画布 */
+  readonly qr: HTMLCanvasElement | null
+  readonly width?: number
+  readonly height?: number
+}
+
+/** 时间 O(W·H)，空间 O(1)（画在调用方给的 canvas 上） */
+export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions): void {
+  const width = options.width ?? 1080
+  const height = options.height ?? 1440
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const { event, style, qr } = options
+
+  ctx.textBaseline = 'alphabetic'
+  style.background(ctx, width, height)
+  style.decoration?.(ctx, width, height)
+
+  const pad = 96
+  const contentWidth = width - pad * 2
+
+  // 顶部小标
+  ctx.fillStyle = style.accent
+  ctx.font = `600 24px ${style.bodyFont}`
+  ctx.letterSpacing = '6px'
+  ctx.fillText('KUL · ALUMNI', pad, 190)
+  ctx.letterSpacing = '0px'
+
+  // 标题：长标题自动降字号
+  const title = event.title.trim() || '活动'
+  let titleSize = title.length > 18 ? 72 : title.length > 10 ? 88 : 104
+  let titleLines: string[] = []
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    ctx.font = `800 ${titleSize}px ${style.displayFont}`
+    titleLines = wrap(ctx, title, contentWidth, 3)
+    const tooWide = titleLines.some((line) => ctx.measureText(line).width > contentWidth)
+    if (!tooWide) break
+    titleSize -= 12
+  }
+  ctx.fillStyle = style.ink
+  ctx.font = `800 ${titleSize}px ${style.displayFont}`
+  titleLines.forEach((line, index) => {
+    ctx.fillText(line, pad, 340 + index * (titleSize * 1.12))
+  })
+
+  const afterTitle = 340 + titleLines.length * (titleSize * 1.12) + 40
+
+  // 元信息
+  ctx.fillStyle = style.accent
+  ctx.font = `700 40px ${style.bodyFont}`
+  const dateText = [formatDate(event.date), event.time].filter(Boolean).join(' · ')
+  ctx.fillText(dateText, pad, afterTitle + 30)
+
+  ctx.fillStyle = style.ink
+  ctx.font = `500 34px ${style.bodyFont}`
+  const venueLines = wrap(ctx, event.venue || '地点待定', contentWidth, 2)
+  venueLines.forEach((line, index) => {
+    ctx.fillText(line, pad, afterTitle + 90 + index * 46)
+  })
+
+  if (event.kind) {
+    ctx.fillStyle = style.mutedInk
+    ctx.font = `500 28px ${style.bodyFont}`
+    ctx.fillText(event.kind, pad, afterTitle + 90 + venueLines.length * 46 + 24)
+  }
+
+  // 一句话简介：填在空白区，避免短文案时海报中间太空
+  if (event.summary) {
+    ctx.fillStyle = style.mutedInk
+    ctx.font = `400 30px ${style.bodyFont}`
+    const summaryLines = wrap(ctx, event.summary, contentWidth, 4)
+    summaryLines.forEach((line, index) => {
+      ctx.fillText(line, pad, afterTitle + 210 + index * 46)
+    })
+  }
+
+  // 二维码区
+  const qrSize = 300
+  const qrY = height - 300 - qrSize / 2
+  if (qr) {
+    const bg = style.qrInverted ? '#ffffff' : 'rgba(255,255,255,0.92)'
+    ctx.fillStyle = bg
+    ctx.beginPath()
+    ctx.roundRect(pad - 18, qrY - 18, qrSize + 36, qrSize + 36, 24)
+    ctx.fill()
+    ctx.drawImage(qr, pad, qrY, qrSize, qrSize)
+
+    ctx.fillStyle = style.ink
+    ctx.font = `700 34px ${style.bodyFont}`
+    ctx.fillText('扫码报名', pad + qrSize + 44, qrY + 120)
+
+    ctx.fillStyle = style.mutedInk
+    ctx.font = `500 24px ${style.bodyFont}`
+    ctx.fillText('微信扫一扫，或长按识别', pad + qrSize + 44, qrY + 168)
+
+    const shortUrl = options.url.replace(/^https?:\/\//, '')
+    ctx.font = `400 20px ${style.bodyFont}`
+    ctx.fillStyle = style.mutedInk
+    const urlLines = wrap(ctx, shortUrl, width - (pad + qrSize + 44) - pad, 2)
+    urlLines.forEach((line, index) => {
+      ctx.fillText(line, pad + qrSize + 44, qrY + 214 + index * 28)
+    })
+  }
+
+  // 页脚
+  ctx.fillStyle = style.mutedInk
+  ctx.font = `500 24px ${style.bodyFont}`
+  ctx.fillText(event.host || '鲁汶大学上海校友会', pad, height - 84)
+  ctx.textAlign = 'right'
+  ctx.fillText('kuleuven.sh', width - pad, height - 84)
+  ctx.textAlign = 'left'
+}

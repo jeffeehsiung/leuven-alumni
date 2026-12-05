@@ -166,6 +166,53 @@ server/importers/<platform>.test.mjs ← 用保存下来的 HTML 片段做单测
   场地名可能不准；`streetAddress` 是可靠的
 - 两边都拿不到的价格：留空，让用户填
 
+## 7.6 活动海报
+
+入口：活动 → 打开一场活动 → 「生成海报」。
+
+### 实现方式
+
+Canvas 2D 直接绘制，不用 html2canvas：
+
+- 导出 PNG 是确定性的，所见即所得
+- 文字换行、字重、留白都能精确控制
+- 一份绘制代码同时服务预览和下载
+
+```
+src/domain/poster.ts          样式定义 + renderPoster（纯绘制，可预览/可导出）
+src/components/PosterStudio.tsx  弹窗：切风格、下载、复制链接
+```
+
+### 加一种风格
+
+在 `POSTER_STYLES` 里加一个对象即可，不需要改渲染逻辑：
+
+```ts
+{
+  id: 'mono', name: '单色',
+  ink: '#111', mutedInk: '#666', accent: '#111',
+  displayFont: SANS, bodyFont: SANS, qrInverted: false,
+  background(ctx, w, h) { ... },   // 背景层
+  decoration?(ctx, w, h) { ... },  // 装饰层（可选）
+}
+```
+
+### 关于 taste-skill
+
+`github.com/Leonxlnx/taste-skill` 是**给 AI agent 的 SKILL.md 集合**，不是 CSS 框架，
+不能 `<link>` 进来。正确用法是把它当设计规范：
+
+- 界面的 soften/间距/圆角规则，已经体现在 `src/styles.css` 的 token 里
+- 海报的配色、留白、单一强调色，被编码成 4 个 style 对象
+
+如果以后要加风格，建议先按它的原则设计（少色、大留白、一个强调色），
+再落成一个 style 对象，而不是引入运行时依赖。
+
+### 二维码
+
+`qrcode` 包，**动态 import**，单独打成 ~26KB 的 chunk，只在打开海报时加载。
+二维码内容 = 当前页面地址 + `?event=<slug>`，所以沙盒活动的海报会指向沙盒。
+
 ## 8. 测试
 
 - 单测覆盖领域逻辑与 store 用例（49 个），不需要 DOM。

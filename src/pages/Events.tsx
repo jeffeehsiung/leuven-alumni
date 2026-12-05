@@ -10,6 +10,7 @@ import { DEAL_OPTIONS, EVENT_KINDS, ROLE_LABEL, SCORE_LABELS, SPONSOR_AMOUNTS, s
 import type { EventItem } from '../domain/models'
 import { useRole } from '../app/roles'
 import { Card, Empty, Field, Modal, SectionHead, Tag } from '../ui'
+import PosterStudio from '../components/PosterStudio'
 
 function EventCard({ event, onOpen }: { event: EventItem; onOpen: () => void }) {
   const upcoming = event.status === 'upcoming'
@@ -66,6 +67,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
   const [parsed, setParsed] = useState<ParsedEvent | null>(null)
   const [draft, setDraft] = useState({ title: '', date: '', venue: '', capacity: 40, kind: '年度聚会', summary: '' })
   const [created, setCreated] = useState('')
+  const [posterFor, setPosterFor] = useState<EventItem | null>(null)
   const [importError, setImportError] = useState('')
   const [importUrl, setImportUrl] = useState('')
   const [urlBusy, setUrlBusy] = useState(false)
@@ -238,10 +240,15 @@ export default function Events({ go }: { go: (id: string) => void }) {
               </div>
             ) : (
               <div className="btn-row">
+                {isManager ? (
+                  <button className="btn btn-primary" onClick={() => { setPosterFor(detail); setDetail(null) }}>
+                    生成海报
+                  </button>
+                ) : null}
                 {role === 'lurker' ? (
                   <div className="notice notice-warn">你还在观望 —— 报名需要先加入校友会。可先看往届回顾。</div>
                 ) : (
-                  <button className="btn btn-primary" onClick={() => { setDetail(null); go('register') }}>
+                  <button className="btn btn-ghost" onClick={() => { setDetail(null); go('register') }}>
                     立即报名（已有 {registered} 人）
                   </button>
                 )}
@@ -250,6 +257,20 @@ export default function Events({ go }: { go: (id: string) => void }) {
           </div>
         ) : null}
       </Modal>
+
+      <PosterStudio
+        open={posterFor !== null}
+        onClose={() => setPosterFor(null)}
+        event={{
+          slug: posterFor?.slug ?? '',
+          title: posterFor?.title ?? '',
+          date: posterFor?.date ?? '',
+          venue: posterFor?.venue ?? '',
+          kind: posterFor?.kind ?? '',
+          host: posterFor?.hostName ?? '',
+          summary: posterFor?.summary ?? '',
+        }}
+      />
 
       {/* 智能导入 */}
       <Modal open={importOpen} onClose={() => { setImportOpen(false); setParsed(null); setImportError('') }} title="智能导入活动">
