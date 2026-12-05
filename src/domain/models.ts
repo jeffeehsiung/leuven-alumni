@@ -114,6 +114,8 @@ export interface EventRecap {
   readonly netdiskCode: string
   readonly photoCount: number
   readonly highlights: readonly string[]
+  /** 多个相册时用这个（组织者常常发两三个链接） */
+  readonly links?: readonly { readonly url: string; readonly code: string }[]
 }
 
 /**

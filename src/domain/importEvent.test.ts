@@ -55,4 +55,21 @@ describe('parseEventText', () => {
     expect(result.title).toBe('未命名活动')
     expect(result.hits).toHaveLength(0)
   })
+
+  it('真实英文海报：Belgian Christmas', () => {
+    const poster = `BELGIAN Christmas
+Let's unite all Belgians (and Belgium lovers alike) for a delicious dinner to celebrate Christmas.
+THURSDAY DECEMBER 10th - 19H00-22H30
+GIFT SHARING: MAX 100 RMB !!! (play the game, bring a gift)
+MENU 268 RMB BEER DEALS 3*100 RMB
+上海市静安区南京西路1266号上海恒隆广场商场W104B号铺位`
+    const result = parseEventText(poster, TODAY)
+    expect(result.title).toBe('BELGIAN Christmas')
+    expect(result.date).toBe('2026-12-10')
+    expect(result.time).toBe('19:00')
+    expect(result.price).toBe('268')
+    expect(result.venue).toContain('南京西路')
+    expect(result.kind).toBe('聚餐 / 派对')
+    expect(result.hits.length).toBeGreaterThanOrEqual(3)
+  })
 })

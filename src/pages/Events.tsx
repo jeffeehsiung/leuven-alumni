@@ -253,12 +253,27 @@ export default function Events({ go }: { go: (id: string) => void }) {
                   ))}
                 </div>
                 <div className="recap-links">
-                  <a className="btn btn-sm btn-ghost" href={detail.recap.netdiskUrl} target="_blank" rel="noreferrer">
-                    {tr('打开百度网盘')}（{detail.recap.photoCount} {tr(tr('张照片'))}）
-                  </a>
-                  <button className="btn btn-sm btn-ghost" onClick={() => copyCode(detail.recap!.netdiskCode)}>
-                    {tr("提取码")} {detail.recap.netdiskCode} {copied ? '✓' : `· ${tr('复制')}`}
-                  </button>
+                  {detail.recap.links && detail.recap.links.length > 0 ? (
+                    detail.recap.links.map((link, index) => (
+                      <div className="recap-link-row" key={link.url}>
+                        <a className="btn btn-sm btn-ghost" href={link.url} target="_blank" rel="noreferrer">
+                          {tr('打开百度网盘')} {index + 1}
+                        </a>
+                        <button className="btn btn-sm btn-ghost" onClick={() => copyCode(link.code)}>
+                          {tr('提取码')} {link.code} {copied ? '✓' : `· ${tr('复制')}`}
+                        </button>
+                      </div>
+                    ))
+                  ) : (
+                    <>
+                      <a className="btn btn-sm btn-ghost" href={detail.recap.netdiskUrl} target="_blank" rel="noreferrer">
+                        {tr('打开百度网盘')}
+                      </a>
+                      <button className="btn btn-sm btn-ghost" onClick={() => copyCode(detail.recap!.netdiskCode)}>
+                        {tr('提取码')} {detail.recap.netdiskCode} {copied ? '✓' : `· ${tr('复制')}`}
+                      </button>
+                    </>
+                  )}
                 </div>
                 <div className="btn-row" style={{ marginTop: 14 }}>
                   <button className="btn btn-sm btn-primary" onClick={() => { setReviewFor(detail); setDetail(null) }}>

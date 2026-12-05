@@ -1068,3 +1068,4 @@ select.input {
 .picker-row.is-active { background: var(--wash, #f4f1e9); }
 .picker-row-name { font-weight: 600; }
 .picker-row-meta { color: var(--muted, #6d675c); font-size: 13px; }
+.recap-link-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
