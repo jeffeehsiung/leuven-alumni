@@ -140,7 +140,7 @@ export default function Cards() {
   if (!me) {
     return (
       <Card className="pad">
-        <Empty text="还没有任何报名数据。先去「报名」录入一位校友，名片会自动生成。" />
+        <Empty text={tr("还没有任何报名数据。先去「报名」录入一位校友，名片会自动生成。")} />
       </Card>
     )
   }

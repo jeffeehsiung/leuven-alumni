@@ -66,21 +66,21 @@ export default function Admin() {
   return (
     <div className="stack">
       <Card className="pad">
-        <SectionHead title="活动设置" desc="改完即时生效，头部与各页面同步更新。" />
+        <SectionHead title={tr("活动设置")} desc={tr("改完即时生效，头部与各页面同步更新。")} />
         <div className="form-grid">
-          <Field label="活动名称">
+          <Field label={tr("活动名称")}>
             <input className="input" value={settings.eventName} onChange={(e) => updateSettings({ eventName: e.target.value })} />
           </Field>
-          <Field label="活动名称（English）" hint="英文模式下显示；留空则用中文">
+          <Field label={tr("活动名称（English）")} hint={tr("英文模式下显示；留空则用中文")}>
             <input className="input" value={state.settings.eventNameEn ?? ''} onChange={(e) => updateSettings({ eventNameEn: e.target.value })} />
           </Field>
-          <Field label="地点（English）" hint="英文模式下显示">
+          <Field label={tr("地点（English）")} hint={tr("英文模式下显示")}>
             <input className="input" value={state.settings.venueEn ?? ''} onChange={(e) => updateSettings({ venueEn: e.target.value })} />
           </Field>
           <Field label={tr("日期")}>
             <input className="input" type="date" value={settings.eventDate} onChange={(e) => updateSettings({ eventDate: e.target.value })} />
           </Field>
-          <Field label="地点">
+          <Field label={tr("地点")}>
             <input className="input" value={settings.venue} onChange={(e) => updateSettings({ venue: e.target.value })} />
           </Field>
         </div>
@@ -110,8 +110,8 @@ export default function Admin() {
 
       <Card className="pad">
         <SectionHead
-          title="批量导入校友"
-          desc="把微信群成员备注整段粘进来，导入到校友名录。之后他们报名时能搜到自己，资料自动带出。"
+          title={tr("批量导入校友")}
+          desc={tr("把微信群成员备注整段粘进来，导入到校友名录。之后他们报名时能搜到自己，资料自动带出。")}
         />
         <textarea
           className="input textarea"
@@ -145,7 +145,7 @@ export default function Admin() {
               setRosterText('')
             }}
           >
-            {rosterBusy ? '导入中…' : `导入名录 ${rosterPreview.length} 人`}
+            {rosterBusy ? tr('导入中…') : `${tr('导入名录')} ${rosterPreview.length}`}
           </button>
           {rosterResult ? <span className="muted small">{rosterResult}</span> : null}
         </div>
@@ -175,8 +175,8 @@ export default function Admin() {
 
       <Card className="pad">
         <SectionHead
-          title="名录健康度"
-          desc="没有微信号的人，同名同届时会撞成一个人。补上就不用担心了。"
+          title={tr("名录健康度")}
+          desc={tr("没有微信号的人，同名同届时会撞成一个人。补上就不用担心了。")}
           action={
             <span className="muted small">
               共 {state.people.length} 人 · 缺微信号 {missingWechat.length} 人
@@ -184,7 +184,7 @@ export default function Admin() {
           }
         />
         {state.people.length === 0 ? (
-          <div className="empty">名录还是空的。先用上面的「批量导入校友」导入微信群备注。</div>
+          <div className="empty">{tr("名录还是空的。先用上面的「批量导入校友」导入微信群备注。")}</div>
         ) : missingWechat.length === 0 ? (
           <div className="notice">{tr("全部都有微信号了 👍 同名同届也不会再撞。")}</div>
         ) : (
@@ -278,11 +278,11 @@ export default function Admin() {
         <Card className="pad">
           <SectionHead
             title="活动回顾管理"
-            desc="活动结束后在这里写回顾、贴百度网盘链接与提取码，校友在「活动」页就能看到。"
+            desc={tr("活动结束后在这里写回顾、贴百度网盘链接与提取码，校友在「活动」页就能看到。")}
             action={<span className="muted">仅会长 / 管理者可见</span>}
           />
           <div className="form-grid">
-            <Field label="选择往届活动">
+            <Field label={tr("选择往届活动")}>
               <select
                 className="input"
                 value={recapId}
@@ -301,7 +301,7 @@ export default function Admin() {
                 ))}
               </select>
             </Field>
-            <Field label="百度网盘链接">
+            <Field label={tr("百度网盘链接")}>
               <input
                 className="input"
                 data-testid="recap-url"
@@ -310,7 +310,7 @@ export default function Admin() {
                 placeholder="https://pan.baidu.com/s/..."
               />
             </Field>
-            <Field label="提取码">
+            <Field label={tr("提取码")}>
               <input
                 className="input"
                 value={recapDraft.netdiskCode}
@@ -319,7 +319,7 @@ export default function Admin() {
               />
             </Field>
           </div>
-          <Field label="回顾正文">
+          <Field label={tr("回顾正文")}>
             <textarea
               className="input textarea"
               data-testid="recap-text"
@@ -386,12 +386,12 @@ export default function Admin() {
                   }
                 }}
               >
-                {inviteCopied ? tr('已复制 ✓') : '复制反馈邀请语'}
+                {inviteCopied ? tr('已复制 ✓') : tr('复制反馈邀请语')}
               </button>
             }
           />
           {feedback.length === 0 ? (
-            <div className="empty">还没有反馈。活动结束后可在「活动 → 回顾 → 填写反馈」收集。</div>
+            <div className="empty">{tr("还没有反馈。活动结束后可在「活动 → 回顾 → 填写反馈」收集。")}</div>
           ) : (
             <>
               <div className="grid grid-4" style={{ marginBottom: 16 }}>
@@ -442,7 +442,7 @@ export default function Admin() {
               return (
                 <div className="stat" key={status}>
                   <div className="stat-value">{count}</div>
-                  <div className="stat-label">{SPONSOR_STATUS_LABEL[status]}</div>
+                  <div className="stat-label">{tr(SPONSOR_STATUS_LABEL[status])}</div>
                   <div className="stat-hint">¥{amount.toLocaleString('zh-CN')}</div>
                 </div>
               )
@@ -533,7 +533,7 @@ export default function Admin() {
                           onChange={(e) => setSponsorStatus(item.id, e.target.value as SponsorStatus)}
                         >
                           {SPONSOR_STATUSES.map((status) => (
-                            <option key={status} value={status}>{SPONSOR_STATUS_LABEL[status]}</option>
+                            <option key={status} value={status}>{tr(SPONSOR_STATUS_LABEL[status])}</option>
                           ))}
                         </select>
                       </td>
@@ -590,7 +590,7 @@ export default function Admin() {
         <SectionHead title="危险区" desc="只影响本场活动的报名/需求/建议/赞助；校友名录会保留。操作前建议先导出备份。" />
         <div className="btn-row">
           <button className="btn btn-ghost" onClick={resetToDemo}>
-            恢复演示数据
+            {tr('恢复演示数据')}
           </button>
           <button
             className="btn btn-danger"
@@ -601,7 +601,7 @@ export default function Admin() {
               }
             }}
           >
-            清空演示数据（正式启用前点这里）
+            {tr('清空演示数据（正式启用前点这里）')}
           </button>
         </div>
       </Card>

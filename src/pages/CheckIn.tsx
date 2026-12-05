@@ -41,7 +41,7 @@ export default function CheckIn() {
         />
 
         {list.length === 0 ? (
-          <Empty text="没找到，检查一下名字或编号。" />
+          <Empty text={tr("没找到，检查一下名字或编号。")} />
         ) : (
           <div className="list">
             {list.map((p) => (

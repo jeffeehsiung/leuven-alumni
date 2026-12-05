@@ -39,7 +39,7 @@ export default function Ledger() {
   const exportCsv = () => {
     const header = '日期,类型,分类,金额,备注,记录人'
     const rows = ledger.map((entry) =>
-      [entry.date, entry.direction === 'income' ? '收入' : '支出', entry.category, entry.amount, entry.note, entry.createdBy]
+      [entry.date, entry.direction === 'income' ? tr('收入') : tr('支出'), entry.category, entry.amount, entry.note, entry.createdBy]
         .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
         .join(','),
     )
@@ -49,16 +49,16 @@ export default function Ledger() {
   return (
     <div className="stack">
       <div className="grid grid-3">
-        <Stat label="总收入" value={money(summary.income)} hint="赞助 + 票务" />
-        <Stat label="总支出" value={money(summary.expense)} hint="餐饮、场地、物料…" />
-        <Stat label="结余" value={money(summary.balance)} hint={summary.balance >= 0 ? '可结转到下一届' : '需要补缺口'} />
+        <Stat label={tr("总收入")} value={money(summary.income)} hint={tr("赞助 + 票务")} />
+        <Stat label={tr("总支出")} value={money(summary.expense)} hint={tr("餐饮、场地、物料…")} />
+        <Stat label={tr("结余")} value={money(summary.balance)} hint={summary.balance >= 0 ? tr('可结转到下一届') : tr('需要补缺口')} />
       </div>
 
       <Card className="pad">
         <SectionHead
-          title="记一笔"
-          desc="每一笔都有人、有日期、有分类。财务看这张表，会长看结余。"
-          action={<button className="btn btn-sm btn-ghost" onClick={exportCsv}>导出 CSV</button>}
+          title={tr("记一笔")}
+          desc={tr("每一笔都有人、有日期、有分类。财务看这张表，会长看结余。")}
+          action={<button className="btn btn-sm btn-ghost" onClick={exportCsv}>{tr("导出 CSV")}</button>}
         />
         <div className="form-grid form-grid-4">
           <label className="field">
@@ -68,27 +68,27 @@ export default function Ledger() {
           <label className="field">
             <span className="field-label">{tr("类型")}</span>
             <select className="input" value={form.direction} onChange={(e) => setForm({ ...form, direction: e.target.value as 'income' | 'expense' })}>
-              <option value="expense">支出</option>
-              <option value="income">收入</option>
+              <option value="expense">{tr("支出")}</option>
+              <option value="income">{tr("收入")}</option>
             </select>
           </label>
           <label className="field">
             <span className="field-label">{tr("分类")}</span>
             <select className="input" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as LedgerCategory })}>
               {LEDGER_CATEGORIES.map((category) => (
-                <option key={category} value={category}>{category}</option>
+                <option key={category} value={category}>{tr(category)}</option>
               ))}
             </select>
           </label>
           <label className="field">
-            <span className="field-label">金额（元）</span>
+            <span className="field-label">{tr("金额（元）")}</span>
             <input className="input" data-testid="ledger-amount" inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="0" />
           </label>
         </div>
         <div className="form-grid">
           <label className="field">
             <span className="field-label">{tr("备注")}</span>
-            <input className="input" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="例：场地定金" />
+            <input className="input" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder={tr("例：场地定金")} />
           </label>
           <label className="field">
             <span className="field-label">{tr("记录人")}</span>
@@ -96,14 +96,14 @@ export default function Ledger() {
           </label>
         </div>
         <div className="btn-row">
-          <button className="btn btn-primary" data-testid="ledger-submit" onClick={submit}>记一笔</button>
+          <button className="btn btn-primary" data-testid="ledger-submit" onClick={submit}>{tr("记一笔")}</button>
         </div>
       </Card>
 
       <Card className="pad">
-        <SectionHead title="账目明细" desc="按时间倒序，最近的在最上面。" action={<span className="muted">{ledger.length} 笔</span>} />
+        <SectionHead title={tr("账目明细")} desc={tr("按时间倒序，最近的在最上面。")} action={<span className="muted">{ledger.length} {tr("笔")}</span>} />
         {ledger.length === 0 ? (
-          <div className="empty">还没有账目。先记第一笔（比如场地定金）。</div>
+          <div className="empty">{tr("还没有账目。先记第一笔（比如场地定金）。")}</div>
         ) : (
           <div className="table-wrap">
             <table className="table">
@@ -114,7 +114,7 @@ export default function Ledger() {
                 {ledger.map((entry) => (
                   <tr key={entry.id}>
                     <td className="mono">{entry.date}</td>
-                    <td>{entry.direction === 'income' ? '收入' : '支出'}</td>
+                    <td>{entry.direction === "income" ? tr("收入") : tr("支出")}</td>
                     <td>{entry.category}</td>
                     <td className={entry.direction === 'income' ? 'ledger-in' : 'ledger-out'}>{money(entry.amount)}</td>
                     <td>{entry.note || '—'}</td>

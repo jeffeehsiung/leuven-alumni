@@ -26,7 +26,7 @@ export default function Seating() {
       <Card className="pad">
         <SectionHead
           title={tr("换桌分组")}
-          desc="算法会同时避开「同行业扎堆」「同公司同桌」「和刚聊过的人再撞见」。"
+          desc={tr("算法会同时避开「同行业扎堆」「同公司同桌」「和刚聊过的人再撞见」。")}
           action={<button className="btn btn-primary" onClick={generate}>{tr("生成方案")}</button>}
         />
 
@@ -81,7 +81,7 @@ export default function Seating() {
 
       {plans.length === 0 ? (
         <Card className="pad">
-          <Empty text="点右上角「生成方案」，会按上面的规模排好每一轮。" />
+          <Empty text={tr("点右上角「生成方案」，会按上面的规模排好每一轮。")} />
         </Card>
       ) : (
         <div className="stack">
