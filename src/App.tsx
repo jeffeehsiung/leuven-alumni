@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { store, useApp, useStoreStatus } from './app/store'
 import { resolveEventSlug } from './data/createRepository'
+import { KNOWN_EVENT_EN } from './domain/knownEvents'
 import { apiBase, getPasscode, needsPasscode, setPasscode, verifyPasscode } from './data/auth'
 import { canAccess, setRole, useRole } from './app/roles'
 import { ROLES, ROLE_LABEL, type TabId } from './domain/config'
@@ -234,7 +235,8 @@ export default function App() {
               ? allEvents.map((event) => {
                   // 服务端没给英文名时，用快照里同 slug 的 titleEn 兜底
                   const local = state.events.find((item) => item.slug === event.slug)
-                  const english = event.nameEn || (local && local.titleEn) || ''
+                  const english =
+                    event.nameEn || (local && local.titleEn) || KNOWN_EVENT_EN[event.slug] || ''
                   return {
                     slug: event.slug,
                     label: `${(lang === 'en' && english) || event.name} · ${event.date}`,
