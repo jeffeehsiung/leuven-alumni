@@ -263,6 +263,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
       </Modal>
 
       <PosterStudio
+        key={posterFor?.id ?? 'none'}
         open={posterFor !== null}
         onClose={() => setPosterFor(null)}
         sponsors={confirmedSponsors.map((item) => ({ name: item.company, logoUrl: item.logoUrl }))}

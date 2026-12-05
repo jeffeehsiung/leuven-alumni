@@ -19,14 +19,35 @@ const MAX_BODY_BYTES = 2 * 1024 * 1024
 
 const pool = new Pool({ connectionString: DATABASE_URL, max: 8 })
 
-const CORS = {
-  'Access-Control-Allow-Origin': process.env.CORS_ORIGIN ?? '*',
-  'Access-Control-Allow-Methods': 'GET,PUT,POST,OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+/**
+ * CORS_ORIGIN 支持逗号分隔的多个来源（线上域名 + 本地调试）。
+ * 按请求的 Origin 逐条匹配，匹配不上就不回 ACAO，浏览器会自己拦。
+ */
+const CORS_ORIGINS = (process.env.CORS_ORIGIN ?? '')
+  .split(',')
+  .map((item) => item.trim())
+  .filter(Boolean)
+
+function corsHeaders(req) {
+  const origin = req.headers.origin ?? ''
+  const headers = {
+    'Access-Control-Allow-Methods': 'GET,PUT,POST,OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    Vary: 'Origin',
+  }
+  if (CORS_ORIGINS.length === 0) {
+    headers['Access-Control-Allow-Origin'] = '*'
+  } else if (CORS_ORIGINS.includes(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin
+  }
+  return headers
 }
 
-function json(res, status, payload) {
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...CORS })
+function json(res, status, payload, req) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    ...corsHeaders(req ?? res.__req ?? { headers: {} }),
+  })
   res.end(JSON.stringify(payload))
 }
 
@@ -35,10 +56,17 @@ async function readBody(req) {
   let size = 0
   for await (const chunk of req) {
     size += chunk.length
-    if (size > MAX_BODY_BYTES) throw new Error('payload too large')
+    if (size > MAX_BODY_BYTES) {
+      throw Object.assign(new Error('请求体太大'), { status: 413 })
+    }
     chunks.push(chunk)
   }
-  return chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : null
+  if (chunks.length === 0) return null
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  } catch {
+    throw Object.assign(new Error('请求体不是合法 JSON'), { status: 400 })
+  }
 }
 
 const toIso = (value) => (value ? new Date(value).toISOString() : null)
@@ -273,12 +301,15 @@ async function replaceSnapshot(client, slug, snapshot) {
     )
   }
 
-  await client.query(
-    `insert into event_extras (event_slug, data, updated_at)
-     values ('__directory', $1::jsonb, now())
-     on conflict (event_slug) do update set data = excluded.data, updated_at = now()`,
-    [JSON.stringify({ people: snapshot.people ?? [] })],
-  )
+  // 只有客户端显式带了 people 才覆盖名录；旧缓存的前端不带这个字段，不能把名录清空
+  if (Array.isArray(snapshot.people)) {
+    await client.query(
+      `insert into event_extras (event_slug, data, updated_at)
+       values ('__directory', $1::jsonb, now())
+       on conflict (event_slug) do update set data = excluded.data, updated_at = now()`,
+      [JSON.stringify({ people: snapshot.people })],
+    )
+  }
 
   await client.query(
     `insert into event_extras (event_slug, data, updated_at)
@@ -309,11 +340,17 @@ async function replaceSnapshot(client, slug, snapshot) {
 import { importFromUrl, ImportError, supportedPlatforms } from './importers/index.mjs'
 
 export async function handleRequest(req, res) {
+  res.__req = req
   const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`)
-  const slug = url.searchParams.get('event') ?? DEFAULT_EVENT
+  const rawSlug = url.searchParams.get('event')
+  const slug = rawSlug === null || rawSlug === '' ? DEFAULT_EVENT : rawSlug
+  if (!/^[a-z0-9-]{1,40}$/i.test(slug)) {
+    json(res, 400, { error: 'event 参数不合法（只允许字母数字和横线）' })
+    return
+  }
 
   if (req.method === 'OPTIONS') {
-    res.writeHead(204, CORS)
+    res.writeHead(204, corsHeaders(req))
     res.end()
     return
   }
@@ -462,8 +499,14 @@ export async function handleRequest(req, res) {
 
     json(res, 404, { error: 'not found' })
   } catch (error) {
+    const status = Number(error?.status)
+    if (status >= 400 && status < 500) {
+      // 客户端错误（JSON 坏了、请求体太大）不算服务端故障，不刷错误日志
+      json(res, status, { error: String(error?.message ?? error) })
+      return
+    }
     console.error('[api]', error)
-    json(res, 500, { error: String(error?.message ?? error) })
+    json(res, 500, { error: '服务器开小差了，请稍后重试' })
   }
 }
 

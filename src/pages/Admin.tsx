@@ -594,7 +594,7 @@ export default function Admin() {
 
       {isManager ? (
       <Card className="pad danger-zone">
-        <SectionHead title="危险区" desc="这两个按钮会影响全部数据，操作前先导出备份。" />
+        <SectionHead title="危险区" desc="只影响本场活动的报名/需求/建议/赞助；校友名录会保留。操作前建议先导出备份。" />
         <div className="btn-row">
           <button className="btn btn-ghost" onClick={resetToDemo}>
             恢复演示数据
@@ -602,7 +602,7 @@ export default function Admin() {
           <button
             className="btn btn-danger"
             onClick={() => {
-              if (window.confirm('清空全部报名与需求数据？此操作不可撤销。')) {
+              if (window.confirm('清空本场活动的报名、需求、建议与赞助？校友名录会保留，此操作不可撤销。')) {
                 clearDemo()
                 setMsg('已清空，现在是干净的活动数据。')
               }

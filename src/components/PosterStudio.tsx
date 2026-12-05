@@ -67,6 +67,12 @@ export default function PosterStudio({
     })
   }, [open, event.greeting, event.theme, event.checkInTime, event.startTime, event.endTime, event.dressCode, event.notes, event.host])
 
+  // 父组件每次渲染都会传新的对象/数组，用内容做 key，避免无意义重绘
+  const eventKey = [
+    event.slug, event.title, event.date, event.venue, event.host, event.summary,
+  ].join('|')
+  const sponsorsKey = sponsors.map((item) => `${item.name}:${item.logoUrl}`).join('|')
+
   const url = typeof window === 'undefined'
     ? ''
     : `${window.location.origin}${window.location.pathname}?event=${encodeURIComponent(event.slug)}`
@@ -119,7 +125,8 @@ export default function PosterStudio({
     return () => {
       cancelled = true
     }
-  }, [open, activeStyleId, event, url, sponsors, details])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, activeStyleId, eventKey, sponsorsKey, url, details])
 
   const download = () => {
     const canvas = canvasRef.current

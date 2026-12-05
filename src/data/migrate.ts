@@ -40,6 +40,7 @@ function normalizeParticipant(raw: unknown): Participant | null {
         ? (raw.status as Participant['status'])
         : 'confirmed',
     personId: typeof raw.personId === 'string' ? raw.personId : '',
+    wechat: typeof raw.wechat === 'string' ? raw.wechat : '',
     title: typeof raw.title === 'string' ? raw.title : '',
     email: typeof raw.email === 'string' ? raw.email : '',
     companyStage: typeof raw.companyStage === 'string' ? (raw.companyStage as Participant['companyStage']) : '大型企业',
@@ -53,6 +54,23 @@ function normalizeParticipant(raw: unknown): Participant | null {
 
 const asStringArray = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
+
+/** 名录条目：老版本没有 wechat，必须补上，否则 .trim() 会崩 */
+function normalizePerson(raw: unknown): AppSnapshot['people'][number] | null {
+  if (!isRecord(raw) || typeof raw.id !== 'string' || typeof raw.name !== 'string') return null
+  return {
+    ...(raw as unknown as AppSnapshot['people'][number]),
+    alias: typeof raw.alias === 'string' ? raw.alias : '',
+    wechat: typeof raw.wechat === 'string' ? raw.wechat : '',
+    email: typeof raw.email === 'string' ? raw.email : '',
+    contact: typeof raw.contact === 'string' ? raw.contact : '',
+    keywords: asStringArray(raw.keywords),
+    needTypes: Array.isArray(raw.needTypes) ? (raw.needTypes as AppSnapshot['people'][number]['needTypes']) : [],
+    needText: typeof raw.needText === 'string' ? raw.needText : '',
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date(0).toISOString(),
+    source: raw.source === 'registration' ? 'registration' : 'import',
+  }
+}
 
 /** 补齐活动后加的字段（老快照里没有 posterStyle） */
 function normalizeEvent(raw: unknown): AppSnapshot['events'][number] | null {
@@ -110,7 +128,9 @@ export function migrateSnapshot(raw: unknown, fallback: () => AppSnapshot): AppS
           updatedAt: item.updatedAt ?? item.createdAt,
         }))
       : [],
-    people: Array.isArray(raw.people) ? (raw.people as AppSnapshot['people']) : [],
+    people: Array.isArray(raw.people)
+      ? raw.people.map(normalizePerson).filter((p): p is AppSnapshot['people'][number] => p !== null)
+      : [],
     participants,
     needs: Array.isArray(raw.needs) ? (raw.needs as AppSnapshot['needs']) : [],
     suggestions: Array.isArray(raw.suggestions)

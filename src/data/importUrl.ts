@@ -19,7 +19,8 @@ export type ImportUrlResult =
   | { readonly ok: false; readonly error: string }
 
 export async function importEventFromUrl(url: string): Promise<ImportUrlResult> {
-  const base = import.meta.env.VITE_API_URL
+  const base =
+    import.meta.env.VITE_DATA_SOURCE === 'http' ? import.meta.env.VITE_API_URL : ''
   if (!base) {
     return { ok: false, error: '这个功能需要后端支持：当前是本地存储模式，没有 API 可抓取。' }
   }

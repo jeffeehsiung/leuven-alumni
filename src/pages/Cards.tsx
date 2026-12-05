@@ -314,7 +314,7 @@ export default function Cards() {
         ) : null}
       </Modal>
 
-      <EditProfile open={editing} onClose={() => setEditing(false)} person={me} />
+      <EditProfile key={me.id} open={editing} onClose={() => setEditing(false)} person={me} />
 
       <Modal open={faceToFace !== null} onClose={() => setFaceToFace(null)} title="面对面 · 把这块给对方看">
         {faceToFace ? <CardFace person={faceToFace} large /> : null}

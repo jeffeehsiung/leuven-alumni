@@ -179,6 +179,10 @@ npm run dev:http  # 前端以 Postgres 为数据源
 | `.github/workflows/notify.yml` | 每天北京时间 10:00 推送企业微信群提醒 |
 | `scripts/wecom.mjs` | 企业微信群机器人 CLI，支持 `--dry-run` |
 | `scripts/smoke.mjs` | 无头浏览器冒烟测试 + 截图 |
+| `scripts/audit.mjs` | 全站审计：4 个角色 × 全部标签页，收集错误/溢出 |
+| `scripts/e2e-flows.mjs` | 主流程回归：报名→名帖墙→改资料→确认→签到→换桌→记账 |
+| `scripts/e2e-directory.mjs` | 名录→报名带出→提交全链路 |
+| `scripts/e2e-edge.mjs` | 边界：空字段活动出海报、导出 CSV |
 | `scripts/qa.mjs` | 主流程自动化测试（19 项断言） |
 | `scripts/qa2.mjs` | 角色边界自动化测试（11 项断言） |
 

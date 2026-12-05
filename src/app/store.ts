@@ -798,7 +798,8 @@ export class AppStore {
   }
 
   resetDemo(): void {
-    this.commit(createSeedSnapshot(this.clock()))
+    // 演示数据只重置活动数据，校友名录是真实资产，必须保留
+    this.commit({ ...createSeedSnapshot(this.clock()), people: this.snapshot.people })
   }
 
   exportSnapshot(): AppSnapshot {

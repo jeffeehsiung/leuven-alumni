@@ -9,7 +9,12 @@ export interface NotifyResult {
   readonly ok: boolean
 }
 
+/**
+ * 只有 http 模式（连后端）才回落到远程服务。
+ * 本地模式（VITE_DATA_SOURCE=local）不该把报名请求打到线上，否则会报 CORS。
+ */
 function apiBase(): string | null {
+  if (import.meta.env.VITE_DATA_SOURCE !== 'http') return null
   const base = import.meta.env.VITE_API_URL
   return base ? base.replace(/\/$/, '') : null
 }
