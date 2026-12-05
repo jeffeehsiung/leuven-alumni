@@ -447,6 +447,11 @@ export async function handleRequest(req, res) {
     if (url.pathname === '/api/register' && req.method === 'POST') {
       const payload = await readBody(req)
       if (!payload?.name) return json(res, 400, { error: 'name is required' })
+      // 届别容忍 08 / 2012级 这类写法，和客户端保持一致的规范化
+      if (typeof payload.cohort === 'string') {
+        const digits = payload.cohort.replace(/\D/g, '')
+        payload.cohort = digits.length === 2 ? `20${digits}` : digits
+      }
       // 数据库有 not null / check 约束，缺字段会变成 500；这里先挡成 400
       const cohort = Number(payload.cohort)
       if (!Number.isInteger(cohort) || cohort < 1950 || cohort > 2100) {

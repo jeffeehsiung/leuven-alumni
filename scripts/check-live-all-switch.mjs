@@ -5,21 +5,26 @@ const page = await browser.newPage()
 await page.setViewport({ width: 1280, height: 420, deviceScaleFactor: 2 })
 await page.goto('https://jeffeehsiung.github.io/leuven-alumni/?lang=en', { waitUntil: 'networkidle0' })
 await wait(2600)
+
 const switchTo = async (slug) => {
-  await page.evaluate((s) => {
-    const sel = document.querySelector('[data-testid="event-select"]')
-    const set = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set
-    set.call(sel, s); sel.dispatchEvent(new Event('change', { bubbles: true }))
-  }, slug)
-  await wait(2200)
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => null),
+    page.evaluate((s) => {
+      const sel = document.querySelector('[data-testid="event-select"]')
+      const set = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set
+      set.call(sel, s)
+      sel.dispatchEvent(new Event('change', { bubbles: true }))
+    }, slug),
+  ])
+  await wait(1800)
   return page.evaluate(() => ({
+    url: new URLSearchParams(location.search).get('event'),
     title: document.querySelector('.brand-title')?.textContent?.trim(),
-    sub: document.querySelector('.brand-sub')?.textContent?.trim().replace(/\s+/g, ' ').slice(0, 60),
-    banner: document.querySelector('.switch-banner')?.innerText.replace(/\s+/g,' ').slice(0, 80) ?? '(none)',
   }))
 }
+
 for (const slug of ['belgian-christmas', 'kuleuven-2026-winter', 'preview', 'belgian-christmas']) {
-  console.log(slug, '→', JSON.stringify(await switchTo(slug)))
+  console.log('→', slug, JSON.stringify(await switchTo(slug)))
 }
 await page.screenshot({ path: 'screenshots/v60-switch-final.png' })
 await browser.close()

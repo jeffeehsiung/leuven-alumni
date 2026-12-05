@@ -489,6 +489,8 @@ e2e 脚本必须显式带 `?lang=zh`（已在脚本里处理）。
 服务端存进 `event_extras.data.settings`，读取时合并回来。列上的字段优先。
 
 **活动切换**：头部有活动下拉，任意两场之间可以互跳（`?event=slug`）。
+列表来自 `GET /api/events`（整张 events 表），**不是**当前快照里的 `events` 数组——
+否则切到一场 events 为空的活动后，就再也切不回去了。
 横幅只在「控制台 ≠ 最近一场」时出现；比较用 slug，不用标题
 （标题可能来自 events 数组，和 settings 里的不一致）。
 
