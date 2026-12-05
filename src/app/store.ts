@@ -205,6 +205,7 @@ export class AppStore {
       needTypes: value.needTypes,
       needText: value.needText.trim(),
       contact: value.contact.trim(),
+      email: value.email.trim(),
       consent: value.consent,
       contrib: { ...value.contrib, note: value.contrib.note.trim() },
       kids: value.kids,

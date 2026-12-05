@@ -40,6 +40,7 @@ function normalizeParticipant(raw: unknown): Participant | null {
         ? (raw.status as Participant['status'])
         : 'confirmed',
     title: typeof raw.title === 'string' ? raw.title : '',
+    email: typeof raw.email === 'string' ? raw.email : '',
     companyStage: typeof raw.companyStage === 'string' ? (raw.companyStage as Participant['companyStage']) : '大型企业',
     isFounder: raw.isFounder === true,
     hasStartupIdea: raw.hasStartupIdea === true,

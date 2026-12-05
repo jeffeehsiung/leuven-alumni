@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { addNotification, addParticipant, useApp } from '../app/store'
 import { capacityInfo, confirmedParticipants } from '../app/selectors'
 import { rankByMatch } from '../domain/matching'
-import { notifyBackend } from '../data/notify'
+import { notifyBackend, sendWelcomeEmail } from '../data/notify'
+import { downloadVCard, toCardText } from '../data/vcard'
+import CardFace from '../components/CardFace'
 import { setCardMeId } from '../app/prefs'
 import {
   COMPANY_STAGES,
@@ -43,6 +45,7 @@ interface FormState {
   contribForm: ContribForm | ''
   contribNote: string
   contact: string
+  email: string
   kids: number
   dietary: string
   publishIndustry: boolean
@@ -70,6 +73,7 @@ const EMPTY: FormState = {
   contribForm: '',
   contribNote: '',
   contact: '',
+  email: '',
   kids: 0,
   dietary: DIETARY_HINTS[0],
   publishIndustry: true,
@@ -100,6 +104,8 @@ export default function Register({ go }: { go: (id: string) => void }) {
   const [restored, setRestored] = useState(initial.restored)
   const [error, setError] = useState('')
   const [done, setDone] = useState<Participant | null>(null)
+  const [mailState, setMailState] = useState<{ ok: boolean; channel: string } | null>(null)
+  const [copied, setCopied] = useState(false)
 
   // 草稿自动保存：填到一半去接个电话、换个设备回来还能继续
   useEffect(() => {
@@ -142,6 +148,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
       needTypes: form.needTypes,
       needText: form.needText,
       contact: form.contact,
+      email: form.email,
       kids: Number(form.kids) || 0,
       dietary: form.dietary,
       contrib: { types: form.contribTypes, form: form.contribForm, note: form.contribNote },
@@ -181,6 +188,26 @@ export default function Register({ go }: { go: (id: string) => void }) {
         ok: res.ok,
       })
     })
+    // 报名确认邮件（未配置 Resend 时不阻塞报名）
+    void sendWelcomeEmail({
+      to: result.value.email,
+      name: result.value.name,
+      code: result.value.code,
+      eventTitle: snapshot.settings.eventName,
+      eventDate: snapshot.settings.eventDate,
+      venue: snapshot.settings.venue,
+      cardUrl: window.location.origin + window.location.pathname,
+    })
+      .then((res) => {
+        setMailState(res)
+        addNotification({
+          channel: res.channel,
+          title: `报名确认邮件 → ${result.value.email}`,
+          body: res.ok ? '已通过 Resend 发出' : '未配置邮件服务，仅记录日志',
+          ok: res.ok,
+        })
+      })
+      .catch(() => setMailState({ ok: false, channel: '邮件发送异常' }))
   }
 
   const matches = done
@@ -193,20 +220,40 @@ export default function Register({ go }: { go: (id: string) => void }) {
         <Card className="pad center">
           <div className="success-mark">✓</div>
           <h2>{done.status === 'waitlisted' ? '已进入候补名单' : '登记成功，电子名片已生成'}</h2>
-          <p className="muted">名片在「电子名片」页，可直接复制或导出到手机通讯录。</p>
-          <div className="namecard">
-            <div className="namecard-code">{done.code}</div>
-            <div className="namecard-name">{done.name}</div>
-            <div className="namecard-meta">{done.title || personaLabel(done)} @ {done.company || '—'}</div>
-            <div className="namecard-meta">
-              {done.cohort} 届 · {done.program || '—'}
+          <p className="muted">
+            名片已经生成，可保存到通讯录，也可以随时在「电子名片」页查看。
+          </p>
+          {mailState ? (
+            <div className={mailState.ok ? 'notice' : 'notice notice-warn'} style={{ textAlign: 'left' }}>
+              {mailState.ok
+                ? `确认邮件已发送到 ${done.email}`
+                : `邮件未发送（${mailState.channel}）。编号已保存，现场凭它签到。`}
             </div>
-            <div className="tag-row">
-              <span className="tag tag-blue">{done.industry}</span>
-              <span className="tag tag-gray">{done.companyStage}</span>
-              {done.isFounder ? <span className="tag tag-rose">创始人</span> : null}
-              {done.hasStartupIdea ? <span className="tag tag-amber">有创业想法</span> : null}
-            </div>
+          ) : null}
+          <div className="success-card">
+            <CardFace person={done} />
+          </div>
+          <div className="btn-row center-row">
+            <button
+              className="btn btn-ghost btn-sm"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(toCardText(done))
+                  setCopied(true)
+                  setTimeout(() => setCopied(false), 1500)
+                } catch {
+                  window.prompt('手动复制：', toCardText(done))
+                }
+              }}
+            >
+              {copied ? '已复制 ✓' : '复制名片文本'}
+            </button>
+            <button className="btn btn-ghost btn-sm" onClick={() => downloadVCard(done)}>
+              导出 .vcf
+            </button>
+            <button className="btn btn-ghost btn-sm" onClick={() => window.print()}>
+              打印 / 存为 PDF
+            </button>
           </div>
           <div className="btn-row center-row">
             <button className="btn btn-primary" onClick={() => setDone(null)}>
@@ -431,19 +478,30 @@ export default function Register({ go }: { go: (id: string) => void }) {
         </div>
 
         <div className="form-grid">
-          <Field label="微信号 / 邮箱" hint="仅在本人授权后才会展示">
+          <Field label="邮箱" required hint="报名确认会发到这里，不对外公开">
+            <input
+              className="input"
+              type="email"
+              data-testid="reg-email"
+              value={form.email}
+              onChange={(e) => set('email', e.target.value)}
+              placeholder="you@example.com"
+            />
+          </Field>
+          <Field label="微信号（选填）" hint="仅在你授权后才展示">
             <input className="input" value={form.contact} onChange={(e) => set('contact', e.target.value)} />
           </Field>
-          <Field label="饮食禁忌">
-            <select className="input" value={form.dietary} onChange={(e) => set('dietary', e.target.value)}>
-              {DIETARY_HINTS.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </Field>
         </div>
+
+        <Field label="饮食禁忌">
+          <select className="input" value={form.dietary} onChange={(e) => set('dietary', e.target.value)}>
+            {DIETARY_HINTS.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </Field>
 
         <div className="consent-box">
           <div className="consent-title">信息展示授权（GDPR / 个人信息保护法要求）</div>

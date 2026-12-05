@@ -75,6 +75,7 @@ function mapParticipant(row) {
     needTypes: toArray(row.need_types),
     needText: row.need_text,
     contact: row.contact,
+    email: row.email ?? '',
     consent: {
       publishIndustry: row.publish_industry,
       publishCompany: row.publish_company,
@@ -182,7 +183,7 @@ function participantParams(eventId, p, code) {
     p.city ?? '', p.industry, p.keywords ?? [],
     p.interests?.bizCollab ?? [], p.interests?.bizEvent ?? [],
     p.interests?.socialCollab ?? [], p.interests?.socialEvent ?? [],
-    p.needTypes ?? [], p.needText ?? '', p.contact ?? '',
+    p.needTypes ?? [], p.needText ?? '', p.contact ?? '', p.email ?? '',
     p.consent?.publishIndustry ?? true, p.consent?.publishCompany ?? true, p.consent?.publishContact ?? false,
     p.contrib?.types ?? [], p.contrib?.form ? p.contrib.form : null, p.contrib?.note ?? '',
     p.kids ?? 0, p.dietary ?? '', p.registeredAt ?? new Date().toISOString(), p.checkedInAt ?? null,
@@ -337,6 +338,28 @@ const server = createServer(async (req, res) => {
       } finally {
         client.release()
       }
+      return
+    }
+
+    if (url.pathname === '/api/email' && req.method === 'POST') {
+      const payload = await readBody(req)
+      const apiKey = process.env.RESEND_API_KEY
+      if (!apiKey) return json(res, 200, { ok: false, delivered: false, reason: 'RESEND_API_KEY 未配置' })
+      if (!payload?.to) return json(res, 400, { error: 'to is required' })
+
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          from: process.env.MAIL_FROM ?? 'onboarding@resend.dev',
+          to: [payload.to],
+          subject: payload.subject ?? '校友会通知',
+          html: payload.html ?? '',
+        }),
+      })
+      const result = await response.text()
+      if (!response.ok) console.error('[resend]', response.status, result)
+      json(res, response.ok ? 200 : 502, { ok: response.ok, delivered: response.ok })
       return
     }
 

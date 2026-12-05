@@ -19,12 +19,8 @@ export function toVCard(person: Participant): string {
     `FN:${escapeVCard(person.name)}`,
     `ORG:${escapeVCard(person.company || '')}`,
     `TITLE:${escapeVCard(person.title || personaLabel(person))}`,
-    person.contact && person.contact.includes('@')
-      ? `EMAIL;TYPE=INTERNET:${escapeVCard(person.contact)}`
-      : '',
-    person.contact && !person.contact.includes('@')
-      ? `X-WECHAT:${escapeVCard(person.contact)}`
-      : '',
+    person.email ? `EMAIL;TYPE=INTERNET:${escapeVCard(person.email)}` : '',
+    person.contact ? `X-WECHAT:${escapeVCard(person.contact)}` : '',
     `NOTE:${escapeVCard(cardNote(person))}`,
     `X-KUL-COHORT:${escapeVCard(person.cohort)}`,
     `X-KUL-INDUSTRY:${escapeVCard(person.industry)}`,

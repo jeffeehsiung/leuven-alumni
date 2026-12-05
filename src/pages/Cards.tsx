@@ -13,74 +13,7 @@ import type { Participant } from '../domain/models'
 import { personaLabel, rankByMatch, type MatchResult } from '../domain/matching'
 import { downloadVCard, toCardText } from '../data/vcard'
 import { Card, Empty, Modal, SectionHead } from '../ui'
-
-function CardFace({ person, large = false }: { person: Participant; large?: boolean }) {
-  const isStartup = STARTUP_STAGES.includes(person.companyStage)
-  return (
-    <div className={'ecard' + (large ? ' ecard-lg' : '')}>
-      <div className="ecard-head">
-        <span className="ecard-brand">KUL · 校友名片</span>
-        <span className="ecard-code">{person.code}</span>
-      </div>
-
-      <div className="ecard-name">{person.name}</div>
-      <div className="ecard-role">
-        {person.title || personaLabel(person)}
-        {person.company ? <span className="ecard-org"> @ {person.company}</span> : null}
-      </div>
-      <div className="ecard-sub">
-        {person.cohort} 届 · {person.program || '—'} · {person.city}
-      </div>
-
-      <div className="tag-row">
-        <span className="tag tag-blue">{person.industry}</span>
-        <span className="tag tag-gray">{person.companyStage}</span>
-        {isStartup ? <span className="tag tag-violet">新创</span> : null}
-        {person.isFounder ? <span className="tag tag-rose">创始人</span> : null}
-        {person.hasStartupIdea ? <span className="tag tag-amber">有创业想法</span> : null}
-      </div>
-
-      {person.hasStartupIdea && person.startupIdeaNote ? (
-        <div className="ecard-idea">💡 {person.startupIdeaNote}</div>
-      ) : null}
-
-      <div className="ecard-interests">
-        {INTEREST_DIMENSIONS.map((dimension) => {
-          const tags = person.interests[dimension.key]
-          if (tags.length === 0) return null
-          return (
-            <div className="ecard-interest-row" key={dimension.key}>
-              <span className="ecard-interest-label">{dimension.short}</span>
-              <span className="ecard-interest-tags">
-                {tags.map((tag) => (
-                  <span className={'tag tag-' + dimension.tone} key={tag}>
-                    {tag}
-                  </span>
-                ))}
-              </span>
-            </div>
-          )
-        })}
-      </div>
-
-      {(person.needText || person.contrib.types.length > 0) && (
-        <div className="ecard-foot">
-          {person.needText ? (
-            <div>
-              <b>在找</b> {person.needText}
-            </div>
-          ) : null}
-          {person.contrib.types.length > 0 ? (
-            <div>
-              <b>可提供</b> {person.contrib.types.join('、')}
-              {person.contrib.form ? `（${person.contrib.form}）` : ''}
-            </div>
-          ) : null}
-        </div>
-      )}
-    </div>
-  )
-}
+import CardFace from '../components/CardFace'
 
 function MatchRow({
   rank,

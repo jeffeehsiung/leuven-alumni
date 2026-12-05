@@ -68,6 +68,8 @@ export interface Participant {
   readonly needTypes: readonly NeedType[]
   readonly needText: string
   readonly contact: string
+  /** 报名确认邮件的收件地址；不对外公开 */
+  readonly email: string
   readonly consent: Consent
   readonly contrib: Contribution
   readonly kids: number
@@ -221,6 +223,7 @@ export interface RegisterInput {
   readonly needTypes: readonly NeedType[]
   readonly needText: string
   readonly contact: string
+  readonly email: string
   readonly kids: number
   readonly dietary: string
   readonly contrib: Contribution

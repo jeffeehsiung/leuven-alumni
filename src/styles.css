@@ -955,3 +955,5 @@ select.input {
 @media (max-width: 620px) {
   .sponsor-amounts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+.success-card { max-width: 380px; margin: 20px auto 4px; text-align: left; }

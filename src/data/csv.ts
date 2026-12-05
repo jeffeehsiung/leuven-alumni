@@ -24,7 +24,7 @@ export function participantsToCSV(people: readonly Participant[]): string {
     '编号', '姓名', '届别', '专业', '职位', '公司', '公司阶段', '创始人', '创业想法', '创业想法说明',
     '城市', '行业', '关键词',
     '商务合作意向', '商业活动意向', '非商务合作意向', '非商业活动意向',
-    '需求类型', '需求描述', '贡献类型', '贡献形式', '贡献说明', '联系方式',
+    '需求类型', '需求描述', '贡献类型', '贡献形式', '贡献说明', '联系方式', '邮箱',
     '是否公开行业', '是否公开公司', '是否公开联系方式', '随行儿童', '饮食禁忌',
     '报名时间', '签到时间',
   ]
@@ -36,7 +36,7 @@ export function participantsToCSV(people: readonly Participant[]): string {
     p.interests.socialCollab.join(' / '), p.interests.socialEvent.join(' / '),
     p.needTypes.join(' / '), p.needText,
     p.contrib.types.join(' / '), p.contrib.form, p.contrib.note,
-    p.contact,
+    p.contact, p.email,
     p.consent.publishIndustry ? '是' : '否',
     p.consent.publishCompany ? '是' : '否',
     p.consent.publishContact ? '是' : '否',

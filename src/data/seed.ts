@@ -25,6 +25,7 @@ interface SeedPerson {
   readonly needTypes: Participant['needTypes']
   readonly needText: string
   readonly contact: string
+  readonly email?: string
   readonly kids: number
   readonly dietary: string
   readonly contrib?: { readonly types: readonly ContribType[]; readonly note: string }
@@ -171,6 +172,7 @@ export function createSeedSnapshot(now: Date = new Date()): AppSnapshot {
     needTypes: person.needTypes,
     needText: person.needText,
     contact: person.contact,
+    email: person.email ?? `demo${index + 1}@kuleuven-alumni.org`,
     consent: { publishIndustry: true, publishCompany: true, publishContact: false },
     contrib: person.contrib
       ? { types: person.contrib.types, form: NO_CONTRIB_FORM, note: person.contrib.note }

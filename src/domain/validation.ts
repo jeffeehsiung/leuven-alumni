@@ -73,6 +73,12 @@ export function validateRegistration(
     issues.push({ field: 'contribNote', message: `贡献说明不能超过 ${LIMITS.contribNote.max} 字` })
   }
 
+  const email = input.email.trim()
+  if (!email) issues.push({ field: 'email', message: '请填写邮箱，报名确认会发到这里' })
+  else if (!LIMITS.email.pattern.test(email)) {
+    issues.push({ field: 'email', message: '邮箱格式不对，检查一下' })
+  }
+
   if (input.contact.length > LIMITS.contact.max) {
     issues.push({ field: 'contact', message: `联系方式不能超过 ${LIMITS.contact.max} 字` })
   }
@@ -88,6 +94,7 @@ export function validateRegistration(
     ...input,
     name,
     cohort,
+    email,
     industry: input.industry as Industry,
     keywords: splitKeywords(input.keywords),
     kids,

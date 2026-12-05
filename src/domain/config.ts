@@ -151,6 +151,7 @@ export const LIMITS = {
   needText: { max: 300 },
   contribNote: { max: 200 },
   contact: { max: 120 },
+  email: { max: 120, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/ },
   kids: { min: 0, max: 6 },
   tables: { min: 1, max: 30 },
   seats: { min: 2, max: 12 },

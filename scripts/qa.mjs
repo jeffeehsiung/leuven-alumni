@@ -58,6 +58,7 @@ await clickText('button.tab', '报名')
 await page.type('[data-testid="reg-name"]', '测试校友A')
 await page.type('[data-testid="reg-cohort"]', '2014')
 await page.select('[data-testid="reg-industry"]', '人工智能/数据')
+await page.type('[data-testid="reg-email"]', 'qa@example.com')
 await page.type('[data-testid="reg-company"]', '测试科技')
 await wait(300)
 

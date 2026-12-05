@@ -32,6 +32,7 @@ const input: RegisterInput = {
   needTypes: ['找技术伙伴'],
   needText: '在找做先进封装的高校课题组',
   contact: 'zhangjing_demo',
+  email: 'zhangjing@example.com',
   kids: 0,
   dietary: '',
   contrib: { types: ['技术咨询'], form: '无偿帮忙', note: '可以对接验证线' },

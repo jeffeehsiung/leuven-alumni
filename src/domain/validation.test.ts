@@ -19,6 +19,7 @@ const base: RegisterInput = {
   needTypes: ['找技术伙伴'],
   needText: '在找做先进封装的高校课题组',
   contact: 'zhangjing_demo',
+  email: 'zhangjing@example.com',
   kids: 1,
   dietary: '素食',
   contrib: { types: ['技术咨询'], form: '无偿帮忙', note: '' },
@@ -58,6 +59,20 @@ describe('validateRegistration', () => {
   it('儿童数量有上限', () => {
     const result = validateRegistration({ ...base, kids: 99 })
     expect(result.ok).toBe(false)
+  })
+
+  it('邮箱必填', () => {
+    const result = validateRegistration({ ...base, email: '' })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error.map((i) => i.field)).toContain('email')
+  })
+
+  it('邮箱格式不对会报错', () => {
+    const result = validateRegistration({ ...base, email: 'not-an-email' })
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    expect(result.error.map((i) => i.field)).toContain('email')
   })
 
   it('需求描述有长度上限', () => {

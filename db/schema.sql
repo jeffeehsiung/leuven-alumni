@@ -343,3 +343,5 @@ select event_id,
 alter table participants add column if not exists status text not null default 'confirmed'
   check (status in ('pending', 'confirmed', 'rejected', 'waitlisted'));
 create index if not exists participants_status_idx on participants (event_id, status);
+alter table participants add column if not exists email text not null default '';
+create index if not exists participants_email_idx on participants (event_id, email);
