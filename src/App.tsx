@@ -50,7 +50,7 @@ export default function App() {
     return slug === 'demo' || slug === 'preview' ? slug : ''
   })()
 
-  const [allEvents, setAllEvents] = useState<{ slug: string; name: string; date: string }[]>([])
+  const [allEvents, setAllEvents] = useState<{ slug: string; name: string; nameEn?: string; date: string }[]>([])
   const [tab, setTab] = useState(() => {
     try {
       const fromUrl = new URLSearchParams(window.location.search).get('tab')
@@ -104,7 +104,7 @@ export default function App() {
       try {
         const response = await fetch(`${apiBase().replace(/\/$/, '')}/api/events`)
         if (!response.ok) return
-        const body = (await response.json()) as { events: { slug: string; name: string; date: string }[] }
+        const body = (await response.json()) as { events: { slug: string; name: string; nameEn?: string; date: string }[] }
         if (!cancelled) setAllEvents(body.events ?? [])
       } catch {
         /* 离线就用快照里的 */
@@ -201,7 +201,7 @@ export default function App() {
               {lang === 'en' && state.settings.venueEn ? state.settings.venueEn : state.settings.venue}
               {state.demo ? <span className="demo-flag">{t('演示数据')}</span> : null}
               {sandboxSlug ? <span className="demo-flag env-flag">{t('预览环境 · 数据会清空')}</span> : null}
-              {consoleEvent && consoleEvent !== spotlight.title ? (
+              {consoleEvent && spotlight.slug && spotlight.slug !== resolveEventSlug() ? (
                 <span className="demo-flag" title={t('这是后台正在管理的活动')}>
                   {tv('控制台：{x}', { x: consoleEvent })}
                 </span>
@@ -231,7 +231,10 @@ export default function App() {
             title={t('切换活动')}
           >
             {(allEvents.length > 0
-              ? allEvents.map((event) => ({ slug: event.slug, label: `${event.name} · ${event.date}` }))
+              ? allEvents.map((event) => ({
+                  slug: event.slug,
+                  label: `${(lang === 'en' && event.nameEn) || event.name} · ${event.date}`,
+                }))
               : state.events.map((event) => ({
                   slug: event.slug,
                   label: `${lang === 'en' && event.titleEn ? event.titleEn : event.title} · ${event.date}`,
