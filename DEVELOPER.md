@@ -488,6 +488,14 @@ e2e 脚本必须显式带 `?lang=zh`（已在脚本里处理）。
 **settings 的扩展字段**：`eventNameEn` / `venueEn` 这类列上没有的字段，
 服务端存进 `event_extras.data.settings`，读取时合并回来。列上的字段优先。
 
+**活动列表与「当前活动」解耦**：Events 页展示的是
+「当前快照的 events + `GET /api/events` 的全局列表」合并结果，
+所以切到任何一场活动都能看到全部活动，点卡片照旧深链到那场的报名页。
+
+**报名自动进名录**：`/api/register` 成功后会把这个人 upsert 进 `people`
+（按 wechat / email 去重，`source: 'registration'`）。
+下次在**任何一场**活动的报名页搜索就能带出资料，改完再提交。
+
 **活动切换**：头部有活动下拉，任意两场之间可以互跳（`?event=slug`）。
 列表来自 `GET /api/events`（整张 events 表），**不是**当前快照里的 `events` 数组——
 否则切到一场 events 为空的活动后，就再也切不回去了。
