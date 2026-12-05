@@ -440,8 +440,13 @@ import { tr } from '../i18n'
 
 **补翻译**：在 `en.ts` 加一行，然后把页面里的 `>中文<` 换成 `>{tr('中文')}<`。
 
-**检查漏翻**：`node scripts/check-en-all.mjs`（需要本地 preview 在 4173），
-逐页扫描 placeholder / option / hint / chip / button 里的中文。
+**检查漏翻**：
+
+- `node scripts/check-en-all.mjs`：逐页扫描 placeholder / option / hint / chip / button
+- `node scripts/check-left-text.mjs`：逐页列出正文里的中文行（抓说明段、空状态）
+- `node scripts/check-admin-en.mjs`：组织者视角（座位/记账/后台）专项扫描
+
+三个脚本都需要本地 `npm run preview` 在 4173。
 
 **活动名与地点**：`settings.eventNameEn` / `settings.venueEn` 是可选字段，
 英文模式优先用它们，避免把组织方名称也翻译错。
