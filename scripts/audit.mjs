@@ -53,11 +53,15 @@ for (const role of ROLES) {
       return {
         overflow: document.documentElement.scrollWidth - window.innerWidth,
         chars: main.innerText.replace(/\s+/g, '').length,
+        hasEmptyState: Boolean(main.querySelector('.empty')),
         headings: main.querySelectorAll('h1,h2,h3').length,
       }
     })
     if (metrics.overflow > 2) problems.push({ kind: 'overflow', role, tab, text: `${metrics.overflow}px` })
-    if (metrics.chars < 40) problems.push({ kind: 'empty', role, tab, text: `${metrics.chars} chars` })
+    // 页面上有明确的空状态说明，就不算「白屏」
+    if (metrics.chars < 40 && !metrics.hasEmptyState) {
+      problems.push({ kind: 'empty', role, tab, text: `${metrics.chars} chars` })
+    }
   }
 }
 
