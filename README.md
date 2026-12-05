@@ -102,6 +102,7 @@ npm run dev:http  # 前端以 Postgres 为数据源
 | [docs/16-上线部署手册.md](docs/16-上线部署手册.md) | 从零把整套跑上线 |
 | [docs/17-密钥与账号管理.md](docs/17-密钥与账号管理.md) | 账号、密钥、权限、交接 |
 | [docs/18-协作与权限.md](docs/18-协作与权限.md) | 怎么开放贡献、分支保护、Review 成本 |
+| [docs/19-新人任务清单.md](docs/19-新人任务清单.md) | 12 个可认领的任务（已同步为 GitHub Issues） |
 
 ## 部署与自动化
 
