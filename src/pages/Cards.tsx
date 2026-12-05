@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { tr } from '../i18n'
+import { tr, useI18n } from '../i18n'
 import { useApp } from '../app/store'
 import { confirmedParticipants } from '../app/selectors'
 import { getCardMeId, setCardMeId } from '../app/prefs'
@@ -82,6 +82,7 @@ function MatchRow({
 }
 
 export default function Cards({ go }: { go?: (tab: string) => void }) {
+  const { lang } = useI18n()
   const { participants: all } = useApp()
   // 能看到自己（哪怕还在待确认），但推荐只用已确认的人
   const people = useMemo(() => all.filter((person) => person.status !== 'rejected'), [all])
@@ -99,8 +100,24 @@ export default function Cards({ go }: { go?: (tab: string) => void }) {
   const [copied, setCopied] = useState('')
   const [editing, setEditing] = useState(false)
 
+  // 示例名片：内容跟着语言走（只用于展示，不进 store、不参与匹配）
+  const samplePerson = useMemo<Participant>(
+    () => ({
+      ...SAMPLE_PERSON,
+      title: tr('算法工程师'),
+      company: tr('某科技公司'),
+      keywords: [tr('推荐系统'), tr('LLM 应用')],
+      needText: tr('在找做推荐系统落地的伙伴，可以一起做 POC'),
+      contrib: {
+        ...SAMPLE_PERSON.contrib,
+        note: tr('可以帮忙看推荐系统架构，也能对接几家大厂的算法团队'),
+      },
+    }),
+    [lang],
+  )
+
   const found = people.find((person) => person.id === meId) ?? people[0]
-  const me = found ?? SAMPLE_PERSON
+  const me = found ?? samplePerson
   const isSample = !found
   const [pickerOpen, setPickerOpen] = useState(false)
 
@@ -241,7 +258,7 @@ export default function Cards({ go }: { go?: (tab: string) => void }) {
               <button className="btn btn-ghost" onClick={() => setFaceToFace(me)}>{tr("面对面模式")}</button>
             </div>
             <p className="muted small">
-              「面对面模式」会把名片放大到全屏，刚认识的时候直接举给对方看，比交换微信更快。
+              {tr('「面对面模式」会把名片放大到全屏，刚认识的时候直接举给对方看，比交换微信更快。')}
             </p>
             <div className="card-spec">
               <div className="card-spec-row">
@@ -269,7 +286,7 @@ export default function Cards({ go }: { go?: (tab: string) => void }) {
         <SectionHead
           title={tr("为你推荐")}
           desc={tr("按「商务合作 + 非商务兴趣 + 需求互补」综合打分，分越高越值得先聊。")}
-          action={<span className="muted">共 {ranked.length} 位</span>}
+          action={<span className="muted">{tr('共')} {ranked.length}</span>}
         />
         {ranked.length === 0 ? (
           <Empty text={tr("还没有其他人。把链接发到群里，大家报名后这里就会自动排出来。")} />

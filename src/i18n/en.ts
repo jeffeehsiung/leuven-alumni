@@ -755,4 +755,10 @@ export const EN: Record<string, string> = {
   "还没有人报名，这是示例名片。报名后这里会自动换成你自己的。": "Nobody has registered yet — this is a sample card. Yours replaces it once you register.",
   "去报名": "Register",
   "示例名片": "Sample card",
+  "算法工程师": "Algorithm engineer",
+  "某科技公司": "A tech company",
+  "推荐系统": "Recommender systems",
+  "LLM 应用": "LLM applications",
+  "在找做推荐系统落地的伙伴，可以一起做 POC": "Looking for partners to ship recommender systems — happy to run a POC together",
+  "可以帮忙看推荐系统架构，也能对接几家大厂的算法团队": "Can review recommender architecture and intro algorithm teams at a few major platforms",
 }
