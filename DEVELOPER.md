@@ -213,6 +213,25 @@ src/components/PosterStudio.tsx  弹窗：切风格、下载、复制链接
 
 海报里的「鲁汶蓝」风格就是这套色 + 顶部深蓝色块。
 
+### 外部设计资源怎么用（许可证查过了）
+
+| 仓库 | 是什么 | 许可证 | 能用吗 |
+|---|---|---|---|
+| `Leonxlnx/taste-skill` | 给 AI agent 的 SKILL.md 集合 | 见仓库 | 当设计规范参考，不引入运行时 |
+| `madebymustafa/design-taste` | 24 个 agent skills（MIT），10 种风格身份 | **MIT** | ✅ 可参考/改编，**需保留署名** |
+| `jamescantco-de/taste-as-code` | 1342 个从 refero.design 抓下来的 DESIGN.md | **无 LICENSE** | ❌ **不要复制** |
+
+`taste-as-code` 的问题有两层：
+
+1. **没有 LICENSE** = 默认「保留所有权利」，复制进项目属于侵权
+2. 内容本身是从**别人的品牌网站**抓的设计系统（A24、a16z…），这些是第三方品牌资产
+
+`design-taste` 是 MIT，可以用，但它的价值是**风格分类学**（editorial-minimal、quiet-luxury、retro-print…），
+不是可直接引用的 CSS。正确做法是：读它的分类原则 → 落成我们自己的 `PosterStyle` 对象。
+
+**当前项目没有复制任何外部代码或文案**，所以暂时不需要署名。
+如果以后借鉴了 MIT 项目的内容，在文件头写一行来源即可。
+
 ### 关于 taste-skill
 
 `github.com/Leonxlnx/taste-skill` 是**给 AI agent 的 SKILL.md 集合**，不是 CSS 框架，

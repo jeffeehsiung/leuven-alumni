@@ -4,7 +4,8 @@ import {
   rejectParticipant, resetToDemo, setSponsorStatus, updateEventRecap,
   updateSettings, useApp,
 } from '../app/store'
-import { SPONSOR_STATUSES, SPONSOR_STATUS_LABEL, SPONSOR_STATUS_TONE, type SponsorStatus } from '../domain/config'
+import { SPONSOR_STATUSES, SPONSOR_STATUS_LABEL, sponsorBand, type SponsorStatus } from '../domain/config'
+import { addSponsor } from '../app/store'
 import { isOrganizer, useRole } from '../app/roles'
 import { download, participantsToCSV, suggestionsToCSV, todayStamp } from '../data/csv'
 import { Card, Field, SectionHead } from '../ui'
@@ -26,6 +27,7 @@ export default function Admin() {
   })
   const [savedHint, setSavedHint] = useState('')
   const [inviteCopied, setInviteCopied] = useState(false)
+  const [manual, setManual] = useState({ company: '', amount: '', logoUrl: '', contact: '' })
   const avg = (values: number[]) =>
     values.length === 0 ? '—' : (values.reduce((a, b) => a + b, 0) / values.length).toFixed(1)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -313,6 +315,52 @@ export default function Admin() {
                 </div>
               )
             })}
+          </div>
+
+          <div className="manual-sponsor">
+            <div className="field-label">手动添加（企业微信里谈定的，不用等对方填表）</div>
+            <div className="manual-row">
+              <input
+                className="input"
+                data-testid="manual-sponsor-company"
+                placeholder="公司名称"
+                value={manual.company}
+                onChange={(e) => setManual({ ...manual, company: e.target.value })}
+              />
+              <input
+                className="input"
+                inputMode="numeric"
+                placeholder="金额 ¥"
+                value={manual.amount}
+                onChange={(e) => setManual({ ...manual, amount: e.target.value.replace(/[^0-9]/g, '') })}
+              />
+              <input
+                className="input"
+                placeholder="Logo 图片地址（可选）"
+                value={manual.logoUrl}
+                onChange={(e) => setManual({ ...manual, logoUrl: e.target.value })}
+              />
+              <button
+                className="btn btn-sm btn-primary"
+                data-testid="manual-sponsor-add"
+                disabled={!manual.company.trim() || Number(manual.amount) <= 0}
+                onClick={() => {
+                  const amount = Number(manual.amount)
+                  addSponsor({
+                    company: manual.company.trim(),
+                    contact: manual.contact.trim(),
+                    message: '后台手动录入',
+                    amount,
+                    tier: sponsorBand(amount).name,
+                    logoUrl: manual.logoUrl.trim(),
+                    status: 'confirmed',
+                  })
+                  setManual({ company: '', amount: '', logoUrl: '', contact: '' })
+                }}
+              >
+                添加（直接已确认）
+              </button>
+            </div>
           </div>
 
           {sponsors.length === 0 ? (

@@ -360,12 +360,16 @@ export class AppStore {
     this.commit({ ...this.snapshot, feedback: [entry, ...this.snapshot.feedback] })
   }
 
-  addSponsor(input: Omit<SponsorInquiry, 'id' | 'createdAt' | 'status' | 'followUpNote' | 'updatedAt'>): void {
+  addSponsor(
+    input: Omit<SponsorInquiry, 'id' | 'createdAt' | 'status' | 'followUpNote' | 'updatedAt'> & {
+      readonly status?: SponsorStatus
+    },
+  ): void {
     const now = isoNow(this.clock)
     const entry: SponsorInquiry = {
       ...input,
       id: newSuggestionId(),
-      status: 'new',
+      status: input.status ?? 'new',
       followUpNote: '',
       createdAt: now,
       updatedAt: now,
