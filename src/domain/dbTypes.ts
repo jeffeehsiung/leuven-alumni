@@ -86,7 +86,7 @@ export const COMPANY_STAGE = [
 export type CompanyStage = (typeof COMPANY_STAGE)[number]
 
 export interface EventsRow {
-  readonly id: string | null
+  readonly id: string
   readonly slug: string
   readonly name: string
   readonly startsAt: string
@@ -98,7 +98,7 @@ export interface EventsRow {
 }
 
 export interface ParticipantsRow {
-  readonly id: string | null
+  readonly id: string
   readonly eventId: string
   readonly code: string
   readonly name: string
@@ -134,7 +134,7 @@ export interface ParticipantsRow {
 }
 
 export interface NeedsRow {
-  readonly id: string | null
+  readonly id: string
   readonly eventId: string
   readonly authorId: string | null
   readonly authorName: string
@@ -151,7 +151,7 @@ export interface NeedHelpersRow {
 }
 
 export interface SuggestionsRow {
-  readonly id: string | null
+  readonly id: string
   readonly eventId: string
   readonly category: SuggestCat
   readonly body: string
@@ -170,7 +170,7 @@ export interface SuggestionVotesRow {
 }
 
 export interface LedgerRow {
-  readonly id: string | null
+  readonly id: string
   readonly eventId: string
   readonly entryDate: string
   readonly direction: string
@@ -182,13 +182,13 @@ export interface LedgerRow {
 }
 
 export interface EventExtrasRow {
-  readonly eventSlug: string | null
+  readonly eventSlug: string
   readonly data: unknown
   readonly updatedAt: string
 }
 
 export interface PeopleRow {
-  readonly id: string | null
+  readonly id: string
   readonly data: unknown
   readonly updatedAt: string
 }

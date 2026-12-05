@@ -45,7 +45,7 @@ function collectTables() {
       columns.push({
         column,
         sqlType: sqlType.toLowerCase(),
-        notNull: /\bnot null\b/i.test(trimmed),
+        notNull: /\bnot null\b/i.test(trimmed) || /\bprimary key\b/i.test(trimmed),
       })
     }
     tables.set(name, columns)
