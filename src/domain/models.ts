@@ -221,6 +221,9 @@ export interface NotificationLog {
 }
 
 export interface EventSettings {
+  /** 英文活动名与地点：英文模式下优先显示，留空则用中文 */
+  readonly eventNameEn?: string
+  readonly venueEn?: string
   readonly eventName: string
   readonly eventDate: string
   readonly venue: string

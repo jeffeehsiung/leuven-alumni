@@ -173,9 +173,9 @@ export default function EditProfile({
         <Field label="对外可见" hint="联系方式默认不展示，勾了才公开">
           <div className="chip-row">
             {([
-              ['publishIndustry', '行业'],
-              ['publishCompany', '公司'],
-              ['publishContact', '联系方式'],
+              ['publishIndustry', tr('行业')],
+              ['publishCompany', tr('公司')],
+              ['publishContact', tr('联系方式')],
             ] as const).map(([key, label]) => (
               <button
                 key={key}
@@ -190,7 +190,7 @@ export default function EditProfile({
 
         <div className="btn-row">
           <button className="btn btn-primary" data-testid="profile-save" onClick={save}>
-            {saved ? '已保存 ✓' : '保存'}
+            {saved ? tr('已保存 ✓') : tr('保存')}
           </button>
           <button className="btn btn-ghost" onClick={onClose}>{tr("取消")}</button>
         </div>

@@ -13,7 +13,7 @@ export default function Ledger() {
   const { ledger } = useApp()
   const [form, setForm] = useState({
     date: new Date().toISOString().slice(0, 10),
-    category: '餐饮' as LedgerCategory,
+    category: tr('餐饮') as LedgerCategory,
     direction: 'expense' as 'income' | 'expense',
     amount: '',
     note: '',

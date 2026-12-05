@@ -71,6 +71,12 @@ export default function Admin() {
           <Field label="活动名称">
             <input className="input" value={settings.eventName} onChange={(e) => updateSettings({ eventName: e.target.value })} />
           </Field>
+          <Field label="活动名称（English）" hint="英文模式下显示；留空则用中文">
+            <input className="input" value={state.settings.eventNameEn ?? ''} onChange={(e) => updateSettings({ eventNameEn: e.target.value })} />
+          </Field>
+          <Field label="地点（English）" hint="英文模式下显示">
+            <input className="input" value={state.settings.venueEn ?? ''} onChange={(e) => updateSettings({ venueEn: e.target.value })} />
+          </Field>
           <Field label={tr("日期")}>
             <input className="input" type="date" value={settings.eventDate} onChange={(e) => updateSettings({ eventDate: e.target.value })} />
           </Field>
@@ -83,18 +89,10 @@ export default function Admin() {
       <Card className="pad">
         <SectionHead title={tr("数据")} desc={`${participants.length} 位校友 · ${needs.length} 条需求 · ${suggestions.length} 条建议 · 全部只存在这台电脑上`} />
         <div className="btn-row">
-          <button className="btn btn-primary" onClick={exportCSV}>
-            导出 CSV（Excel 可直接打开）
-          </button>
-          <button className="btn btn-ghost" onClick={exportSuggestions}>
-            导出建议 CSV
-          </button>
-          <button className="btn btn-ghost" onClick={exportJSON}>
-            导出 JSON 备份
-          </button>
-          <button className="btn btn-ghost" onClick={() => fileRef.current?.click()}>
-            导入 JSON 备份
-          </button>
+          <button className="btn btn-primary" onClick={exportCSV}>{tr("导出 CSV（Excel 可直接打开）")}</button>
+          <button className="btn btn-ghost" onClick={exportSuggestions}>{tr("导出建议 CSV")}</button>
+          <button className="btn btn-ghost" onClick={exportJSON}>{tr("导出 JSON 备份")}</button>
+          <button className="btn btn-ghost" onClick={() => fileRef.current?.click()}>{tr("导入 JSON 备份")}</button>
           <input
             ref={fileRef}
             type="file"
@@ -348,7 +346,7 @@ export default function Admin() {
       {isManager && pending.length > 0 ? (
         <Card className="pad">
           <SectionHead
-            title="待确认报名"
+            title={tr("待确认报名")}
             desc="确认后才会进入名帖墙、换桌与匹配。拒绝的记录会保留，便于回溯。"
             action={<span className="tag tag-amber">{pending.length} 人待处理</span>}
           />
@@ -388,7 +386,7 @@ export default function Admin() {
                   }
                 }}
               >
-                {inviteCopied ? '已复制 ✓' : '复制反馈邀请语'}
+                {inviteCopied ? tr('已复制 ✓') : '复制反馈邀请语'}
               </button>
             }
           />

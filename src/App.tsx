@@ -112,9 +112,12 @@ export default function App() {
         <div className="brand">
           <div className="brand-mark">KUL</div>
           <div className="brand-text">
-            <div className="brand-title">{state.settings.eventName}</div>
+            <div className="brand-title">
+              {lang === 'en' && state.settings.eventNameEn ? state.settings.eventNameEn : state.settings.eventName}
+            </div>
             <div className="brand-sub">
-              {state.settings.eventDate} · {state.settings.venue}
+              {state.settings.eventDate} ·{' '}
+              {lang === 'en' && state.settings.venueEn ? state.settings.venueEn : state.settings.venue}
               {state.demo ? <span className="demo-flag">{t('演示数据')}</span> : null}
               {sandboxSlug ? <span className="demo-flag env-flag">{t('预览环境 · 数据会清空')}</span> : null}
             </div>

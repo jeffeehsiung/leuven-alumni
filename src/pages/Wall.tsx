@@ -189,7 +189,7 @@ export default function Wall() {
               </button>
               {active.consent.publishContact && active.contact ? (
                 <button className="btn btn-ghost" onClick={() => copyContact(active.contact)}>
-                  {copied ? '已复制' : '复制联系方式'}
+                  {copied ? tr('已复制') : '复制联系方式'}
                 </button>
               ) : null}
             </div>

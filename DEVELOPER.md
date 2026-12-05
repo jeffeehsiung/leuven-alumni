@@ -424,6 +424,12 @@ import { tr } from '../i18n'
 
 **补翻译**：在 `en.ts` 加一行，然后把页面里的 `>中文<` 换成 `>{tr('中文')}<`。
 
+**检查漏翻**：`node scripts/check-en-all.mjs`（需要本地 preview 在 4173），
+逐页扫描 placeholder / option / hint / chip / button 里的中文。
+
+**活动名与地点**：`settings.eventNameEn` / `settings.venueEn` 是可选字段，
+英文模式优先用它们，避免把组织方名称也翻译错。
+
 ## 8. 测试
 
 - 单测覆盖领域逻辑与 store 用例（49 个），不需要 DOM。

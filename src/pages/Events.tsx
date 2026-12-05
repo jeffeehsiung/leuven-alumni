@@ -19,7 +19,7 @@ function EventCard({ event, onOpen }: { event: EventItem; onOpen: () => void }) 
     <button className={'event-card' + (upcoming ? ' event-card-upcoming' : '')} onClick={onOpen}>
       <div className="event-top">
         <span className={'event-status ' + (upcoming ? 'is-upcoming' : 'is-past')}>
-          {upcoming ? tr('即将到来') : tr('已结束')}
+          {upcoming ? tr(tr('即将到来')) : tr(tr('已结束'))}
         </span>
         <span className="event-date">{event.date}</span>
       </div>
@@ -28,8 +28,8 @@ function EventCard({ event, onOpen }: { event: EventItem; onOpen: () => void }) 
       <div className="event-summary">{event.summary}</div>
       {event.recap ? (
         <div className="event-recap-row">
-          <span className="tag tag-gray">{event.recap.photoCount} {tr('张照片')}</span>
-          <span className="tag tag-gray">{tr('百度网盘')}</span>
+          <span className="tag tag-gray">{event.recap.photoCount} {tr(tr('张照片'))}</span>
+          <span className="tag tag-gray">{tr(tr('百度网盘'))}</span>
           <span className="event-link">{tr("查看回顾 →")}</span>
         </div>
       ) : (
@@ -70,14 +70,14 @@ export default function Events({ go }: { go: (id: string) => void }) {
   const [importText, setImportText] = useState('')
   const [importBusy, setImportBusy] = useState('')
   const [parsed, setParsed] = useState<ParsedEvent | null>(null)
-  const [draft, setDraft] = useState({ title: '', date: '', venue: '', capacity: 40, kind: '年度聚会', summary: '' })
+  const [draft, setDraft] = useState({ title: '', date: '', venue: '', capacity: 40, kind: tr('年度聚会'), summary: '' })
   const [created, setCreated] = useState('')
   const [posterFor, setPosterFor] = useState<EventItem | null>(null)
   const [importError, setImportError] = useState('')
   const [importUrl, setImportUrl] = useState('')
   const [urlBusy, setUrlBusy] = useState(false)
   const [proposeForm, setProposeForm] = useState({
-    title: '', date: '', venue: '', capacity: 20, kind: '行业沙龙', summary: '', hostName: '', hostContact: '',
+    title: '', date: '', venue: '', capacity: 20, kind: tr('行业沙龙'), summary: '', hostName: '', hostContact: '',
   })
 
   const upcoming = useMemo(() => events.filter((e) => e.status === 'upcoming'), [events])
@@ -223,7 +223,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
             <div className="event-detail-meta">
               {detail.date} · {detail.venue} · 容量 {detail.capacity} 人
               <span className={'tag ' + (detail.status === 'upcoming' ? 'tag-blue' : 'tag-gray')} style={{ marginLeft: 8 }}>
-                {detail.status === 'upcoming' ? tr('即将到来') : tr('已结束')}
+                {detail.status === 'upcoming' ? tr(tr('即将到来')) : tr(tr('已结束'))}
               </span>
             </div>
             <p className="muted small">{detail.summary}</p>
@@ -239,7 +239,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
                 </div>
                 <div className="recap-links">
                   <a className="btn btn-sm btn-ghost" href={detail.recap.netdiskUrl} target="_blank" rel="noreferrer">
-                    {tr('打开百度网盘')}（{detail.recap.photoCount} {tr('张照片')}）
+                    {tr('打开百度网盘')}（{detail.recap.photoCount} {tr(tr('张照片'))}）
                   </a>
                   <button className="btn btn-sm btn-ghost" onClick={() => copyCode(detail.recap!.netdiskCode)}>
                     提取码 {detail.recap.netdiskCode} {copied ? '✓' : '· 复制'}
@@ -351,9 +351,9 @@ export default function Events({ go }: { go: (id: string) => void }) {
                       venue: d.venue,
                       price: d.price,
                       capacity: d.capacity,
-                      kind: '年度聚会',
+                      kind: tr('年度聚会'),
                       summary: d.summary,
-                      hits: ['标题', '日期', '时间', '地点', '人数', '票价'].filter((_, i) =>
+                      hits: ['标题', tr('日期'), '时间', '地点', '人数', '票价'].filter((_, i) =>
                         [d.title, d.date, d.time, d.venue, d.capacity, d.price][i],
                       ),
                     })
@@ -362,7 +362,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
                       date: d.date,
                       venue: d.venue,
                       capacity: d.capacity || 40,
-                      kind: '年度聚会',
+                      kind: tr('年度聚会'),
                       summary: [
                         d.time && `时间 ${d.time}${d.endTime ? '-' + d.endTime : ''}`,
                         d.price && `¥${d.price}`,

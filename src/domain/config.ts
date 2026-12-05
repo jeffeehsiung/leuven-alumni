@@ -205,8 +205,10 @@ export const STORAGE = {
 
 export const DEFAULT_EVENT = {
   eventName: '鲁汶大学上海校友会 · 年度聚会',
+  eventNameEn: 'KU Leuven Shanghai Alumni · Annual Gathering',
   eventDate: '2027-06-12',
   venue: '上海 · 虹口',
+  venueEn: 'Shanghai · Hongkou',
   tables: 6,
   seatsPerTable: 4,
   rounds: 3,

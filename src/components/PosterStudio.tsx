@@ -173,16 +173,14 @@ export default function PosterStudio({
                 setStyleId(next)
                 onStyleChange(next)
               }}
-            >
-              换一个 ↻
-            </button>
+            >{tr("换一个 ↻")}</button>
           </div>
 
           <button
             className="btn btn-ghost btn-sm"
             onClick={() => setShowDetails((value) => !value)}
           >
-            {showDetails ? '收起补充信息 ▴' : '补充信息（主题 / 时刻 / 着装 / 注意事项）▾'}
+            {showDetails ? tr('收起补充信息 ▴') : tr('补充信息（主题 / 时刻 / 着装 / 注意事项）▾')}
           </button>
 
           {showDetails ? (
@@ -209,9 +207,9 @@ export default function PosterStudio({
               </label>
               <div className="poster-times">
                 {([
-                  ['checkInTime', '报到'],
-                  ['startTime', '开始'],
-                  ['endTime', '结束'],
+                  ['checkInTime', tr('报到')],
+                  ['startTime', tr('开始')],
+                  ['endTime', tr('结束')],
                 ] as const).map(([key, label]) => (
                   <label className="field" key={key}>
                     <span className="field-label">{label}</span>
@@ -265,9 +263,7 @@ export default function PosterStudio({
           </div>
 
           <div className="btn-row">
-            <button className="btn btn-primary" onClick={download} disabled={!ready}>
-              下载 PNG（1080×1600）
-            </button>
+            <button className="btn btn-primary" onClick={download} disabled={!ready}>{tr("下载 PNG（1080×1600）")}</button>
             <button
               className="btn btn-ghost"
               onClick={async () => {
@@ -280,7 +276,7 @@ export default function PosterStudio({
                 }
               }}
             >
-              {copied ? '已复制 ✓' : '复制报名链接'}
+              {copied ? tr('已复制 ✓') : tr('复制报名链接')}
             </button>
           </div>
 

@@ -61,7 +61,7 @@ export default function CheckIn() {
                   className={'btn btn-sm ' + (p.checkedInAt ? 'btn-ghost' : 'btn-primary')}
                   onClick={() => toggleCheckIn(p.id)}
                 >
-                  {p.checkedInAt ? '撤销' : '签到'}
+                  {p.checkedInAt ? '撤销' : tr('签到')}
                 </button>
               </div>
             ))}

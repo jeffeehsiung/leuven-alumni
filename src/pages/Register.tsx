@@ -300,20 +300,14 @@ export default function Register({ go }: { go: (id: string) => void }) {
             >
               {copied ? '已复制 ✓' : '复制名片文本'}
             </button>
-            <button className="btn btn-ghost btn-sm" onClick={() => downloadVCard(done)}>
-              导出 .vcf
-            </button>
-            <button className="btn btn-ghost btn-sm" onClick={() => window.print()}>
-              打印 / 存为 PDF
-            </button>
+            <button className="btn btn-ghost btn-sm" onClick={() => downloadVCard(done)}>{tr("导出 .vcf")}</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => window.print()}>{tr("打印 / 存为 PDF")}</button>
           </div>
           <div className="btn-row center-row">
             <button className="btn btn-primary" onClick={() => setDone(null)}>{tr("继续登记下一位")}</button>
             <button className="btn btn-ghost" onClick={() => go('cards')}>{tr("看我的电子名片")}</button>
           </div>
-          <p className="muted small" style={{ marginTop: 10 }}>
-            名片在你的设备上生成，可导出 .vcf 保存，校友会不保存你的名片副本。
-          </p>
+          <p className="muted small" style={{ marginTop: 10 }}>{tr("名片在你的设备上生成，可导出 .vcf 保存，校友会不保存你的名片副本。")}</p>
           {matches.length > 0 ? (
             <div className="success-matches">
               <div className="success-matches-title">{tr("现在就能认识的人")}</div>

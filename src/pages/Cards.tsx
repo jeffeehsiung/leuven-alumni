@@ -161,14 +161,10 @@ export default function Cards() {
             <div className="btn-row">
               <button className="btn btn-primary" data-testid="profile-edit" onClick={() => setEditing(true)}>{tr("编辑我的信息")}</button>
               <button className="btn btn-ghost" onClick={() => copyText(me)}>
-                {copied === me.id ? '已复制 ✓' : '复制名片文本'}
+                {copied === me.id ? tr('已复制 ✓') : tr('复制名片文本')}
               </button>
-              <button className="btn btn-ghost" onClick={() => downloadVCard(me)}>
-                导出到通讯录 (.vcf)
-              </button>
-              <button className="btn btn-ghost" onClick={() => window.print()}>
-                打印 / 存为 PDF
-              </button>
+              <button className="btn btn-ghost" onClick={() => downloadVCard(me)}>{tr("导出到通讯录 (.vcf)")}</button>
+              <button className="btn btn-ghost" onClick={() => window.print()}>{tr("打印 / 存为 PDF")}</button>
               <button className="btn btn-ghost" onClick={() => setFaceToFace(me)}>{tr("面对面模式")}</button>
             </div>
             <p className="muted small">
@@ -294,11 +290,9 @@ export default function Cards() {
             <CardFace person={active} />
             <div className="btn-row">
               <button className="btn btn-primary" onClick={() => copyText(active)}>
-                {copied === active.id ? '已复制 ✓' : '复制名片文本'}
+                {copied === active.id ? tr('已复制 ✓') : tr('复制名片文本')}
               </button>
-              <button className="btn btn-ghost" onClick={() => downloadVCard(active)}>
-                导出 .vcf
-              </button>
+              <button className="btn btn-ghost" onClick={() => downloadVCard(active)}>{tr("导出 .vcf")}</button>
               <button className="btn btn-ghost" onClick={() => setFaceToFace(active)}>
                 面对面
               </button>

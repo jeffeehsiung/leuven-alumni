@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { tr } from '../i18n'
+import { tr, useI18n } from '../i18n'
 import { computeStats, industryDistribution } from '../app/selectors'
 import { useApp } from '../app/store'
 import { Card, Progress, SectionHead, Stat } from '../ui'
@@ -8,6 +8,7 @@ import { isOrganizer } from '../domain/config'
 import { useRole } from '../app/roles'
 
 export default function Dashboard({ go }: { go: (id: string) => void }) {
+  const { lang } = useI18n()
   const snapshot = useApp()
   const { settings, demo } = snapshot
   // 支持分享 ?claim=1 直接打开认领弹窗
@@ -27,7 +28,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
     {
       ok: stats.pendingCount === 0,
       title: '待确认报名',
-      detail: `${stats.pendingCount} 人等待确认（确认后才进入名帖墙与匹配）`,
+      detail: `${stats.pendingCount} ${tr('人等待确认（确认后才进入名帖墙与匹配）')}`,
       hint: '报名即被确认会让名帖墙混入无效信息；确认动作本身也是筛选。',
       action: '去后台',
       tab: 'admin',
@@ -35,7 +36,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
     {
       ok: stats.taggedCount === stats.registered && stats.registered > 0,
       title: '名帖标签完整度',
-      detail: `${stats.taggedCount} / ${stats.registered} 位校友填了行业 + 关键词`,
+      detail: `${stats.taggedCount} / ${stats.registered} ${tr('位校友填了行业 + 关键词')}`,
       hint: '标签是现场破冰和换桌分组的燃料，报名表里设为必填最有效。',
       action: '去报名表',
       tab: 'register',
@@ -43,7 +44,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
     {
       ok: stats.needCount > 0,
       title: '需求墙已开张',
-      detail: `${stats.needCount} 条需求，累计 ${stats.helperCount} 次「我能帮」`,
+      detail: `${stats.needCount} ${tr('条需求，累计')} ${stats.helperCount} ${tr('次「我能帮」')}`,
       hint: '哪怕只有 5 条，现场就有一个自然的搭话理由。',
       action: '去看看',
       tab: 'needs',
@@ -51,7 +52,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
     {
       ok: stats.contributingCount > 0,
       title: '贡献意愿有人填',
-      detail: `${stats.contributingCount} 人写明了「促成合作愿意贡献什么」`,
+      detail: `${stats.contributingCount} ${tr('人写明了「促成合作愿意贡献什么」')}`,
       hint: '有这一栏，谈合作就不用从「你能给我什么」开始，从「我能给什么」开始。',
       action: '看名帖墙',
       tab: 'wall',
@@ -59,7 +60,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
     {
       ok: stats.pendingReplyCount === 0 && stats.suggestionCount > 0,
       title: '建议都有回复',
-      detail: `${stats.suggestionCount} 条建议，${stats.pendingReplyCount} 条待回复`,
+      detail: `${stats.suggestionCount} ${tr('条建议，')} ${stats.pendingReplyCount} ${tr('条待回复')}`,
       hint: '回复比采纳更重要 —— 不回复的建议，明年就变成不来的人。',
       action: '去建议区',
       tab: 'feedback',
@@ -67,7 +68,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
     {
       ok: stats.kids > 0,
       title: '儿童区有人数底数',
-      detail: `已登记 ${stats.kids} 位小朋友`,
+      detail: `${tr('已登记')} ${stats.kids} ${tr('位小朋友')}`,
       hint: '按 1 位志愿者看 5–6 个孩子的比例排班，现场就不会失控。',
       action: '看名单',
       tab: 'wall',
@@ -75,7 +76,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
     {
       ok: stats.checkedIn > 0,
       title: '签到流程',
-      detail: `${stats.checkedIn} 人已签到`,
+      detail: `${stats.checkedIn} ${tr('人已签到')}`,
       hint: '签到即触发「欢迎 + 你的桌号 + 需求墙位置」的消息，转化率最高。',
       action: '去签到',
       tab: 'checkin',
@@ -87,7 +88,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
       {snapshot.people.length > 0 && unclaimed > 0 ? (
         <div className="claim-banner">
           <span>
-            校友名录里已经导入了 <b>{snapshot.people.length}</b> 位校友，其中 <b>{unclaimed}</b> 位还没认领。
+            校友名录里已经导入了 <b>{snapshot.people.length}</b>{tr("位校友，其中")}<b>{unclaimed}</b> 位还没认领。
             如果你在名单里，花 30 秒认领一下，以后报名不用重填。
           </span>
           <button className="btn btn-primary btn-sm" data-testid="claim-open" onClick={() => setClaimOpen(true)}>{tr("认领我的资料")}</button>
@@ -99,10 +100,11 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
       <section className="hero">
         <div>
           <div className="hero-kicker">{tr("校友会活动操作台")}</div>
-          <h1 className="hero-title">{settings.eventName}</h1>
+          <h1 className="hero-title">{lang === 'en' && settings.eventNameEn ? settings.eventNameEn : settings.eventName}</h1>
           <p className="hero-meta">
-            {settings.eventDate} · {settings.venue} · {settings.tables} 桌 × {settings.seatsPerTable} 人 ·{' '}
-            {settings.rounds} 轮换桌
+            {settings.eventDate} ·{' '}
+            {lang === 'en' && settings.venueEn ? settings.venueEn : settings.venue} · {settings.tables} {tr('桌')} × {settings.seatsPerTable} {tr('人')} ·{' '}
+            {settings.rounds} {tr('轮换桌')}
           </p>
           <div className="btn-row">
             <button className="btn btn-primary" onClick={() => go('register')}>{tr("录入一位校友")}</button>
@@ -131,33 +133,42 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
 
       {demo ? (
         <div className="notice">
-          当前是<strong>{tr("演示数据")}</strong>（{stats.registered} 位虚构校友）。正式启用前，请到「后台 → 清空演示数据」。
+          {lang === 'en' ? (
+            <>
+              You are viewing <strong>{tr('演示数据')}</strong> ({stats.registered} fictional alumni).
+              Clear it in <strong>Admin</strong> before going live.
+            </>
+          ) : (
+            <>
+              当前是<strong>演示数据</strong>（{stats.registered} 位虚构校友）。正式启用前，请到「后台 → 清空演示数据」。
+            </>
+          )}
         </div>
       ) : null}
 
       <div className="grid grid-4">
         {isOrganizer_ ? (
-          <Stat label="报名人数" value={stats.registered} hint={stats.pendingCount > 0 ? `${stats.pendingCount} 人待确认` : '全部已确认'} />
+          <Stat label={tr("报名人数")} value={stats.registered} hint={stats.pendingCount > 0 ? `${stats.pendingCount} ${tr('人待确认')}` : tr('全部已确认')} />
         ) : null}
-        <Stat label="行业覆盖" value={stats.industryCount} hint="换桌分组的多样性基数" />
-        <Stat label="需求条目" value={stats.needCount} hint="现场对接的抓手" />
-        <Stat label="愿贡献资源" value={stats.contributingCount} hint="促成合作时愿意给什么" />
-        <Stat label="公开联系方式" value={stats.contactableCount} hint="仅在本人授权后展示" />
-        <Stat label={tr("随行儿童")} value={stats.kids} hint="决定儿童区人手" />
-        <Stat label="建议反馈" value={stats.suggestionCount} hint={`${stats.pendingReplyCount} 条待回复`} />
-        <Stat label="签到率" value={stats.registered ? stats.checkInRate + '%' : '—'} hint="现场实时" />
+        <Stat label={tr("行业覆盖")} value={stats.industryCount} hint={tr("换桌分组的多样性基数")} />
+        <Stat label={tr("需求条目")} value={stats.needCount} hint={tr("现场对接的抓手")} />
+        <Stat label={tr("愿贡献资源")} value={stats.contributingCount} hint={tr("促成合作时愿意给什么")} />
+        <Stat label={tr("公开联系方式")} value={stats.contactableCount} hint={tr("仅在本人授权后展示")} />
+        <Stat label={tr("随行儿童")} value={stats.kids} hint={tr("决定儿童区人手")} />
+        <Stat label={tr("建议反馈")} value={stats.suggestionCount} hint={`${stats.pendingReplyCount} ${tr('条待回复')}`} />
+        <Stat label={tr("签到率")} value={stats.registered ? stats.checkInRate + '%' : '—'} hint={tr("现场实时")} />
       </div>
 
       <div className="grid grid-2">
         <Card className="pad">
-          <SectionHead title="行业分布" desc="看这张图就知道圆桌论坛该请谁" />
+          <SectionHead title={tr("行业分布")} desc={tr("看这张图就知道圆桌论坛该请谁")} />
           {industries.length === 0 ? (
             <div className="empty">{tr("还没有报名数据")}</div>
           ) : (
             <div className="bar-list">
               {industries.map((bucket) => (
                 <div className="bar-row" key={bucket.industry}>
-                  <span className="bar-label">{bucket.industry}</span>
+                  <span className="bar-label">{tr(bucket.industry)}</span>
                   <span className="bar-track">
                     <span
                       className="bar-fill"
@@ -172,15 +183,15 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
         </Card>
 
         <Card className="pad">
-          <SectionHead title="筹备健康度" desc="这些是「参与感」与「组织健康度」的先行指标" />
+          <SectionHead title={tr("筹备健康度")} desc={tr("这些是「参与感」与「组织健康度」的先行指标")} />
           <div className="list">
             {health.map((item) => (
               <div className="list-row" key={item.title}>
                 <span className={'dot ' + (item.ok ? 'dot-ok' : 'dot-warn')} />
                 <div className="row-main">
-                  <div className="row-title">{item.title}</div>
-                  <div className="row-sub">{item.detail}</div>
-                  <div className="row-hint">{item.hint}</div>
+                  <div className="row-title">{tr(item.title)}</div>
+                  <div className="row-sub">{tr(item.detail)}</div>
+                  <div className="row-hint">{tr(item.hint)}</div>
                 </div>
                 <button className="btn btn-sm btn-ghost" onClick={() => go(item.tab)}>
                   {tr(item.action)}

@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core'
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const browser = await puppeteer.launch({ executablePath: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser', headless: 'new', args: ['--no-sandbox'] })
+const page = await browser.newPage()
+await page.setCacheEnabled(false)
+await page.setViewport({ width: 1280, height: 1200, deviceScaleFactor: 2 })
+await page.goto('http://localhost:4173/?lang=en', { waitUntil: 'networkidle0' })
+await wait(1200)
+const out = await page.evaluate(() => {
+  const main = document.querySelector('.main')
+  return main.innerText.split('\n').map(s => s.trim()).filter(Boolean).filter(s => /[\u4e00-\u9fa5]/.test(s))
+})
+console.log('概览页剩余中文:', JSON.stringify(out))
+await page.screenshot({ path: 'screenshots/v37-overview-en.png' })
+await browser.close()
