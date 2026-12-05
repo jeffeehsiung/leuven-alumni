@@ -77,6 +77,9 @@ export const EVENTS: readonly EventItem[] = [
     summary: '闪电分享 8 人 × 3 分钟 · 行业圆桌 · 三轮换桌 · 儿童区并行。名额 160 人，报满即止。',
     capacity: 160,
     recap: null,
+    kind: '年度聚会',
+    hostName: '校友会理事会',
+    hostContact: 'president@kuleuven.sh',
   },
   {
     id: 'ev-2026',
@@ -87,6 +90,9 @@ export const EVENTS: readonly EventItem[] = [
     status: 'past',
     summary: '第一次尝试闪电分享与需求墙，到场 118 人，会后促成 6 组对接。',
     capacity: 120,
+    kind: '年度聚会',
+    hostName: '校友会理事会',
+    hostContact: 'president@kuleuven.sh',
     recap: {
       text: '今年第一次把轮番演讲砍成 8 段 3 分钟闪电分享，台下反馈明显更活跃。需求墙收到 41 张便利贴，其中 23 条在现场被接走。会后 3 个月，有 6 组校友建立了实质合作（半导体设备 2 组、生物医药 3 组、出海合规 1 组）。',
       netdiskUrl: 'https://pan.baidu.com/s/1kul2026demo',
@@ -104,6 +110,9 @@ export const EVENTS: readonly EventItem[] = [
     status: 'past',
     summary: '第一次做行业分桌，半导体与生物医药各 3 桌，会后组建了两个行业小群。',
     capacity: 96,
+    kind: '年度聚会',
+    hostName: '校友会理事会',
+    hostContact: 'president@kuleuven.sh',
     recap: {
       text: '首次尝试按行业分桌，半导体与生物医药各 3 桌。会后两个行业小群保留至今，每月一次线上分享。这次也暴露了问题：签到排队超过 20 分钟，第二年改成了预生成名帖。',
       netdiskUrl: 'https://pan.baidu.com/s/1kul2025demo',
@@ -113,6 +122,21 @@ export const EVENTS: readonly EventItem[] = [
     },
   },
 ]
+
+export const PROPOSED_EVENT: EventItem = {
+  id: 'ev-2027-salon-01',
+  slug: '2027-salon-semiconductor',
+  title: '半导体设备闭门沙龙（校友发起）',
+  date: '2027-03-21',
+  venue: '上海 · 张江',
+  status: 'proposed',
+  summary: '12 人闭门聊国产设备验证与量产爬坡，发起人郑凯文（ASML）。场地由发起人自己找，校友会只做宣传与报名。',
+  capacity: 12,
+  recap: null,
+  kind: '行业沙龙',
+  hostName: '郑凯文 11 级',
+  hostContact: 'zheng_kw_demo',
+}
 
 const HOUR_MS = 3600_000
 const DAY_MS = 86_400_000
@@ -192,10 +216,12 @@ export function createSeedSnapshot(now: Date = new Date()): AppSnapshot {
     needs,
     suggestions,
     settings: { ...DEFAULT_EVENT },
-    events: EVENTS,
+    rev: 0,
+    events: [...EVENTS, PROPOSED_EVENT],
     feedback: [],
     sponsors: [],
     notifications: [],
+    ledger: [],
   }
 }
 
@@ -208,10 +234,12 @@ export function createEmptySnapshot(settings: AppSnapshot['settings']): AppSnaps
     needs: [],
     suggestions: [],
     settings,
-    events: EVENTS,
+    rev: 0,
+    events: [...EVENTS, PROPOSED_EVENT],
     feedback: [],
     sponsors: [],
     notifications: [],
+    ledger: [],
   }
 }
 

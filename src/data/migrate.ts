@@ -35,7 +35,8 @@ function normalizeParticipant(raw: unknown): Participant | null {
     keywords: asStringArray(raw.keywords),
     needTypes: asStringArray(raw.needTypes) as Participant['needTypes'],
     status:
-      raw.status === 'confirmed' || raw.status === 'rejected' || raw.status === 'pending'
+      raw.status === 'confirmed' || raw.status === 'rejected' ||
+      raw.status === 'pending' || raw.status === 'waitlisted'
         ? (raw.status as Participant['status'])
         : 'confirmed',
     title: typeof raw.title === 'string' ? raw.title : '',
@@ -70,6 +71,8 @@ export function migrateSnapshot(raw: unknown, fallback: () => AppSnapshot): AppS
   return {
     version: STORAGE.schemaVersion,
     demo: raw.demo === true,
+    rev: typeof raw.rev === 'number' ? raw.rev : 0,
+    ledger: Array.isArray(raw.ledger) ? (raw.ledger as AppSnapshot['ledger']) : [],
     events: Array.isArray(raw.events) ? (raw.events as AppSnapshot['events']) : [],
     feedback: Array.isArray(raw.feedback) ? (raw.feedback as AppSnapshot['feedback']) : [],
     sponsors: Array.isArray(raw.sponsors) ? (raw.sponsors as AppSnapshot['sponsors']) : [],

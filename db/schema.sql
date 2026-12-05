@@ -295,3 +295,51 @@ from participants;
 
 comment on view v_public_cards is
   '名帖墙专用：已按本人授权抹掉公司/关键词/联系方式，前端不应直接读 participants 表';
+
+-- =====================================================================
+-- v3 增量：并发控制、活动发起、记账本
+-- =====================================================================
+
+alter table events add column if not exists rev      bigint  not null default 0;
+alter table events add column if not exists code_seq integer not null default 0;
+alter table events add column if not exists kind     text    not null default '年度聚会';
+alter table events add column if not exists host_name text   not null default '';
+alter table events add column if not exists host_contact text not null default '';
+alter table events add column if not exists status   text    not null default 'upcoming';
+
+-- 编号原子分配：行锁保证并发下不会拿到同一个序号
+create or replace function next_participant_code(p_event uuid)
+returns text language sql as $$
+  update events
+     set code_seq = code_seq + 1
+   where id = p_event
+  returning 'L-' || lpad(code_seq::text, 3, '0');
+$$;
+
+-- 记账本
+create table if not exists ledger (
+  id          uuid primary key default gen_random_uuid(),
+  event_id    uuid not null references events (id) on delete cascade,
+  entry_date  date not null,
+  direction   text not null check (direction in ('income', 'expense')),
+  category    text not null,
+  amount      numeric(12, 2) not null check (amount >= 0),
+  note        text not null default '',
+  created_by  text not null default '',
+  created_at  timestamptz not null default now()
+);
+
+create index if not exists ledger_event_date_idx on ledger (event_id, entry_date desc);
+
+create or replace view v_ledger_summary as
+select event_id,
+       sum(case when direction = 'income'  then amount else 0 end) as income,
+       sum(case when direction = 'expense' then amount else 0 end) as expense,
+       sum(case when direction = 'income'  then amount else -amount end) as balance
+  from ledger
+ group by event_id;
+
+-- v3.1：报名状态（待确认 / 已确认 / 未通过 / 候补）
+alter table participants add column if not exists status text not null default 'confirmed'
+  check (status in ('pending', 'confirmed', 'rejected', 'waitlisted'));
+create index if not exists participants_status_idx on participants (event_id, status);

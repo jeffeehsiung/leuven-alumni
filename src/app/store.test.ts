@@ -4,6 +4,7 @@ import type { RegisterInput } from '../domain/models'
 import { MemoryRepository } from '../data/memoryRepository'
 import { createEmptySnapshot } from '../data/seed'
 import { AppStore } from './store'
+import { ledgerSummary } from './selectors'
 
 const CLOCK = () => new Date('2027-05-01T10:00:00Z')
 
@@ -61,7 +62,7 @@ describe('AppStore.init', () => {
 describe('AppStore.register', () => {
   it('合法输入写入快照并生成编号', async () => {
     const { store } = await makeStore()
-    const result = store.register(input)
+    const result = await store.register(input)
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(result.value.code).toBe('L-001')
@@ -70,15 +71,15 @@ describe('AppStore.register', () => {
 
   it('编号连续递增', async () => {
     const { store } = await makeStore()
-    store.register(input)
-    const second = store.register({ ...input, name: '林雨桐' })
+    await store.register(input)
+    const second = await store.register({ ...input, name: '林雨桐' })
     if (!second.ok) throw new Error('expected ok')
     expect(second.value.code).toBe('L-002')
   })
 
   it('合法输入会同时生成需求墙条目', async () => {
     const { store } = await makeStore()
-    store.register(input)
+    await store.register(input)
     const needs = store.getSnapshot().needs
     expect(needs).toHaveLength(1)
     expect(needs[0].text).toBe(input.needText)
@@ -86,14 +87,14 @@ describe('AppStore.register', () => {
 
   it('非法输入不写入任何数据', async () => {
     const { store } = await makeStore()
-    const result = store.register({ ...input, name: '' })
+    const result = await store.register({ ...input, name: '' })
     expect(result.ok).toBe(false)
     expect(store.getSnapshot().participants).toHaveLength(0)
   })
 
   it('写入会落盘到 repository', async () => {
     const { repository, store } = await makeStore()
-    store.register(input)
+    await store.register(input)
     await new Promise((resolve) => setTimeout(resolve, 0))
     const saved = await repository.load()
     expect(saved?.participants).toHaveLength(1)
@@ -102,16 +103,67 @@ describe('AppStore.register', () => {
   it('快照不可变：旧引用不会被修改', async () => {
     const { store } = await makeStore()
     const before = store.getSnapshot()
-    store.register(input)
+    await store.register(input)
     expect(before.participants).toHaveLength(0)
     expect(store.getSnapshot()).not.toBe(before)
+  })
+})
+
+describe('容量与候补', () => {
+  it('满员后报名进入候补', async () => {
+    const { store } = await makeStore()
+    store.updateSettings({ capacity: 1 })
+    const first = await store.register(input)
+    const second = await store.register({ ...input, name: '第二人' })
+    expect(first.ok && first.value.status).toBe('pending')
+    expect(second.ok && second.value.status).toBe('waitlisted')
+  })
+
+  it('候补不算占用正常名额', async () => {
+    const { store } = await makeStore()
+    store.updateSettings({ capacity: 1 })
+    await store.register(input)
+    await store.register({ ...input, name: '候补者' })
+    const snapshot = store.getSnapshot()
+    const taken = snapshot.participants.filter((p) => p.status !== 'waitlisted' && p.status !== 'rejected').length
+    expect(taken).toBe(1)
+  })
+})
+
+describe('活动发起与账本', () => {
+  it('校友发起活动 → 待审核 → 通过后变 upcoming', async () => {
+    const { store } = await makeStore()
+    const event = store.proposeEvent({
+      title: '半导体闭门沙龙', date: '2027-03-21', venue: '张江', capacity: 12,
+      kind: '行业沙龙', summary: '聊设备验证', hostName: '郑凯文', hostContact: 'demo',
+    })
+    expect(event.status).toBe('proposed')
+    store.approveEvent(event.id)
+    const updated = store.getSnapshot().events.find((e) => e.id === event.id)
+    expect(updated?.status).toBe('upcoming')
+  })
+
+  it('账本收支与结余', async () => {
+    const { store } = await makeStore()
+    store.addLedgerEntry({ date: '2027-01-01', category: '赞助', direction: 'income', amount: 1000, note: '', createdBy: 'A' })
+    store.addLedgerEntry({ date: '2027-01-02', category: '餐饮', direction: 'expense', amount: 400, note: '', createdBy: 'A' })
+    const summary = ledgerSummary(store.getSnapshot().ledger)
+    expect(summary.income).toBe(1000)
+    expect(summary.expense).toBe(400)
+    expect(summary.balance).toBe(600)
+  })
+
+  it('金额取绝对值，负数录入不会变成负支出', async () => {
+    const { store } = await makeStore()
+    store.addLedgerEntry({ date: '2027-01-01', category: '餐饮', direction: 'expense', amount: -300, note: '', createdBy: 'A' })
+    expect(store.getSnapshot().ledger[0].amount).toBe(300)
   })
 })
 
 describe('AppStore 其它用例', () => {
   it('签到与撤销', async () => {
     const { store } = await makeStore()
-    const result = store.register(input)
+    const result = await store.register(input)
     if (!result.ok) throw new Error('setup failed')
     store.toggleCheckIn(result.value.id)
     expect(store.getSnapshot().participants[0].checkedInAt).toBe('2027-05-01T10:00:00.000Z')
@@ -140,7 +192,7 @@ describe('AppStore 其它用例', () => {
 
   it('清空后保留活动设置', async () => {
     const { store } = await makeStore()
-    store.register(input)
+    await store.register(input)
     store.clearAll()
     expect(store.getSnapshot().participants).toHaveLength(0)
     expect(store.getSnapshot().settings.eventName).toBe(DEFAULT_EVENT.eventName)

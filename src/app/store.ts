@@ -23,7 +23,9 @@ import {
 } from '../domain/ids'
 import type {
   AppSnapshot,
+  EventItem,
   EventRecap,
+  LedgerCategory,
   FeedbackResponse,
   NeedPost,
   NotificationLog,
@@ -36,7 +38,7 @@ import type {
   Suggestion,
 } from '../domain/models'
 import { fail, ok, type Result } from '../domain/result'
-import { validateRegistration, type ValidationIssue } from '../domain/validation'
+import { validateRegistration, type ValidationIssue, type ValidRegistration } from '../domain/validation'
 import { createRepository } from '../data/createRepository'
 import { migrateSnapshot } from '../data/migrate'
 import type { Repository } from '../data/repository'
@@ -107,8 +109,18 @@ export class AppStore {
         this.sync = 'idle'
         this.notify()
       })
-      .catch((error) => {
+      .catch(async (error) => {
         console.error('[store] save failed:', error)
+        const status = (error as { status?: number }).status
+        if (status === 409) {
+          // 乐观锁冲突：别人先写入了，重新拉取最新快照，避免覆盖
+          try {
+            const latest = await this.repository.load()
+            if (latest) this.snapshot = latest
+          } catch {
+            /* ignore */
+          }
+        }
         this.sync = 'error'
         this.notify()
       })
@@ -124,12 +136,56 @@ export class AppStore {
     return max + 1
   }
 
-  register(input: RegisterInput): Result<Participant, readonly ValidationIssue[]> {
+  /**
+   * 报名。
+   * 远端模式下由数据库原子分配编号（并发安全）；本地模式退回同步分配。
+   */
+  async register(input: RegisterInput): Promise<Result<Participant, readonly ValidationIssue[]>> {
     const validated = validateRegistration(input)
     if (!validated.ok) return fail(validated.error)
-
     const value = validated.value
-    const person: Participant = {
+
+    if (this.repository.createParticipant) {
+      try {
+        const person = await this.repository.createParticipant({ ...value, keywords: value.keywords.join(', ') })
+        const createdNeeds: readonly NeedPost[] =
+          person.needText.length > 0 && person.needTypes.length > 0
+            ? [this.buildNeed(person, person.needTypes[0])]
+            : []
+        this.commit({
+          ...this.snapshot,
+          participants: [...this.snapshot.participants, person],
+          needs: [...createdNeeds, ...this.snapshot.needs],
+        })
+        return ok(person)
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        return fail([{ field: 'form', message: '提交失败，请稍后重试（' + message + '）' }])
+      }
+    }
+
+    const person = this.buildParticipant(value)
+    const createdNeeds: readonly NeedPost[] =
+      person.needText.length > 0 && person.needTypes.length > 0
+        ? [this.buildNeed(person, person.needTypes[0])]
+        : []
+
+    this.commit({
+      ...this.snapshot,
+      participants: [...this.snapshot.participants, person],
+      needs: [...createdNeeds, ...this.snapshot.needs],
+    })
+
+    return ok(person)
+  }
+
+  private buildParticipant(value: ValidRegistration): Participant {
+    const taken = this.snapshot.participants.filter(
+      (p) => p.status === 'pending' || p.status === 'confirmed' || p.status === 'waitlisted',
+    ).length
+    const isFull = taken >= this.snapshot.settings.capacity
+
+    return {
       id: newParticipantId(),
       code: formatRegistrationCode(this.nextSequence()),
       name: value.name,
@@ -154,21 +210,8 @@ export class AppStore {
       dietary: value.dietary,
       registeredAt: isoNow(this.clock),
       checkedInAt: null,
-      status: 'pending',
+      status: isFull ? 'waitlisted' : 'pending',
     }
-
-    const createdNeeds: readonly NeedPost[] =
-      person.needText.length > 0 && person.needTypes.length > 0
-        ? [this.buildNeed(person, person.needTypes[0])]
-        : []
-
-    this.commit({
-      ...this.snapshot,
-      participants: [...this.snapshot.participants, person],
-      needs: [...createdNeeds, ...this.snapshot.needs],
-    })
-
-    return ok(person)
   }
 
   private buildNeed(person: Participant, type: NeedType): NeedPost {
@@ -200,6 +243,68 @@ export class AppStore {
         p.id === id ? { ...p, status: 'rejected' } : p,
       ),
     })
+  }
+
+  proposeEvent(input: {
+    title: string
+    date: string
+    venue: string
+    capacity: number
+    kind: string
+    summary: string
+    hostName: string
+    hostContact: string
+  }): EventItem {
+    const event: EventItem = {
+      id: 'ev-' + newParticipantId().slice(0, 8),
+      slug: input.title.trim().toLowerCase().replace(/\s+/g, '-').slice(0, 40) || 'event',
+      title: input.title.trim(),
+      date: input.date,
+      venue: input.venue.trim(),
+      status: 'proposed',
+      summary: input.summary.trim(),
+      capacity: Math.max(1, Math.trunc(input.capacity)),
+      recap: null,
+      kind: input.kind,
+      hostName: input.hostName.trim() || '匿名校友',
+      hostContact: input.hostContact.trim(),
+    }
+    this.commit({ ...this.snapshot, events: [...this.snapshot.events, event] })
+    return event
+  }
+
+  approveEvent(id: string): void {
+    this.commit({
+      ...this.snapshot,
+      events: this.snapshot.events.map((event) =>
+        event.id === id ? { ...event, status: 'upcoming' } : event,
+      ),
+    })
+  }
+
+  removeEvent(id: string): void {
+    this.commit({ ...this.snapshot, events: this.snapshot.events.filter((event) => event.id !== id) })
+  }
+
+  addLedgerEntry(input: {
+    date: string
+    category: LedgerCategory
+    direction: 'income' | 'expense'
+    amount: number
+    note: string
+    createdBy: string
+  }): void {
+    const entry = {
+      ...input,
+      amount: Math.abs(input.amount),
+      id: newSuggestionId(),
+      createdAt: isoNow(this.clock),
+    }
+    this.commit({ ...this.snapshot, ledger: [entry, ...this.snapshot.ledger] })
+  }
+
+  removeLedgerEntry(id: string): void {
+    this.commit({ ...this.snapshot, ledger: this.snapshot.ledger.filter((entry) => entry.id !== id) })
   }
 
   updateEventRecap(eventId: string, patch: Partial<EventRecap>): void {
@@ -398,7 +503,7 @@ export function useStoreStatus(): { ready: boolean; sync: SyncState } {
 
 /* ---------------- 绑定到单例的用例函数（页面直接调用） ---------------- */
 
-export const addParticipant = (input: RegisterInput): Result<Participant, readonly ValidationIssue[]> =>
+export const addParticipant = (input: RegisterInput): Promise<Result<Participant, readonly ValidationIssue[]>> =>
   store.register(input)
 
 export const deleteParticipant = (id: string): void => store.removeParticipant(id)
@@ -424,6 +529,13 @@ export const replySuggestion = (id: string, reply: string): void => store.replyS
 export const deleteSuggestion = (id: string): void => store.removeSuggestion(id)
 export const updateSettings = (patch: Partial<AppSnapshot['settings']>): void =>
   store.updateSettings(patch)
+export const proposeEvent = (input: Parameters<AppStore['proposeEvent']>[0]): EventItem =>
+  store.proposeEvent(input)
+export const approveEvent = (id: string): void => store.approveEvent(id)
+export const removeEvent = (id: string): void => store.removeEvent(id)
+export const addLedgerEntry = (input: Parameters<AppStore['addLedgerEntry']>[0]): void =>
+  store.addLedgerEntry(input)
+export const removeLedgerEntry = (id: string): void => store.removeLedgerEntry(id)
 export const clearDemo = (): void => store.clearAll()
 export const resetToDemo = (): void => store.resetDemo()
 export const importState = (json: string): { ok: boolean; message: string } =>

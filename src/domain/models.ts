@@ -4,6 +4,7 @@
  */
 import type {
   CompanyStage,
+  LedgerCategory,
   ParticipantStatus,
   ContribForm,
   ContribType,
@@ -15,7 +16,7 @@ import type {
 import type { NeedId, ParticipantId, RegistrationCode, SuggestionId } from './ids'
 
 export type {
-  CompanyStage, ContribForm, ContribType, Industry, NeedType,
+  CompanyStage, ContribForm, ContribType, Industry, LedgerCategory, NeedType,
   ParticipantStatus, SuggestCat, SuggestStatus,
 }
 
@@ -114,10 +115,15 @@ export interface EventItem {
   readonly title: string
   readonly date: string
   readonly venue: string
-  readonly status: 'upcoming' | 'past'
   readonly summary: string
   readonly capacity: number
   readonly recap: EventRecap | null
+  /** 活动形态与发起人：校友自建活动由这里区分 */
+  readonly kind: string
+  readonly hostName: string
+  readonly hostContact: string
+  /** upcoming / past / proposed（校友发起待审核） */
+  readonly status: 'upcoming' | 'past' | 'proposed'
 }
 
 export interface FeedbackResponse {
@@ -143,6 +149,17 @@ export interface SponsorInquiry {
   readonly createdAt: string
 }
 
+export interface LedgerEntry {
+  readonly id: string
+  readonly date: string
+  readonly category: LedgerCategory
+  readonly direction: 'income' | 'expense'
+  readonly amount: number
+  readonly note: string
+  readonly createdBy: string
+  readonly createdAt: string
+}
+
 export interface NotificationLog {
   readonly id: string
   readonly channel: string
@@ -159,6 +176,7 @@ export interface EventSettings {
   readonly tables: number
   readonly seatsPerTable: number
   readonly rounds: number
+  readonly capacity: number
 }
 
 /** 全局快照：应用状态的唯一真源，任何变更都整份替换 */
@@ -169,10 +187,13 @@ export interface AppSnapshot {
   readonly needs: readonly NeedPost[]
   readonly suggestions: readonly Suggestion[]
   readonly settings: EventSettings
+  /** 乐观锁版本号：并发写入时用于检测冲突 */
+  readonly rev: number
   readonly events: readonly EventItem[]
   readonly feedback: readonly FeedbackResponse[]
   readonly sponsors: readonly SponsorInquiry[]
   readonly notifications: readonly NotificationLog[]
+  readonly ledger: readonly LedgerEntry[]
 }
 
 export type AppState = AppSnapshot

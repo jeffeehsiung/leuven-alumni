@@ -897,3 +897,34 @@ select.input {
   .event-grid { grid-template-columns: 1fr; }
   .role-select { max-width: 120px; }
 }
+
+/* ---------------- 容量条 ---------------- */
+.capacity-bar {
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  font-size: 13px; color: var(--brand);
+  background: rgba(28, 59, 122, 0.07);
+  border-radius: 14px; padding: 10px 16px; margin-bottom: 18px;
+}
+.capacity-bar.is-full { color: #8a5210; background: rgba(164, 106, 18, 0.12); }
+
+/* ---------------- 账本 ---------------- */
+.ledger-in { color: var(--ok); font-weight: 600; }
+.ledger-out { color: var(--danger); font-weight: 600; }
+.ledger-breakdown { margin-top: 18px; border-top: 1px solid var(--hairline); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.ledger-row { display: grid; grid-template-columns: 1fr 120px 120px; font-size: 13px; color: var(--ink-2); }
+.ledger-row span:not(:first-child) { text-align: right; }
+
+/* ---------------- 跨平台适配 ---------------- */
+@supports (padding: env(safe-area-inset-top)) {
+  .topbar { margin-top: calc(20px + env(safe-area-inset-top)); }
+  .footer { padding-bottom: calc(34px + env(safe-area-inset-bottom)); }
+}
+.btn, .tab, .chip, .input, .role-select { min-height: 44px; }
+.btn-sm { min-height: 36px; }
+.tab { min-height: 40px; }
+.input { font-size: max(16px, 1rem); } /* iOS Safari 聚焦时不缩放 */
+@media (hover: none) {
+  .btn:hover, .card:hover, .stat:hover { transform: none; }
+}
+.is-proposed { background: rgba(164, 106, 18, 0.12); color: #8a5210; }
+.event-card-proposed { background: linear-gradient(160deg, #fffdf7 0%, #fbf6e9 100%); }

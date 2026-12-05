@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { addNotification, addParticipant, useApp } from '../app/store'
-import { confirmedParticipants } from '../app/selectors'
+import { capacityInfo, confirmedParticipants } from '../app/selectors'
 import { rankByMatch } from '../domain/matching'
 import { notifyBackend } from '../data/notify'
 import {
@@ -91,7 +91,9 @@ function loadDraft(): { form: FormState; restored: boolean } {
 }
 
 export default function Register({ go }: { go: (id: string) => void }) {
-  const { participants } = useApp()
+  const snapshot = useApp()
+  const { participants } = snapshot
+  const capacity = capacityInfo(snapshot)
   const initial = useMemo(loadDraft, [])
   const [form, setForm] = useState<FormState>(initial.form)
   const [restored, setRestored] = useState(initial.restored)
@@ -121,8 +123,8 @@ export default function Register({ go }: { go: (id: string) => void }) {
       interests: { ...prev.interests, [key]: toggleIn(prev.interests[key], tag) },
     }))
 
-  const submit = () => {
-    const result = addParticipant({
+  const submit = async () => {
+    const result = await addParticipant({
       name: form.name,
       cohort: form.cohort,
       program: form.program,
@@ -187,7 +189,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
       <div className="stack">
         <Card className="pad center">
           <div className="success-mark">✓</div>
-          <h2>登记成功，电子名片已生成</h2>
+          <h2>{done.status === 'waitlisted' ? '已进入候补名单' : '登记成功，电子名片已生成'}</h2>
           <p className="muted">名片在「电子名片」页，可直接复制或导出到手机通讯录。</p>
           <div className="namecard">
             <div className="namecard-code">{done.code}</div>
@@ -241,6 +243,13 @@ export default function Register({ go }: { go: (id: string) => void }) {
         />
 
         {restored ? <div className="notice">已恢复上次未提交的草稿，继续填即可。</div> : null}
+
+        <div className={'capacity-bar' + (capacity.full ? ' is-full' : '')}>
+          <span>
+            名额：已占 {capacity.taken} / {capacity.capacity}
+          </span>
+          <span>{capacity.full ? '已满员，现在提交会进入候补名单' : `剩余 ${capacity.remaining} 个名额`}</span>
+        </div>
 
         <div className="form-grid">
           <Field label="姓名" required>

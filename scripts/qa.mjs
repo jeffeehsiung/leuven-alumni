@@ -38,7 +38,7 @@ await wait(900)
 
 /* ---------- 1. 角色可见性 ---------- */
 const expected = {
-  president: 10, admin: 10, it: 3, finance: 3, member: 8, observer: 3, lurker: 2,
+  president: 11, admin: 11, it: 3, finance: 4, member: 8, observer: 3, lurker: 2,
 }
 for (const [role, count] of Object.entries(expected)) {
   await selectRole(role)

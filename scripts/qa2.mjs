@@ -59,9 +59,11 @@ if (editor) {
   await wait(600)
   await tab('活动')
   await page.evaluate(() => {
-    // 卡片顺序：即将到来在最前，往届按年份倒序 → 第 2 张是最近一届（默认编辑对象）
-    const cards = [...document.querySelectorAll('.event-card')]
-    cards[1]?.click()
+    // 用标题定位，避免卡片顺序变化（新增了「待审核」区块）
+    const card = [...document.querySelectorAll('.event-card')].find((c) =>
+      c.textContent.includes('2026 年度聚会'),
+    )
+    card?.click()
   })
   await wait(600)
   record('回顾内容保存后校友端可见', await has(marker), marker)

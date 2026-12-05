@@ -1,15 +1,12 @@
 /**
  * 极简 REST API：把 AppSnapshot 映射到 PostgreSQL。
  *
- * 设计说明：
- *   - 每次读写都以「整届活动的一个快照」为粒度（数据量 100–300 行，事务内全量替换）
- *   - 不用 ORM：SQL 显式写出来，索引与执行计划可控
- *   - 只用 node:http + pg，无框架，部署时 `node server/index.mjs` 即可
- *
  * 端点：
- *   GET    /api/health
- *   GET    /api/snapshot?event=<slug>
- *   PUT    /api/snapshot?event=<slug>    body = AppSnapshot
+ *   GET  /api/health
+ *   GET  /api/snapshot?event=<slug>
+ *   PUT  /api/snapshot?event=<slug>   乐观锁：body.rev 必须与库里一致，否则 409
+ *   POST /api/register?event=<slug>   原子分配编号 + 容量判断（并发安全）
+ *   POST /api/notify                  企业微信群机器人
  */
 import { createServer } from 'node:http'
 import { Pool } from 'pg'
@@ -23,14 +20,13 @@ const pool = new Pool({ connectionString: DATABASE_URL, max: 8 })
 
 const CORS = {
   'Access-Control-Allow-Origin': process.env.CORS_ORIGIN ?? '*',
-  'Access-Control-Allow-Methods': 'GET,PUT,OPTIONS',
+  'Access-Control-Allow-Methods': 'GET,PUT,POST,OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
 }
 
 function json(res, status, payload) {
-  const body = JSON.stringify(payload)
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...CORS })
-  res.end(body)
+  res.end(JSON.stringify(payload))
 }
 
 async function readBody(req) {
@@ -41,56 +37,84 @@ async function readBody(req) {
     if (size > MAX_BODY_BYTES) throw new Error('payload too large')
     chunks.push(chunk)
   }
-  if (chunks.length === 0) return null
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  return chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : null
 }
 
 const toIso = (value) => (value ? new Date(value).toISOString() : null)
 
-/**
- * node-postgres 不认识自定义 enum[] 的 OID，会把 `{找投资}` 原样当字符串返回。
- * 统一在这里归一化成 JS 数组，避免把脏类型漏给前端。
- */
+/** node-postgres 不认识自定义 enum[] 的 OID，会返回 `{a,b}` 字符串 */
 const toArray = (value) => {
   if (Array.isArray(value)) return value
   if (typeof value !== 'string') return []
   const inner = value.replace(/^\{|\}$/g, '').trim()
-  if (!inner) return []
-  return inner.split(',').map((item) => item.replace(/^"|"$/g, '').trim()).filter(Boolean)
+  return inner ? inner.split(',').map((s) => s.replace(/^"|"$/g, '').trim()).filter(Boolean) : []
 }
 
-/* ------------------------------ 读 ------------------------------ */
+function mapParticipant(row) {
+  return {
+    id: row.id,
+    code: row.code,
+    name: row.name,
+    cohort: String(row.cohort),
+    program: row.program,
+    title: row.title,
+    company: row.company,
+    companyStage: row.company_stage,
+    isFounder: row.is_founder,
+    hasStartupIdea: row.has_startup_idea,
+    startupIdeaNote: row.startup_idea_note,
+    city: row.city,
+    industry: row.industry,
+    keywords: toArray(row.keywords),
+    interests: {
+      bizCollab: toArray(row.biz_collab),
+      bizEvent: toArray(row.biz_event),
+      socialCollab: toArray(row.social_collab),
+      socialEvent: toArray(row.social_event),
+    },
+    needTypes: toArray(row.need_types),
+    needText: row.need_text,
+    contact: row.contact,
+    consent: {
+      publishIndustry: row.publish_industry,
+      publishCompany: row.publish_company,
+      publishContact: row.publish_contact,
+    },
+    contrib: { types: toArray(row.contrib_types), form: row.contrib_form ?? '', note: row.contrib_note },
+    kids: row.kids,
+    dietary: row.dietary,
+    registeredAt: toIso(row.registered_at),
+    checkedInAt: toIso(row.checked_in_at),
+    status: row.status ?? 'confirmed',
+  }
+}
 
 async function loadSnapshot(slug) {
   const eventResult = await pool.query('select * from events where slug = $1', [slug])
   const event = eventResult.rows[0]
   if (!event) return null
 
-  const [participants, needs, suggestions] = await Promise.all([
+  const [participants, needs, suggestions, ledger] = await Promise.all([
     pool.query('select * from participants where event_id = $1 order by code', [event.id]),
     pool.query(
       `select n.*, coalesce(array_agg(h.helper) filter (where h.helper is not null), '{}') as helpers
-         from needs n
-         left join need_helpers h on h.need_id = n.id
-        where n.event_id = $1
-        group by n.id
-        order by n.created_at desc`,
+         from needs n left join need_helpers h on h.need_id = n.id
+        where n.event_id = $1 group by n.id order by n.created_at desc`,
       [event.id],
     ),
     pool.query(
       `select s.*, coalesce(count(v.voter_token), 0)::int as votes
-         from suggestions s
-         left join suggestion_votes v on v.suggestion_id = s.id
-        where s.event_id = $1
-        group by s.id
-        order by s.created_at desc`,
+         from suggestions s left join suggestion_votes v on v.suggestion_id = s.id
+        where s.event_id = $1 group by s.id order by s.created_at desc`,
       [event.id],
     ),
+    pool.query('select * from ledger where event_id = $1 order by entry_date desc, created_at desc', [event.id]),
   ])
 
   return {
-    version: 2,
+    version: 3,
     demo: false,
+    rev: Number(event.rev),
     settings: {
       eventName: event.name,
       eventDate: new Date(event.starts_at).toISOString().slice(0, 10),
@@ -98,46 +122,9 @@ async function loadSnapshot(slug) {
       tables: event.tables,
       seatsPerTable: event.seats_per_table,
       rounds: event.rounds,
+      capacity: event.capacity,
     },
-    participants: participants.rows.map((row) => ({
-      id: row.id,
-      code: row.code,
-      name: row.name,
-      cohort: String(row.cohort),
-      program: row.program,
-      title: row.title,
-      company: row.company,
-      companyStage: row.company_stage,
-      isFounder: row.is_founder,
-      hasStartupIdea: row.has_startup_idea,
-      startupIdeaNote: row.startup_idea_note,
-      city: row.city,
-      industry: row.industry,
-      keywords: toArray(row.keywords),
-      interests: {
-        bizCollab: toArray(row.biz_collab),
-        bizEvent: toArray(row.biz_event),
-        socialCollab: toArray(row.social_collab),
-        socialEvent: toArray(row.social_event),
-      },
-      needTypes: toArray(row.need_types),
-      needText: row.need_text,
-      contact: row.contact,
-      consent: {
-        publishIndustry: row.publish_industry,
-        publishCompany: row.publish_company,
-        publishContact: row.publish_contact,
-      },
-      contrib: {
-        types: toArray(row.contrib_types),
-        form: row.contrib_form ?? '',
-        note: row.contrib_note,
-      },
-      kids: row.kids,
-      dietary: row.dietary,
-      registeredAt: toIso(row.registered_at),
-      checkedInAt: toIso(row.checked_in_at),
-    })),
+    participants: participants.rows.map(mapParticipant),
     needs: needs.rows.map((row) => ({
       id: row.id,
       authorId: row.author_id,
@@ -146,7 +133,7 @@ async function loadSnapshot(slug) {
       text: row.body,
       contact: row.contact,
       createdAt: toIso(row.created_at),
-      helpers: row.helpers ?? [],
+      helpers: toArray(row.helpers),
     })),
     suggestions: suggestions.rows.map((row) => ({
       id: row.id,
@@ -160,10 +147,18 @@ async function loadSnapshot(slug) {
       reply: row.reply,
       repliedAt: toIso(row.replied_at),
     })),
+    ledger: ledger.rows.map((row) => ({
+      id: row.id,
+      date: row.entry_date.toISOString().slice(0, 10),
+      category: row.category,
+      direction: row.direction,
+      amount: Number(row.amount),
+      note: row.note,
+      createdBy: row.created_by,
+      createdAt: toIso(row.created_at),
+    })),
   }
 }
-
-/* ------------------------------ 写 ------------------------------ */
 
 const PARTICIPANT_INSERT = `
 insert into participants (
@@ -171,69 +166,76 @@ insert into participants (
   is_founder, has_startup_idea, startup_idea_note, city, industry, keywords,
   biz_collab, biz_event, social_collab, social_event,
   need_types, need_text, contact, publish_industry, publish_company, publish_contact,
-  contrib_types, contrib_form, contrib_note, kids, dietary, registered_at, checked_in_at
+  contrib_types, contrib_form, contrib_note, kids, dietary, registered_at, checked_in_at, status
 ) values (
   $1,$2,$3,$4,$5,$6,$7,$8,
   $9,$10,$11,$12,$13,$14,
   $15,$16,$17,$18,
   $19::need_type_t[],$20,$21,$22,$23,$24,
-  $25::contrib_type_t[],$26,$27,$28,$29,$30,$31
+  $25::contrib_type_t[],$26,$27,$28,$29,$30,$31,$32
 )`
+
+function participantParams(eventId, p, code) {
+  return [
+    eventId, code, p.name, Number(p.cohort), p.program ?? '', p.title ?? '', p.company ?? '',
+    p.companyStage ?? '大型企业', Boolean(p.isFounder), Boolean(p.hasStartupIdea), p.startupIdeaNote ?? '',
+    p.city ?? '', p.industry, p.keywords ?? [],
+    p.interests?.bizCollab ?? [], p.interests?.bizEvent ?? [],
+    p.interests?.socialCollab ?? [], p.interests?.socialEvent ?? [],
+    p.needTypes ?? [], p.needText ?? '', p.contact ?? '',
+    p.consent?.publishIndustry ?? true, p.consent?.publishCompany ?? true, p.consent?.publishContact ?? false,
+    p.contrib?.types ?? [], p.contrib?.form ? p.contrib.form : null, p.contrib?.note ?? '',
+    p.kids ?? 0, p.dietary ?? '', p.registeredAt ?? new Date().toISOString(), p.checkedInAt ?? null,
+    p.status ?? 'pending',
+  ]
+}
 
 async function replaceSnapshot(client, slug, snapshot) {
   const settings = snapshot.settings
   const startedAt = `${settings.eventDate}T13:30:00+08:00`
 
   const eventRow = await client.query(
-    `insert into events (slug, name, starts_at, venue, tables, seats_per_table, rounds)
-     values ($1,$2,$3,$4,$5,$6,$7)
+    `insert into events (slug, name, starts_at, venue, tables, seats_per_table, rounds, capacity)
+     values ($1,$2,$3,$4,$5,$6,$7,$8)
      on conflict (slug) do update set
        name = excluded.name, starts_at = excluded.starts_at, venue = excluded.venue,
-       tables = excluded.tables, seats_per_table = excluded.seats_per_table, rounds = excluded.rounds
-     returning id`,
-    [slug, settings.eventName, startedAt, settings.venue, settings.tables, settings.seatsPerTable, settings.rounds],
+       tables = excluded.tables, seats_per_table = excluded.seats_per_table,
+       rounds = excluded.rounds, capacity = excluded.capacity
+     returning id, rev`,
+    [slug, settings.eventName, startedAt, settings.venue, settings.tables, settings.seatsPerTable, settings.rounds, settings.capacity ?? 160],
   )
   const eventId = eventRow.rows[0].id
+  const currentRev = Number(eventRow.rows[0].rev)
+  const expectedRev = Number(snapshot.rev ?? 0)
 
-  // 先删后插：数据量小，同一事务内全量替换，语义最简单、不会出现半更新状态
+  // 乐观锁：库里已经被别人改过 → 拒绝这次写入
+  if (expectedRev !== currentRev) {
+    const error = new Error(`commit conflict: expected rev ${expectedRev}, actual ${currentRev}`)
+    error.status = 409
+    throw error
+  }
+
+  await client.query('delete from ledger where event_id = $1', [eventId])
   await client.query('delete from suggestions where event_id = $1', [eventId])
   await client.query('delete from needs where event_id = $1', [eventId])
   await client.query('delete from participants where event_id = $1', [eventId])
 
-  const codeToId = new Map()
   for (const p of snapshot.participants) {
-    const inserted = await client.query(PARTICIPANT_INSERT, [
-      eventId, p.code, p.name, Number(p.cohort), p.program, p.title ?? '', p.company,
-      p.companyStage, p.isFounder, p.hasStartupIdea, p.startupIdeaNote ?? '',
-      p.city, p.industry, p.keywords ?? [],
-      p.interests?.bizCollab ?? [], p.interests?.bizEvent ?? [],
-      p.interests?.socialCollab ?? [], p.interests?.socialEvent ?? [],
-      p.needTypes ?? [], p.needText ?? '', p.contact ?? '',
-      p.consent.publishIndustry, p.consent.publishCompany, p.consent.publishContact,
-      p.contrib?.types ?? [], p.contrib?.form ? p.contrib.form : null, p.contrib?.note ?? '',
-      p.kids ?? 0, p.dietary ?? '', p.registeredAt, p.checkedInAt,
-    ].map((v, i) => (i === 0 ? eventId : v)))
-    codeToId.set(p.code, inserted.rows?.[0]?.id)
+    await client.query(PARTICIPANT_INSERT, participantParams(eventId, p, p.code))
   }
 
-  const participantIdByCode = new Map()
   const idRows = await client.query('select id, code from participants where event_id = $1', [eventId])
-  for (const row of idRows.rows) participantIdByCode.set(row.code, row.id)
+  const idByCode = new Map(idRows.rows.map((row) => [row.code, row.id]))
 
   for (const need of snapshot.needs) {
-    const authorId = participantIdByCode.get(
-      snapshot.participants.find((p) => p.id === need.authorId)?.code ?? '',
-    ) ?? null
-    const insertedNeed = await client.query(
+    const authorCode = snapshot.participants.find((p) => p.id === need.authorId)?.code
+    const inserted = await client.query(
       `insert into needs (event_id, author_id, author_name, type, body, contact, created_at)
        values ($1,$2,$3,$4,$5,$6,$7) returning id`,
-      [eventId, authorId, need.authorName, need.type, need.text, need.contact ?? '', need.createdAt],
+      [eventId, authorCode ? idByCode.get(authorCode) ?? null : null, need.authorName, need.type, need.text, need.contact ?? '', need.createdAt],
     )
     for (const helper of need.helpers ?? []) {
-      await client.query('insert into need_helpers (need_id, helper) values ($1,$2) on conflict do nothing', [
-        insertedNeed.rows[0].id,
-        helper,
-      ])
+      await client.query('insert into need_helpers (need_id, helper) values ($1,$2) on conflict do nothing', [inserted.rows[0].id, helper])
     }
   }
 
@@ -241,26 +243,25 @@ async function replaceSnapshot(client, slug, snapshot) {
     const inserted = await client.query(
       `insert into suggestions (event_id, category, body, author_name, anonymous, status, reply, replied_at, created_at)
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
-      [
-        eventId, suggestion.cat, suggestion.text,
-        suggestion.anonymous ? '' : suggestion.author ?? '',
-        suggestion.anonymous, suggestion.status, suggestion.reply ?? '',
-        suggestion.repliedAt ?? null, suggestion.createdAt,
-      ],
+      [eventId, suggestion.cat, suggestion.text, suggestion.anonymous ? '' : suggestion.author ?? '',
+        suggestion.anonymous, suggestion.status, suggestion.reply ?? '', suggestion.repliedAt ?? null, suggestion.createdAt],
     )
-    // 快照里只有票数没有投票人身份，写入时生成占位 token 以保留计数
     for (let i = 0; i < (suggestion.votes ?? 0); i += 1) {
-      await client.query(
-        'insert into suggestion_votes (suggestion_id, voter_token) values ($1,$2) on conflict do nothing',
-        [inserted.rows[0].id, `snapshot:${i}`],
-      )
+      await client.query('insert into suggestion_votes (suggestion_id, voter_token) values ($1,$2) on conflict do nothing', [inserted.rows[0].id, `snapshot:${i}`])
     }
   }
 
+  for (const entry of snapshot.ledger ?? []) {
+    await client.query(
+      `insert into ledger (event_id, entry_date, direction, category, amount, note, created_by, created_at)
+       values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+      [eventId, entry.date, entry.direction, entry.category, entry.amount, entry.note ?? '', entry.createdBy ?? '', entry.createdAt ?? new Date().toISOString()],
+    )
+  }
+
+  await client.query('update events set rev = rev + 1 where id = $1', [eventId])
   return eventId
 }
-
-/* ------------------------------ 路由 ------------------------------ */
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`)
@@ -275,23 +276,74 @@ const server = createServer(async (req, res) => {
   try {
     if (url.pathname === '/api/health') {
       const { rows } = await pool.query('select 1 as ok')
-      json(res, 200, { ok: rows[0].ok === 1, db: DATABASE_URL.replace(/:[^:@]*@/, ':***@') })
+      json(res, 200, { ok: rows[0].ok === 1 })
       return
     }
 
     if (url.pathname === '/api/snapshot' && req.method === 'GET') {
-      const snapshot = await loadSnapshot(slug)
-      json(res, 200, { event: slug, snapshot })
+      json(res, 200, { event: slug, snapshot: await loadSnapshot(slug) })
+      return
+    }
+
+    if (url.pathname === '/api/snapshot' && req.method === 'PUT') {
+      const snapshot = await readBody(req)
+      if (!snapshot?.participants) return json(res, 400, { error: 'snapshot.participants is required' })
+      const client = await pool.connect()
+      try {
+        await client.query('begin')
+        await replaceSnapshot(client, slug, snapshot)
+        await client.query('commit')
+      } catch (error) {
+        await client.query('rollback')
+        if (error.status === 409) return json(res, 409, { error: error.message, conflict: true })
+        throw error
+      } finally {
+        client.release()
+      }
+      json(res, 200, { ok: true, event: slug })
+      return
+    }
+
+    /** 并发安全的报名：编号由数据库行锁分配，容量在事务内判断 */
+    if (url.pathname === '/api/register' && req.method === 'POST') {
+      const payload = await readBody(req)
+      if (!payload?.name) return json(res, 400, { error: 'name is required' })
+      const client = await pool.connect()
+      try {
+        await client.query('begin')
+        const eventRow = await client.query('select id, capacity from events where slug = $1 for update', [slug])
+        const event = eventRow.rows[0]
+        if (!event) {
+          await client.query('rollback')
+          return json(res, 404, { error: 'event not found' })
+        }
+        const takenRow = await client.query(
+          `select count(*)::int as taken from participants
+            where event_id = $1 and status in ('pending','confirmed','waitlisted')`,
+          [event.id],
+        )
+        const full = takenRow.rows[0].taken >= event.capacity
+        const codeRow = await client.query('select next_participant_code($1) as code', [event.id])
+        const inserted = await client.query(
+          PARTICIPANT_INSERT + ' returning *',
+          participantParams(event.id, { ...payload, status: full ? 'waitlisted' : 'pending' }, codeRow.rows[0].code),
+        )
+        await client.query('update events set rev = rev + 1 where id = $1', [event.id])
+        await client.query('commit')
+        json(res, 201, { participant: mapParticipant(inserted.rows[0]) })
+      } catch (error) {
+        await client.query('rollback')
+        throw error
+      } finally {
+        client.release()
+      }
       return
     }
 
     if (url.pathname === '/api/notify' && req.method === 'POST') {
       const payload = await readBody(req)
       const webhook = process.env.WECOM_WEBHOOK
-      if (!webhook) {
-        json(res, 200, { ok: true, delivered: false, reason: 'WECOM_WEBHOOK 未配置，仅记录日志' })
-        return
-      }
+      if (!webhook) return json(res, 200, { ok: true, delivered: false, reason: 'WECOM_WEBHOOK 未配置，仅记录日志' })
       const response = await fetch(webhook, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -301,27 +353,6 @@ const server = createServer(async (req, res) => {
         }),
       })
       json(res, response.ok ? 200 : 502, { ok: response.ok, delivered: response.ok })
-      return
-    }
-
-    if (url.pathname === '/api/snapshot' && req.method === 'PUT') {
-      const snapshot = await readBody(req)
-      if (!snapshot?.participants) {
-        json(res, 400, { error: 'snapshot.participants is required' })
-        return
-      }
-      const client = await pool.connect()
-      try {
-        await client.query('begin')
-        await replaceSnapshot(client, slug, snapshot)
-        await client.query('commit')
-      } catch (error) {
-        await client.query('rollback')
-        throw error
-      } finally {
-        client.release()
-      }
-      json(res, 200, { ok: true, event: slug })
       return
     }
 

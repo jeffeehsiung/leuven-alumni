@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react'
-import { addFeedback, addNotification, addSponsor, useApp } from '../app/store'
-import { DEAL_OPTIONS, ROLE_LABEL, SCORE_LABELS, SPONSOR_TIERS } from '../domain/config'
+import {
+  addFeedback, addNotification, addSponsor, approveEvent,
+  proposeEvent, removeEvent, useApp,
+} from '../app/store'
+import { DEAL_OPTIONS, EVENT_KINDS, ROLE_LABEL, SCORE_LABELS, SPONSOR_TIERS } from '../domain/config'
 import type { EventItem } from '../domain/models'
 import { useRole } from '../app/roles'
 import { Card, Empty, Field, Modal, SectionHead, Tag } from '../ui'
@@ -50,9 +53,17 @@ export default function Events({ go }: { go: (id: string) => void }) {
     suggestion: '',
   })
   const [reviewDone, setReviewDone] = useState(false)
+  const [proposeOpen, setProposeOpen] = useState(false)
+  const [proposeDone, setProposeDone] = useState(false)
+  const [proposeForm, setProposeForm] = useState({
+    title: '', date: '', venue: '', capacity: 20, kind: '行业沙龙', summary: '', hostName: '', hostContact: '',
+  })
 
   const upcoming = useMemo(() => events.filter((e) => e.status === 'upcoming'), [events])
   const past = useMemo(() => events.filter((e) => e.status === 'past'), [events])
+  const proposed = useMemo(() => events.filter((e) => e.status === 'proposed'), [events])
+  const isManager = role === 'president' || role === 'admin'
+  const canPropose = role !== 'lurker'
   const registered = participants.filter((p) => p.status !== 'rejected').length
 
   const copyCode = async (code: string) => {
@@ -107,9 +118,16 @@ export default function Events({ go }: { go: (id: string) => void }) {
           title="活动中心"
           desc="往届回顾、报名入口、赞助都在这里。回顾内容含百度网盘原图与提取码。"
           action={
-            <button className="btn btn-ghost btn-sm" onClick={() => setSponsorOpen(true)}>
-              我要赞助
-            </button>
+            <div className="btn-row">
+              {canPropose ? (
+                <button className="btn btn-ghost btn-sm" data-testid="propose-open" onClick={() => setProposeOpen(true)}>
+                  发起一个活动
+                </button>
+              ) : null}
+              <button className="btn btn-ghost btn-sm" onClick={() => setSponsorOpen(true)}>
+                我要赞助
+              </button>
+            </div>
           }
         />
 
@@ -118,6 +136,33 @@ export default function Events({ go }: { go: (id: string) => void }) {
             <EventCard key={event.id} event={event} onOpen={() => setDetail(event)} />
           ))}
         </div>
+
+        {proposed.length > 0 ? (
+          <>
+            <div className="event-section-title">校友发起的活动 · 待审核 {proposed.length}</div>
+            <div className="event-grid">
+              {proposed.map((event) => (
+                <div className="event-card event-card-proposed" key={event.id}>
+                  <div className="event-top">
+                    <span className="event-status is-proposed">待审核</span>
+                    <span className="event-date">{event.date}</span>
+                  </div>
+                  <div className="event-title">{event.title}</div>
+                  <div className="event-meta">{event.venue} · 发起人 {event.hostName} · {event.kind}</div>
+                  <div className="event-summary">{event.summary}</div>
+                  {isManager ? (
+                    <div className="btn-row" style={{ marginTop: 6 }}>
+                      <button className="btn btn-sm btn-primary" onClick={() => approveEvent(event.id)}>通过</button>
+                      <button className="btn btn-sm btn-danger" onClick={() => removeEvent(event.id)}>不通过</button>
+                    </div>
+                  ) : (
+                    <div className="event-recap-row"><span className="muted small">等待理事会确认</span></div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
+        ) : null}
 
         <div className="event-section-title">往届回顾</div>
         <div className="event-grid">
@@ -176,6 +221,72 @@ export default function Events({ go }: { go: (id: string) => void }) {
             )}
           </div>
         ) : null}
+      </Modal>
+
+      {/* 发起活动 */}
+      <Modal open={proposeOpen} onClose={() => setProposeOpen(false)} title="发起一个活动">
+        {proposeDone ? (
+          <div className="stack center">
+            <div className="success-mark">✓</div>
+            <h3>已提交给理事会</h3>
+            <p className="muted small">通过后会自动出现在「即将到来」，并开启报名。</p>
+            <button className="btn btn-ghost" onClick={() => { setProposeOpen(false); setProposeDone(false) }}>关闭</button>
+          </div>
+        ) : (
+          <div className="stack">
+            <p className="muted small">
+              校友会只负责审核、宣传与报名入口；场地、内容、现场都由发起人自己搞定。
+              一年 6 场小活动，每人负责一场，比 4 个志愿者扛一整年更可持续。
+            </p>
+            <Field label="活动名称" required>
+              <input className="input" data-testid="propose-title" value={proposeForm.title} onChange={(e) => setProposeForm({ ...proposeForm, title: e.target.value })} placeholder="例：半导体设备闭门沙龙" />
+            </Field>
+            <div className="form-grid">
+              <Field label="日期">
+                <input className="input" type="date" value={proposeForm.date} onChange={(e) => setProposeForm({ ...proposeForm, date: e.target.value })} />
+              </Field>
+              <Field label="形式">
+                <select className="input" value={proposeForm.kind} onChange={(e) => setProposeForm({ ...proposeForm, kind: e.target.value })}>
+                  {EVENT_KINDS.map((kind) => <option key={kind} value={kind}>{kind}</option>)}
+                </select>
+              </Field>
+              <Field label="地点">
+                <input className="input" value={proposeForm.venue} onChange={(e) => setProposeForm({ ...proposeForm, venue: e.target.value })} placeholder="例：上海 · 张江" />
+              </Field>
+              <Field label="人数上限">
+                <input className="input" type="number" min={2} max={300} value={proposeForm.capacity} onChange={(e) => setProposeForm({ ...proposeForm, capacity: Number(e.target.value) })} />
+              </Field>
+            </div>
+            <Field label="一句话说明">
+              <textarea className="input textarea" rows={2} value={proposeForm.summary} onChange={(e) => setProposeForm({ ...proposeForm, summary: e.target.value })} />
+            </Field>
+            <div className="form-grid">
+              <Field label="发起人">
+                <input className="input" value={proposeForm.hostName} onChange={(e) => setProposeForm({ ...proposeForm, hostName: e.target.value })} placeholder="姓名 + 届别" />
+              </Field>
+              <Field label="联系方式">
+                <input className="input" value={proposeForm.hostContact} onChange={(e) => setProposeForm({ ...proposeForm, hostContact: e.target.value })} />
+              </Field>
+            </div>
+            <button
+              className="btn btn-primary"
+              data-testid="propose-submit"
+              onClick={() => {
+                if (!proposeForm.title.trim()) return
+                proposeEvent(proposeForm)
+                addNotification({
+                  channel: '活动发起',
+                  title: '新的活动提案：' + proposeForm.title,
+                  body: `${proposeForm.hostName || '匿名'} · ${proposeForm.kind} · ${proposeForm.date}`,
+                  ok: true,
+                })
+                setProposeDone(true)
+              }}
+            >
+              提交给理事会
+            </button>
+          </div>
+        )}
       </Modal>
 
       {/* 赞助意向 */}

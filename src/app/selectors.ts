@@ -112,3 +112,61 @@ export function computeStats(snapshot: AppSnapshot): DashboardStats {
     confirmedCount: confirmed,
   }
 }
+
+export interface CapacityInfo {
+  readonly capacity: number
+  readonly taken: number
+  readonly confirmed: number
+  readonly waitlisted: number
+  readonly remaining: number
+  readonly full: boolean
+}
+
+/** 时间 O(N) */
+export function capacityInfo(snapshot: AppSnapshot): CapacityInfo {
+  const capacity = snapshot.settings.capacity
+  const confirmed = snapshot.participants.filter((p) => p.status === 'confirmed').length
+  const waitlisted = snapshot.participants.filter((p) => p.status === 'waitlisted').length
+  const taken = snapshot.participants.filter(
+    (p) => p.status === 'pending' || p.status === 'confirmed' || p.status === 'waitlisted',
+  ).length
+  return {
+    capacity,
+    taken,
+    confirmed,
+    waitlisted,
+    remaining: Math.max(0, capacity - taken),
+    full: taken >= capacity,
+  }
+}
+
+export interface LedgerSummary {
+  readonly income: number
+  readonly expense: number
+  readonly balance: number
+  readonly byCategory: ReadonlyArray<{ category: string; income: number; expense: number }>
+}
+
+/** 时间 O(E + C)，空间 O(C) */
+export function ledgerSummary(entries: AppSnapshot['ledger']): LedgerSummary {
+  let income = 0
+  let expense = 0
+  const map = new Map<string, { income: number; expense: number }>()
+  for (const entry of entries) {
+    const bucket = map.get(entry.category) ?? { income: 0, expense: 0 }
+    if (entry.direction === 'income') {
+      income += entry.amount
+      bucket.income += entry.amount
+    } else {
+      expense += entry.amount
+      bucket.expense += entry.amount
+    }
+    map.set(entry.category, bucket)
+  }
+  return {
+    income,
+    expense,
+    balance: income - expense,
+    byCategory: [...map.entries()].map(([category, value]) => ({ category, ...value })),
+  }
+}

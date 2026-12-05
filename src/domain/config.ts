@@ -34,6 +34,7 @@ export const NEED_TYPES = [
   '找技术伙伴',
   '找投资',
   '找客户',
+  '拓展交友圈',
   '其他',
 ] as const
 
@@ -100,6 +101,7 @@ export const NEED_COLOR: Record<NeedType, Tone> = {
   找技术伙伴: 'violet',
   找投资: 'rose',
   找客户: 'teal',
+  拓展交友圈: 'green',
   其他: 'gray',
 }
 
@@ -205,6 +207,7 @@ export const DEFAULT_EVENT = {
   tables: 6,
   seatsPerTable: 4,
   rounds: 3,
+  capacity: 160,
 } as const
 
 /* ---------------- 电子名片 ---------------- */
@@ -339,13 +342,22 @@ export const ROLE_DESC: Record<Role, string> = {
 
 export type TabId =
   | 'home' | 'events' | 'register' | 'wall' | 'cards'
-  | 'needs' | 'feedback' | 'checkin' | 'seating' | 'admin'
+  | 'needs' | 'feedback' | 'checkin' | 'seating' | 'ledger' | 'admin'
+
+export const LEDGER_CATEGORIES = [
+  '餐饮', '场地', '物料', '设计', '摄影', '交通', '礼品', '票务', '赞助', '技术服务', '其他',
+] as const
+
+export type LedgerCategory = (typeof LEDGER_CATEGORIES)[number]
+
+export const EVENT_KINDS = ['年度聚会', '行业沙龙', '企业参访', '闭门讨论', '亲子活动', '运动局'] as const
+export type EventKind = (typeof EVENT_KINDS)[number]
 
 export const ROLE_TABS: Record<Role, readonly TabId[]> = {
-  president: ['home', 'events', 'register', 'wall', 'cards', 'needs', 'feedback', 'checkin', 'seating', 'admin'],
-  admin: ['home', 'events', 'register', 'wall', 'cards', 'needs', 'feedback', 'checkin', 'seating', 'admin'],
+  president: ['home', 'events', 'register', 'wall', 'cards', 'needs', 'feedback', 'checkin', 'seating', 'ledger', 'admin'],
+  admin: ['home', 'events', 'register', 'wall', 'cards', 'needs', 'feedback', 'checkin', 'seating', 'ledger', 'admin'],
   it: ['home', 'events', 'admin'],
-  finance: ['home', 'events', 'admin'],
+  finance: ['home', 'events', 'ledger', 'admin'],
   member: ['home', 'events', 'register', 'wall', 'cards', 'needs', 'feedback', 'checkin'],
   observer: ['home', 'events', 'wall'],
   lurker: ['home', 'events'],
@@ -353,13 +365,14 @@ export const ROLE_TABS: Record<Role, readonly TabId[]> = {
 
 /* ---------------- 报名状态 ---------------- */
 
-export const PARTICIPANT_STATUSES = ['pending', 'confirmed', 'rejected'] as const
+export const PARTICIPANT_STATUSES = ['pending', 'confirmed', 'rejected', 'waitlisted'] as const
 export type ParticipantStatus = (typeof PARTICIPANT_STATUSES)[number]
 
 export const STATUS_LABEL: Record<ParticipantStatus, string> = {
   pending: '待确认',
   confirmed: '已确认',
   rejected: '未通过',
+  waitlisted: '候补',
 }
 
 /* ---------------- 赞助档位 ---------------- */

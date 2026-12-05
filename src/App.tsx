@@ -12,6 +12,7 @@ import Feedback from './pages/Feedback'
 import CheckIn from './pages/CheckIn'
 import Seating from './pages/Seating'
 import Admin from './pages/Admin'
+import Ledger from './pages/Ledger'
 
 const TABS: ReadonlyArray<{ id: TabId; label: string; icon: string }> = [
   { id: 'home', label: '概览', icon: '◎' },
@@ -23,6 +24,7 @@ const TABS: ReadonlyArray<{ id: TabId; label: string; icon: string }> = [
   { id: 'feedback', label: '建议区', icon: '✎' },
   { id: 'checkin', label: '现场签到', icon: '✓' },
   { id: 'seating', label: '换桌分组', icon: '⇄' },
+  { id: 'ledger', label: '记账', icon: '¥' },
   { id: 'admin', label: '后台', icon: '⚙' },
 ]
 
@@ -152,6 +154,7 @@ export default function App() {
             {activeTab === 'feedback' && <Feedback />}
             {activeTab === 'checkin' && <CheckIn />}
             {activeTab === 'seating' && <Seating />}
+            {activeTab === 'ledger' && <Ledger />}
             {activeTab === 'admin' && <Admin />}
           </>
         )}
