@@ -37,7 +37,9 @@ function EventCard({ event, onOpen }: { event: EventItem; onOpen: () => void }) 
       <div className="event-summary">{eventText(event).summary}</div>
       {event.recap ? (
         <div className="event-recap-row">
-          <span className="tag tag-gray">{event.recap.photoCount} {tr(tr('张照片'))}</span>
+          {event.recap.photoCount > 0 ? (
+            <span className="tag tag-gray">{event.recap.photoCount} {tr('张照片')}</span>
+          ) : null}
           <span className="tag tag-gray">{tr(tr('百度网盘'))}</span>
           <span className="event-link">{tr("查看回顾 →")}</span>
         </div>
