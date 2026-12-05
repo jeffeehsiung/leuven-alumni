@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useApp } from '../app/store'
 import { confirmedParticipants } from '../app/selectors'
+import { getCardMeId, setCardMeId } from '../app/prefs'
 import {
   COMPANY_STAGES,
   INDUSTRIES,
@@ -12,8 +13,6 @@ import type { Participant } from '../domain/models'
 import { personaLabel, rankByMatch, type MatchResult } from '../domain/matching'
 import { downloadVCard, toCardText } from '../data/vcard'
 import { Card, Empty, Modal, SectionHead } from '../ui'
-
-const ME_KEY = 'leuven-card-me'
 
 function CardFace({ person, large = false }: { person: Participant; large?: boolean }) {
   const isStartup = STARTUP_STAGES.includes(person.companyStage)
@@ -131,14 +130,10 @@ function MatchRow({
 
 export default function Cards() {
   const { participants: all } = useApp()
-  const participants = confirmedParticipants(all)
-  const [meId, setMeId] = useState<string>(() => {
-    try {
-      return localStorage.getItem(ME_KEY) ?? ''
-    } catch {
-      return ''
-    }
-  })
+  // 能看到自己（哪怕还在待确认），但推荐只用已确认的人
+  const people = useMemo(() => all.filter((person) => person.status !== 'rejected'), [all])
+  const confirmed = useMemo(() => confirmedParticipants(all), [all])
+  const [meId, setMeId] = useState<string>(() => getCardMeId() ?? '')
   const [q, setQ] = useState('')
   const [industry, setIndustry] = useState('全部')
   const [stage, setStage] = useState('全部')
@@ -148,18 +143,14 @@ export default function Cards() {
   const [faceToFace, setFaceToFace] = useState<Participant | null>(null)
   const [copied, setCopied] = useState('')
 
-  const me = participants.find((person) => person.id === meId) ?? participants[0]
+  const me = people.find((person) => person.id === meId) ?? people[0]
 
   const chooseMe = (id: string) => {
     setMeId(id)
-    try {
-      localStorage.setItem(ME_KEY, id)
-    } catch {
-      /* ignore */
-    }
+    setCardMeId(id)
   }
 
-  const ranked = useMemo(() => (me ? rankByMatch(me, participants) : []), [me, participants])
+  const ranked = useMemo(() => (me ? rankByMatch(me, confirmed) : []), [me, confirmed])
 
   const filtered = useMemo(() => {
     const keyword = q.trim().toLowerCase()
@@ -207,7 +198,7 @@ export default function Cards() {
           desc="报名信息自动生成名片。只有勾选了公开意愿的字段才会出现。"
           action={
             <select className="input" style={{ width: 'auto' }} value={me.id} onChange={(e) => chooseMe(e.target.value)}>
-              {participants.map((person) => (
+              {people.map((person) => (
                 <option key={person.id} value={person.id}>
                   我是 {person.name}（{person.code}）
                 </option>
@@ -215,6 +206,12 @@ export default function Cards() {
             </select>
           }
         />
+
+        {me.status !== 'confirmed' ? (
+          <div className="notice">
+            你的报名还在<strong>等待确认</strong>，名片已经生成；确认后才会出现在名帖墙和推荐里。
+          </div>
+        ) : null}
 
         <div className="cards-layout">
           <div className="printable">
@@ -230,7 +227,7 @@ export default function Cards() {
                 导出到通讯录 (.vcf)
               </button>
               <button className="btn btn-ghost" onClick={() => window.print()}>
-                打印 / 存成图片
+                打印 / 存为 PDF
               </button>
               <button className="btn btn-ghost" onClick={() => setFaceToFace(me)}>
                 面对面模式

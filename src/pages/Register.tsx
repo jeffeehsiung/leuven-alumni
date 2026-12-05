@@ -3,6 +3,7 @@ import { addNotification, addParticipant, useApp } from '../app/store'
 import { capacityInfo, confirmedParticipants } from '../app/selectors'
 import { rankByMatch } from '../domain/matching'
 import { notifyBackend } from '../data/notify'
+import { setCardMeId } from '../app/prefs'
 import {
   COMPANY_STAGES,
   CONTRIB_FORMS,
@@ -158,6 +159,8 @@ export default function Register({ go }: { go: (id: string) => void }) {
 
     setError('')
     setDone(result.value)
+    // 报名后「电子名片」默认显示自己，而不是列表里的第一个人
+    setCardMeId(result.value.id)
     setForm(EMPTY)
     try {
       localStorage.removeItem(DRAFT_KEY)

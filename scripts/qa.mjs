@@ -78,6 +78,15 @@ const success = await page.evaluate(() => ({
 record('提交报名成功页', success.mark, JSON.stringify(success))
 record('报名后立即出现匹配推荐', success.matches > 0, '匹配 ' + success.matches + ' 人')
 
+// 回归：报名后点「看我的电子名片」，必须显示本人（曾经显示的是第一个人）
+await page.evaluate(() => {
+  const btn = [...document.querySelectorAll('button')].find((b) => b.textContent.includes('看我的电子名片'))
+  btn?.click()
+})
+await wait(900)
+const myCard = await page.evaluate(() => document.querySelector('.ecard-name')?.textContent ?? '')
+record('报名后名片默认显示本人', myCard === '测试校友A', '实际显示=' + myCard)
+
 /* ---------- 3. 后台待确认 → 确认 ---------- */
 await page.evaluate(() => {
   const tab = [...document.querySelectorAll('button.tab')].find((b) => b.textContent.includes('后台'))
