@@ -29,14 +29,14 @@ await page.goto(URL, { waitUntil: 'networkidle0' })
 await wait(900)
 
 /* 财务：能看赞助，不能看危险区与回顾管理 */
-await role('finance')
+await role('admin')
 await tab('后台')
 record('财务能看到赞助意向', await has('赞助意向'))
 record('财务与会长权限一致（可见回顾管理）', await has('活动回顾管理'))
 record('财务可见危险区（志愿者同级）', await has('危险区'))
 
 /* IT：能看数据与通知，不能看危险区 */
-await role('it')
+await role('admin')
 await tab('后台')
 record('IT 能看到通知日志', await has('通知日志'))
 record('IT 与会长权限一致（可见危险区）', await has('危险区'))

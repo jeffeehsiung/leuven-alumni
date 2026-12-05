@@ -296,7 +296,8 @@ participants（Participant） 一场活动一份，带 L-003 编号与状态
 ```
 
 - 名录存在 `event_extras` 的固定行 `__directory`，不随活动切换
-- 名录匹配用 `name + cohort`（没有唯一证件号）
+- 名录匹配：先 `wechat`（小写比较），没有微信号才退回 `name + cohort`
+- 上千人必须有微信号，否则同名同届会被合并成一个人
 - 报名成功后 `withPersonRecord()` 把资料写回名录
 - 改资料（`updateProfile`）同时更新报名记录与名录
 - **不要在名录里存报名状态**：状态属于某一场活动，不是人
@@ -337,6 +338,6 @@ participants（Participant） 一场活动一份，带 L-003 编号与状态
 
 ## 11. 找谁
 
-- 业务问题：会长 / 管理者
+- 业务问题：管理者
 - 部署与数据：IT
 - 代码：见 Git 提交记录

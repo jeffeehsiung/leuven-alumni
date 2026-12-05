@@ -184,9 +184,10 @@ export class AppStore {
   /** 报名成功后，把资料同步进校友名录（同一人只留一条） */
   private withPersonRecord(snapshot: AppSnapshot, person: Participant): AppSnapshot {
     const now = isoNow(this.clock)
-    const index = snapshot.people.findIndex(
-      (item) => item.name === person.name && item.cohort === person.cohort,
-    )
+    const wechat = person.wechat.trim().toLowerCase()
+    const index = wechat
+      ? snapshot.people.findIndex((item) => item.wechat.toLowerCase() === wechat)
+      : snapshot.people.findIndex((item) => item.name === person.name && item.cohort === person.cohort)
     const base = index >= 0 ? snapshot.people[index] : null
     const record: PersonRecord = {
       id: base?.id ?? 'p-' + newParticipantId().slice(0, 8),
@@ -197,6 +198,7 @@ export class AppStore {
       company: person.company,
       title: person.title,
       email: person.email || base?.email || '',
+      wechat: person.wechat || base?.wechat || '',
       contact: person.contact || base?.contact || '',
       keywords: person.keywords,
       needTypes: person.needTypes,
@@ -232,6 +234,7 @@ export class AppStore {
       isFounder: value.isFounder,
       hasStartupIdea: value.hasStartupIdea,
       startupIdeaNote: value.startupIdeaNote.trim(),
+      wechat: value.wechat.trim(),
       interests: value.interests,
       city: value.city.trim(),
       industry: value.industry,
@@ -345,7 +348,13 @@ export class AppStore {
    * 导入后他们在报名页可以搜到自己，一键带出资料。
    */
   importRoster(
-    entries: readonly { name: string; cohort: string; industry: string; company: string }[],
+    entries: readonly {
+      name: string
+      cohort: string
+      industry: string
+      company: string
+      wechat?: string
+    }[],
   ): { created: number; updated: number } {
     const now = isoNow(this.clock)
     const people = [...this.snapshot.people]
@@ -353,12 +362,16 @@ export class AppStore {
     let updated = 0
 
     for (const entry of entries) {
-      const index = people.findIndex(
-        (person) => person.name === entry.name && person.cohort === entry.cohort,
+      const wechat = (entry.wechat ?? '').toLowerCase()
+      const index = people.findIndex((person) =>
+        wechat
+          ? person.wechat.toLowerCase() === wechat
+          : person.name === entry.name && person.cohort === entry.cohort,
       )
       if (index >= 0) {
         people[index] = {
           ...people[index],
+          wechat: people[index].wechat || entry.wechat || '',
           industry: people[index].industry || entry.industry,
           company: people[index].company || entry.company,
           updatedAt: now,
@@ -375,6 +388,7 @@ export class AppStore {
         company: entry.company,
         title: '',
         email: '',
+        wechat: entry.wechat ?? '',
         contact: '',
         keywords: [],
         needTypes: [],
@@ -417,6 +431,7 @@ export class AppStore {
       needText: person.needText,
       contact: person.contact,
       email: person.email,
+      wechat: person.wechat,
       kids: 0,
       dietary: '',
       contrib: person.contrib,
@@ -437,6 +452,7 @@ export class AppStore {
       id: index >= 0 ? this.snapshot.people[index].id : 'p-' + newParticipantId().slice(0, 8),
       name: person.name,
       alias: index >= 0 ? this.snapshot.people[index].alias : '',
+      wechat: person.wechat,
       cohort: person.cohort,
       industry: person.industry,
       company: person.company,
@@ -471,6 +487,7 @@ export class AppStore {
       title: string
       company: string
       industry: string
+      wechat: string
       interests: Participant['interests']
       contrib: Participant['contrib']
       consent: Participant['consent']

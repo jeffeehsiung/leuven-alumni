@@ -20,6 +20,7 @@ const base: RegisterInput = {
   needText: '在找做先进封装的高校课题组',
   contact: 'zhangjing_demo',
   email: 'zhangjing@example.com',
+  wechat: '',
   kids: 1,
   dietary: '素食',
   contrib: { types: ['技术咨询'], form: '无偿帮忙', note: '' },

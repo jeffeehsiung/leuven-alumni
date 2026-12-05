@@ -29,6 +29,7 @@ export default function EditProfile({
     needText: person.needText,
     title: person.title,
     company: person.company,
+    wechat: person.wechat,
     industry: person.industry,
     interests: {
       bizCollab: [...person.interests.bizCollab],
@@ -52,6 +53,7 @@ export default function EditProfile({
       needText: form.needText,
       title: form.title,
       company: form.company,
+      wechat: form.wechat,
       industry: form.industry,
       interests: form.interests as unknown as Participant['interests'],
       contrib: {
@@ -84,6 +86,10 @@ export default function EditProfile({
             <input className="input" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} />
           </Field>
         </div>
+
+        <Field label="微信号" hint="用于把你和校友名录对上，不对外展示">
+          <input className="input" value={form.wechat} onChange={(e) => setForm({ ...form, wechat: e.target.value })} />
+        </Field>
 
         <Field label="关键词" hint="用顿号或逗号分隔，会出现在名帖墙和匹配理由里">
           <input className="input" value={form.keywords} onChange={(e) => setForm({ ...form, keywords: e.target.value })} />

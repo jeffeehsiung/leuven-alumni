@@ -151,12 +151,13 @@ export default function Admin() {
           <div className="table-wrap" style={{ marginTop: 12 }}>
             <table className="table">
               <thead>
-                <tr><th>姓名</th><th>届别</th><th>行业</th><th>公司</th><th>原始行</th></tr>
+                <tr><th>姓名</th><th>微信号</th><th>届别</th><th>行业</th><th>公司</th><th>原始行</th></tr>
               </thead>
               <tbody>
                 {rosterPreview.map((entry, index) => (
                   <tr key={`${entry.name}-${index}`}>
                     <td>{entry.name}</td>
+                    <td className="mono">{entry.wechat || '—'}</td>
                     <td className="mono">{entry.cohort || '—'}</td>
                     <td>{entry.industry}</td>
                     <td>{entry.company || '—'}</td>

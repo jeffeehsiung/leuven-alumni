@@ -6,7 +6,7 @@ import {
 import { parseEventText, type ParsedEvent } from '../domain/importEvent'
 import { recognizeImage } from '../data/ocr'
 import { importEventFromUrl } from '../data/importUrl'
-import { DEAL_OPTIONS, EVENT_KINDS, ROLE_LABEL, SCORE_LABELS, SPONSOR_AMOUNTS, sponsorBand } from '../domain/config'
+import { DEAL_OPTIONS, EVENT_KINDS, ROLES, ROLE_LABEL, SCORE_LABELS, SPONSOR_AMOUNTS, isOrganizer, sponsorBand } from '../domain/config'
 import type { EventItem } from '../domain/models'
 import { useRole } from '../app/roles'
 import { Card, Empty, Field, Modal, SectionHead, Tag } from '../ui'
@@ -81,7 +81,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
   const upcoming = useMemo(() => events.filter((e) => e.status === 'upcoming'), [events])
   const past = useMemo(() => events.filter((e) => e.status === 'past'), [events])
   const proposed = useMemo(() => events.filter((e) => e.status === 'proposed'), [events])
-  const isManager = role === 'president' || role === 'admin'
+  const isManager = isOrganizer(role)
   const canPropose = role !== 'lurker'
   const registered = participants.filter((p) => p.status !== 'rejected').length
 
@@ -725,7 +725,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
       <Card className="pad">
         <SectionHead title="你想以什么身份参与" desc="不同角色看到的页面不同，可以在右上角切换。" />
         <div className="role-grid">
-          {(['president', 'admin', 'it', 'finance', 'member', 'observer', 'lurker'] as const).map((item) => (
+          {ROLES.map((item) => (
             <div className={'role-card' + (role === item ? ' is-active' : '')} key={item}>
               <div className="role-name">{ROLE_LABEL[item]}</div>
             </div>

@@ -77,6 +77,7 @@ function mapParticipant(row) {
     needText: row.need_text,
     contact: row.contact,
     email: row.email ?? '',
+    wechat: row.wechat ?? '',
     consent: {
       publishIndustry: row.publish_industry,
       publishCompany: row.publish_company,
@@ -178,14 +179,14 @@ insert into participants (
   event_id, code, name, cohort, program, title, company, company_stage,
   is_founder, has_startup_idea, startup_idea_note, city, industry, keywords,
   biz_collab, biz_event, social_collab, social_event,
-  need_types, need_text, contact, email, publish_industry, publish_company, publish_contact,
+  need_types, need_text, contact, email, wechat, publish_industry, publish_company, publish_contact,
   contrib_types, contrib_form, contrib_note, kids, dietary, registered_at, checked_in_at, status
 ) values (
   $1,$2,$3,$4,$5,$6,$7,$8,
   $9,$10,$11,$12,$13,$14,
   $15,$16,$17,$18,
-  $19::need_type_t[],$20,$21,$22,$23,$24,$25,
-  $26::contrib_type_t[],$27,$28,$29,$30,$31,$32,$33
+  $19::need_type_t[],$20,$21,$22,$23,$24,$25,$26,
+  $27::contrib_type_t[],$28,$29,$30,$31,$32,$33,$34
 )`
 
 function participantParams(eventId, p, code) {
@@ -195,7 +196,7 @@ function participantParams(eventId, p, code) {
     p.city ?? '', p.industry, p.keywords ?? [],
     p.interests?.bizCollab ?? [], p.interests?.bizEvent ?? [],
     p.interests?.socialCollab ?? [], p.interests?.socialEvent ?? [],
-    p.needTypes ?? [], p.needText ?? '', p.contact ?? '', p.email ?? '',
+    p.needTypes ?? [], p.needText ?? '', p.contact ?? '', p.email ?? '', p.wechat ?? '',
     p.consent?.publishIndustry ?? true, p.consent?.publishCompany ?? true, p.consent?.publishContact ?? false,
     p.contrib?.types ?? [], p.contrib?.form ? p.contrib.form : null, p.contrib?.note ?? '',
     p.kids ?? 0, p.dietary ?? '', p.registeredAt ?? new Date().toISOString(), p.checkedInAt ?? null,

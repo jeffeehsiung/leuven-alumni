@@ -33,6 +33,7 @@ const input: RegisterInput = {
   needText: '在找做先进封装的高校课题组',
   contact: 'zhangjing_demo',
   email: 'zhangjing@example.com',
+  wechat: '',
   kids: 0,
   dietary: '',
   contrib: { types: ['技术咨询'], form: '无偿帮忙', note: '可以对接验证线' },
@@ -234,6 +235,7 @@ describe('updateProfile', () => {
       title: person.title,
       company: person.company,
       industry: person.industry,
+      wechat: '',
       interests: person.interests,
       contrib: person.contrib,
       consent: person.consent,
@@ -259,6 +261,7 @@ describe('updateProfile', () => {
       title: person.title,
       company: person.company,
       industry: person.industry,
+      wechat: '',
       interests: person.interests,
       contrib: person.contrib,
       consent: person.consent,
@@ -310,6 +313,7 @@ describe('校友名录', () => {
       title: '新职位',
       company: '新公司',
       industry: '金融/投资',
+      wechat: '',
       interests: created.value.interests,
       contrib: created.value.contrib,
       consent: created.value.consent,
@@ -318,5 +322,29 @@ describe('校友名录', () => {
     expect(record.needTypes).toEqual(['找投资'])
     expect(record.company).toBe('新公司')
     expect(record.keywords).toEqual(['新关键词'])
+  })
+})
+
+describe('名录按微信号去重', () => {
+  it('同一个微信号再次导入是更新，不是新增', async () => {
+    const { store } = await makeStore()
+    store.importRoster([
+      { name: '张伟', cohort: '2012', industry: '半导体/集成电路', company: '华虹', wechat: 'zhangwei88' },
+    ])
+    const second = store.importRoster([
+      { name: '张伟(改名)', cohort: '2013', industry: '金融/投资', company: '某基金', wechat: 'zhangwei88' },
+    ])
+    expect(second.updated).toBe(1)
+    expect(second.created).toBe(0)
+    expect(store.getSnapshot().people).toHaveLength(1)
+  })
+
+  it('同名同届但微信号不同 → 两个人', async () => {
+    const { store } = await makeStore()
+    store.importRoster([
+      { name: '张伟', cohort: '2012', industry: '半导体/集成电路', company: '华虹', wechat: 'zw_a' },
+      { name: '张伟', cohort: '2012', industry: '金融/投资', company: '某基金', wechat: 'zw_b' },
+    ])
+    expect(store.getSnapshot().people).toHaveLength(2)
   })
 })

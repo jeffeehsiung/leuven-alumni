@@ -46,6 +46,7 @@ interface FormState {
   contribNote: string
   contact: string
   email: string
+  wechat: string
   kids: number
   dietary: string
   publishIndustry: boolean
@@ -74,6 +75,7 @@ const EMPTY: FormState = {
   contribNote: '',
   contact: '',
   email: '',
+  wechat: '',
   kids: 0,
   dietary: DIETARY_HINTS[0],
   publishIndustry: true,
@@ -115,7 +117,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
     if (keyword.length < 1) return []
     return snapshot.people
       .filter((person) =>
-        [person.name, person.alias, person.cohort, person.company, person.keywords.join(' ')]
+        [person.name, person.alias, person.wechat, person.cohort, person.company, person.keywords.join(' ')]
           .join(' ')
           .toLowerCase()
           .includes(keyword),
@@ -143,6 +145,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
       contribNote: person.contrib.note,
       contact: person.contact,
       email: person.email,
+      wechat: person.wechat,
       publishIndustry: person.consent.publishIndustry,
       publishCompany: person.consent.publishCompany,
       publishContact: person.consent.publishContact,
@@ -191,6 +194,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
       needText: form.needText,
       contact: form.contact,
       email: form.email,
+      wechat: form.wechat,
       kids: Number(form.kids) || 0,
       dietary: form.dietary,
       contrib: { types: form.contribTypes, form: form.contribForm, note: form.contribNote },
@@ -560,7 +564,16 @@ export default function Register({ go }: { go: (id: string) => void }) {
               placeholder="you@example.com"
             />
           </Field>
-          <Field label="微信号（选填）" hint="仅在你授权后才展示">
+          <Field label="微信号（选填）" hint="用于把报名和你的人名录对上，不对外展示">
+            <input
+              className="input"
+              data-testid="reg-wechat"
+              value={form.wechat}
+              onChange={(e) => set('wechat', e.target.value)}
+              placeholder="例如：zhangwei2012"
+            />
+          </Field>
+          <Field label="公开联系方式（选填）" hint="名片上展示，留微信/手机都行">
             <input className="input" value={form.contact} onChange={(e) => set('contact', e.target.value)} />
           </Field>
         </div>

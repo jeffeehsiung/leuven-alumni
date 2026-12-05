@@ -72,6 +72,8 @@ export interface Participant {
   readonly contact: string
   /** 报名确认邮件的收件地址；不对外公开 */
   readonly email: string
+  /** 微信号：校友唯一标识，名录按它去重 */
+  readonly wechat: string
   readonly consent: Consent
   readonly contrib: Contribution
   readonly kids: number
@@ -128,6 +130,7 @@ export interface PersonRecord {
   readonly company: string
   readonly title: string
   readonly email: string
+  readonly wechat: string
   readonly contact: string
   readonly keywords: readonly string[]
   readonly needTypes: readonly NeedType[]
@@ -256,6 +259,8 @@ export interface RegisterInput {
   readonly needText: string
   readonly contact: string
   readonly email: string
+  /** 微信号：校友唯一标识，名录按它去重 */
+  readonly wechat: string
   readonly kids: number
   readonly dietary: string
   readonly contrib: Contribution

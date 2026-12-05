@@ -47,3 +47,26 @@ describe('parseRoster', () => {
     expect(entry.industry).toBe('咨询/法律')
   })
 })
+
+describe('parseRoster · 微信号', () => {
+  it('wx: 标注', () => {
+    const [entry] = parseRoster('张伟 2012 半导体 华虹 wx:zhangwei88')
+    expect(entry.wechat).toBe('zhangwei88')
+    expect(entry.company).toBe('华虹')
+  })
+
+  it('微信：中文冒号', () => {
+    const [entry] = parseRoster('李雷 2015 生物医药 微信：lilei_2015')
+    expect(entry.wechat).toBe('lilei_2015')
+  })
+
+  it('裸的 ID 词也能认出', () => {
+    const [entry] = parseRoster('韩梅梅 2012 微电子 hanmeimei96')
+    expect(entry.wechat).toBe('hanmeimei96')
+  })
+
+  it('没有微信号时为空', () => {
+    const [entry] = parseRoster('王芳 2018 人工智能')
+    expect(entry.wechat).toBe('')
+  })
+})

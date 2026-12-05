@@ -416,3 +416,7 @@ create table if not exists event_extras (
   data       jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
+
+-- v5：微信号，作为校友唯一标识（上千人时姓名+届别会撞）
+alter table participants add column if not exists wechat text not null default '';
+create index if not exists participants_wechat_idx on participants (event_id, lower(wechat));

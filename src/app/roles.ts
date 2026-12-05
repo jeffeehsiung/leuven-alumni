@@ -8,9 +8,17 @@ import { ROLE_TABS, isOrganizer, type Role, type TabId } from '../domain/config'
 const KEY = 'leuven-role'
 const listeners = new Set<() => void>()
 
+/** 旧的四个组织者角色统一迁移到 admin */
+const LEGACY: Record<string, Role> = {
+  president: 'admin',
+  it: 'admin',
+  finance: 'admin',
+}
+
 function readRole(): Role {
   try {
     const stored = localStorage.getItem(KEY)
+    if (stored && stored in LEGACY) return LEGACY[stored]
     if (stored && stored in ROLE_TABS) return stored as Role
   } catch {
     /* ignore */

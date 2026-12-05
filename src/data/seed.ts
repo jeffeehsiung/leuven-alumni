@@ -160,6 +160,7 @@ export function createSeedSnapshot(now: Date = new Date()): AppSnapshot {
   const participants: readonly Participant[] = PEOPLE.map((person, index) => ({
     id: newParticipantId(),
     personId: '',
+    wechat: '',
     code: formatRegistrationCode(index + 1),
     name: person.name,
     cohort: person.cohort,

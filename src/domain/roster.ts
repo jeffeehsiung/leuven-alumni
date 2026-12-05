@@ -15,10 +15,15 @@ import { INDUSTRIES } from './config'
 export interface RosterEntry {
   readonly name: string
   readonly cohort: string
+  readonly wechat: string
   readonly industry: string
   readonly company: string
   readonly raw: string
 }
+
+/** 微信号：显式标注优先，其次像 ID 的裸词 */
+const WECHAT_LABELED = /^(?:wx|vx|wechat|微信|威信)\s*[:：]?\s*([A-Za-z][A-Za-z0-9_-]{4,19})$/i
+const WECHAT_BARE = /^[A-Za-z][A-Za-z0-9_-]{5,19}$/
 
 /** 行业关键词 → 正式行业名。命中越具体的越靠前。 */
 const INDUSTRY_HINTS: ReadonlyArray<readonly [RegExp, string]> = [
@@ -119,7 +124,26 @@ export function parseRoster(text: string): RosterEntry[] {
     const name = rest.find((segment) => CJK_NAME.test(segment) && !looksLikeRole(segment))
     if (!name) continue
 
-    const others = rest.filter((segment) => segment !== name)
+    // 微信号：先找 wx:xxx 这种，再找像 ID 的裸词
+    let wechat = ''
+    let wechatSegment = ''
+    for (const segment of rest) {
+      const labeled = segment.match(WECHAT_LABELED)
+      if (labeled) {
+        wechat = labeled[1]
+        wechatSegment = segment
+        break
+      }
+    }
+    if (!wechat) {
+      const bare = rest.find((segment) => WECHAT_BARE.test(segment) && segment !== name)
+      if (bare) {
+        wechat = bare
+        wechatSegment = bare
+      }
+    }
+
+    const others = rest.filter((segment) => segment !== name && segment !== wechatSegment)
     const joined = others.join(' ')
     const company =
       others.find((segment) => /(公司|集团|资本|基金|科技|银行|大学|事务所|实验室)/.test(segment)) ??
@@ -129,6 +153,7 @@ export function parseRoster(text: string): RosterEntry[] {
     entries.push({
       name,
       cohort,
+      wechat,
       industry: matchIndustry(joined || line),
       company,
       raw: line,
