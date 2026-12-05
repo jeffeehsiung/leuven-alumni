@@ -340,6 +340,36 @@ participants（Participant） 一场活动一份，带 L-003 编号与状态
 见 `docs/20-上线记录.md` 的「预览 vs 正式」。一句话：默认 slug 是 `preview`，
 正式数据用 `2027-shanghai`，采纳后改 GitHub 变量再重新部署。
 
+## 7.9 写入路径：行级 PATCH
+
+**以前**：每次改动都 `PUT /api/snapshot` 整份快照，服务端 `delete` 全部再 `insert` 回去。
+300 人时一次保存要 **30 秒**（300 条 INSERT 逐条往返 Neon），千人规模不可用。
+
+**现在**：客户端用 `diffSnapshots(prev, next)` 算出变化，`POST /api/patch` 只发变化的行。
+
+| 操作 | 之前 | 现在 |
+|---|---|---|
+| 改一个人的职位 | 30s（300 人全量重写） | **0.4–1.1s**（1 行） |
+| 批量导入 1000 人 | 无法完成 | **1.9s**（10 次批量 upsert） |
+| 网络负载 | 197KB / 次 | 约 1KB / 行 |
+
+实现要点：
+
+- 快照是不可变的，未改对象保持同一引用 → `===` 即可跳过，深比较只发生在变化项上
+- 服务端按「实体+动作」分组，100 行一批做多行 upsert（`CHUNK = 100`）
+- `rev` 仍是乐观锁，`/api/patch` 校验后 +1 并返回新 rev
+- 服务端没有 `/api/patch`（旧部署）时自动回退到整份 PUT
+
+## 7.10 管理员口令（演示用）
+
+`ADMIN_PASSCODE` 环境变量，默认 `kuleuven`。
+
+- 写操作（`PUT /api/snapshot`、`POST /api/patch`、`POST /api/import-url`）必须带
+  `x-admin-passcode`，否则 401
+- 报名 `POST /api/register` 是公开的，不需要口令
+- 前端切到「管理者」视角时弹窗索要口令，存在 `sessionStorage`
+- **这不是真正的认证**：口令是共享的，也没有用户概念。正式对外前要换成账号体系
+
 ## 8. 测试
 
 - 单测覆盖领域逻辑与 store 用例（49 个），不需要 DOM。

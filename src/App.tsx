@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { store, useApp, useStoreStatus } from './app/store'
 import { resolveEventSlug } from './data/createRepository'
+import { apiBase, getPasscode, needsPasscode, setPasscode, verifyPasscode } from './data/auth'
 import { canAccess, setRole, useRole } from './app/roles'
 import { ROLES, ROLE_LABEL, type TabId } from './domain/config'
+import { Modal } from './ui'
 import Events from './pages/Events'
 import Dashboard from './pages/Dashboard'
 import Register from './pages/Register'
@@ -37,6 +39,10 @@ function daysUntil(dateStr: string): number {
 }
 
 export default function App() {
+  const [passOpen, setPassOpen] = useState(false)
+  const [passInput, setPassInput] = useState('')
+  const [passError, setPassError] = useState('')
+
   const sandboxSlug = (() => {
     const slug = resolveEventSlug()
     return slug === 'demo' || slug === 'preview' ? slug : ''
@@ -113,8 +119,16 @@ export default function App() {
             className="role-select"
             data-testid="role-select"
             value={role}
-            onChange={(e) => {
-              setRole(e.target.value as typeof role)
+            onChange={async (e) => {
+              const next = e.target.value as typeof role
+              // 演示版：切到管理者要口令，避免任何人打开链接就能改数据
+              if (next === 'admin' && needsPasscode() && !getPasscode()) {
+                setPassOpen(true)
+                setPassInput('')
+                setPassError('')
+                return
+              }
+              setRole(next)
               setTab('home')
             }}
             title="切换视角（演示用）"

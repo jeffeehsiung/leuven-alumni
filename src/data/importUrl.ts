@@ -18,6 +18,8 @@ export type ImportUrlResult =
   | { readonly ok: true; readonly draft: ImportedDraft }
   | { readonly ok: false; readonly error: string }
 
+import { getPasscode } from './auth'
+
 export async function importEventFromUrl(url: string): Promise<ImportUrlResult> {
   const base =
     import.meta.env.VITE_DATA_SOURCE === 'http' ? import.meta.env.VITE_API_URL : ''
@@ -27,7 +29,7 @@ export async function importEventFromUrl(url: string): Promise<ImportUrlResult> 
   try {
     const response = await fetch(`${base.replace(/\/$/, '')}/api/import-url`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', 'x-admin-passcode': getPasscode() },
       body: JSON.stringify({ url }),
     })
     const payload = (await response.json()) as { ok?: boolean; draft?: ImportedDraft; error?: string }

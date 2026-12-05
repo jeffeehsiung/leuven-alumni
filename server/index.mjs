@@ -23,6 +23,13 @@ const pool = new Pool({ connectionString: DATABASE_URL, max: 8 })
  * CORS_ORIGIN 支持逗号分隔的多个来源（线上域名 + 本地调试）。
  * 按请求的 Origin 逐条匹配，匹配不上就不回 ACAO，浏览器会自己拦。
  */
+/**
+ * 演示用的管理员口令（不是真正的认证）。
+ * 作用：让「管理者视角」有个门槛，避免任何拿到链接的人都能改数据。
+ * 上线换口令：Vercel 环境变量 ADMIN_PASSCODE。
+ */
+const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE ?? 'kuleuven'
+
 const CORS_ORIGINS = (process.env.CORS_ORIGIN ?? '')
   .split(',')
   .map((item) => item.trim())
@@ -32,7 +39,7 @@ function corsHeaders(req) {
   const origin = req.headers.origin ?? ''
   const headers = {
     'Access-Control-Allow-Methods': 'GET,PUT,POST,OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Passcode',
     Vary: 'Origin',
   }
   if (CORS_ORIGINS.length === 0) {
@@ -141,12 +148,12 @@ async function loadSnapshot(slug) {
     ),
     pool.query('select * from ledger where event_id = $1 order by entry_date desc, created_at desc', [event.id]),
     pool.query('select data from event_extras where event_slug = $1', [slug]),
-    pool.query("select data from event_extras where event_slug = '__directory'"),
+    pool.query('select data from people order by updated_at desc'),
   ])
 
   const extra = extras.rows[0]?.data ?? {}
-  // 校友名录是跨活动的，单独存一行
-  const directory = directoryRow.rows[0]?.data ?? {}
+  // 校友名录是跨活动的，单独一张表
+  const directoryPeople = directoryRow.rows.map((row) => row.data)
 
   return {
     version: 3,
@@ -161,7 +168,7 @@ async function loadSnapshot(slug) {
       rounds: event.rounds,
       capacity: event.capacity,
     },
-    people: directory.people ?? [],
+    people: directoryPeople,
     events: extra.events ?? [],
     feedback: extra.feedback ?? [],
     sponsors: extra.sponsors ?? [],
@@ -338,6 +345,7 @@ async function replaceSnapshot(client, slug, snapshot) {
 
 /* ---------------------- 活动链接导入 ---------------------- */
 import { importFromUrl, ImportError, supportedPlatforms } from './importers/index.mjs'
+import { applyOps } from './patch.mjs'
 
 export async function handleRequest(req, res) {
   res.__req = req
@@ -367,6 +375,14 @@ export async function handleRequest(req, res) {
       return
     }
 
+    const requiresAdmin =
+      (url.pathname === '/api/snapshot' && req.method === 'PUT') ||
+      (url.pathname === '/api/patch' && req.method === 'POST') ||
+      (url.pathname === '/api/import-url' && req.method === 'POST')
+    if (requiresAdmin && req.headers['x-admin-passcode'] !== ADMIN_PASSCODE) {
+      return json(res, 401, { error: '需要管理员口令', needsPasscode: true })
+    }
+
     if (url.pathname === '/api/snapshot' && req.method === 'PUT') {
       const snapshot = await readBody(req)
       if (!snapshot?.participants) return json(res, 400, { error: 'snapshot.participants is required' })
@@ -390,6 +406,12 @@ export async function handleRequest(req, res) {
     if (url.pathname === '/api/register' && req.method === 'POST') {
       const payload = await readBody(req)
       if (!payload?.name) return json(res, 400, { error: 'name is required' })
+      // 数据库有 not null / check 约束，缺字段会变成 500；这里先挡成 400
+      const cohort = Number(payload.cohort)
+      if (!Number.isInteger(cohort) || cohort < 1950 || cohort > 2100) {
+        return json(res, 400, { error: 'cohort 必须是 1950–2100 的年份' })
+      }
+      if (!payload.industry) return json(res, 400, { error: 'industry is required' })
       const client = await pool.connect()
       try {
         await client.query('begin')
@@ -453,6 +475,48 @@ export async function handleRequest(req, res) {
         return
       }
       json(res, 200, { ok: true, delivered: true })
+      return
+    }
+
+    if (url.pathname === '/api/login' && req.method === 'POST') {
+      const body = await readBody(req)
+      if (body?.passcode === ADMIN_PASSCODE) {
+        json(res, 200, { ok: true })
+      } else {
+        json(res, 401, { ok: false, error: '口令不对' })
+      }
+      return
+    }
+
+    if (url.pathname === '/api/patch' && req.method === 'POST') {
+      const body = await readBody(req)
+      if (!body || !Array.isArray(body.ops)) {
+        return json(res, 400, { error: 'ops 必须是数组' })
+      }
+      const client = await pool.connect()
+      try {
+        await client.query('begin')
+        const eventRow = await client.query('select id, rev from events where slug = $1 for update', [slug])
+        const event = eventRow.rows[0]
+        if (!event) {
+          await client.query('rollback')
+          return json(res, 404, { error: 'event not found' })
+        }
+        const currentRev = Number(event.rev)
+        if (typeof body.rev === 'number' && body.rev !== currentRev) {
+          await client.query('rollback')
+          return json(res, 409, { error: `commit conflict: expected rev ${body.rev}, actual ${currentRev}`, conflict: true })
+        }
+        await applyOps(client, event.id, slug, body.ops)
+        await client.query('update events set rev = rev + 1 where id = $1', [event.id])
+        await client.query('commit')
+        json(res, 200, { ok: true, rev: currentRev + 1, applied: body.ops.length })
+      } catch (error) {
+        await client.query('rollback')
+        throw error
+      } finally {
+        client.release()
+      }
       return
     }
 

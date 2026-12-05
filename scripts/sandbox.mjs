@@ -7,9 +7,10 @@
  *
  * 沙盒是一个独立 event slug，参与者按 event_id 隔离，互不影响。
  */
-import { existsSync, readFileSync } from 'node:fs'
+
 
 const API = process.env.API_URL ?? 'http://localhost:8787'
+const PASSCODE = process.env.ADMIN_PASSCODE ?? 'kuleuven'
 const action = process.argv[2] ?? 'status'
 const slug = process.argv[3] ?? 'demo'
 
@@ -74,7 +75,7 @@ if (action === 'reset') {
   const rev = current?.rev ?? 0
   const res = await fetch(`${API}/api/snapshot?event=${slug}`, {
     method: 'PUT',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', 'x-admin-passcode': PASSCODE },
     body: JSON.stringify(empty(rev)),
   })
   console.log(res.ok ? `沙盒「${slug}」已清空` : `清空失败：${res.status}`)

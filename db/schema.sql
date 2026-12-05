@@ -420,3 +420,11 @@ create table if not exists event_extras (
 -- v5：微信号，作为校友唯一标识（上千人时姓名+届别会撞）
 alter table participants add column if not exists wechat text not null default '';
 create index if not exists participants_wechat_idx on participants (event_id, lower(wechat));
+
+-- v6：校友名录独立成表（千人规模，必须单行读写）
+create table if not exists people (
+  id         text primary key,
+  data       jsonb not null,
+  updated_at timestamptz not null default now()
+);
+create index if not exists people_wechat_idx on people ((data->>'wechat'));

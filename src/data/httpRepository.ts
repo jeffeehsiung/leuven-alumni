@@ -10,11 +10,20 @@
 import type { AppSnapshot, Participant, RegisterInput } from '../domain/models'
 import { createEmptySnapshot, createSeedSnapshot } from './seed'
 import { migrateSnapshot } from './migrate'
+import { diffSnapshots } from './diff'
+import { getPasscode } from './auth'
 import type { Repository } from './repository'
 import { DEFAULT_EVENT } from '../domain/config'
 
+const adminHeader = (): Record<string, string> => {
+  const passcode = getPasscode()
+  return passcode ? { 'x-admin-passcode': passcode } : {}
+}
+
 export class HttpRepository implements Repository {
   readonly kind = 'http' as const
+  /** 服务端最近一次的样子；用来算差异、也用来拿 rev */
+  private last: AppSnapshot | null = null
 
   constructor(
     private readonly baseUrl: string,
@@ -30,13 +39,53 @@ export class HttpRepository implements Repository {
     if (!response.ok) throw new Error(`GET ${this.endpoint} → ${response.status}`)
     const payload = (await response.json()) as { snapshot: unknown }
     if (!payload.snapshot) return null
-    return migrateSnapshot(payload.snapshot, () => createSeedSnapshot())
+    const snapshot = migrateSnapshot(payload.snapshot, () => createSeedSnapshot())
+    this.last = snapshot
+    return snapshot
   }
 
+  /**
+   * 保存：默认只发变化的行（O(变更数)）。
+   * 第一次保存（还没拿到服务端快照）走整份 PUT；/api/patch 不存在时也回退到 PUT。
+   */
   async save(snapshot: AppSnapshot): Promise<void> {
+    if (!this.last) {
+      await this.putFull(snapshot)
+      this.last = snapshot
+      return
+    }
+
+    const ops = diffSnapshots(this.last, snapshot)
+    if (ops.length === 0) {
+      this.last = snapshot
+      return
+    }
+
+    const response = await fetch(`${this.baseUrl.replace(/\/$/, '')}/api/patch?event=${encodeURIComponent(this.eventSlug)}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...adminHeader() },
+      body: JSON.stringify({ rev: this.last.rev, ops }),
+    })
+
+    // 旧版服务端没有 /api/patch，退回整份保存
+    if (response.status === 404 || response.status === 405 || response.status === 501) {
+      await this.putFull(snapshot)
+      this.last = snapshot
+      return
+    }
+    if (!response.ok) {
+      const error = new Error(`PATCH ${this.endpoint} → ${response.status}`) as Error & { status: number }
+      error.status = response.status
+      throw error
+    }
+    const payload = (await response.json().catch(() => ({}))) as { rev?: number }
+    this.last = typeof payload.rev === 'number' ? { ...snapshot, rev: payload.rev } : snapshot
+  }
+
+  private async putFull(snapshot: AppSnapshot): Promise<void> {
     const response = await fetch(this.endpoint, {
       method: 'PUT',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...adminHeader() },
       body: JSON.stringify(snapshot),
     })
     if (!response.ok) {
@@ -50,7 +99,7 @@ export class HttpRepository implements Repository {
   async createParticipant(input: RegisterInput): Promise<Participant> {
     const response = await fetch(`${this.baseUrl.replace(/\/$/, '')}/api/register?event=${encodeURIComponent(this.eventSlug)}`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...adminHeader() },
       body: JSON.stringify({
         ...input,
         keywords: input.keywords.split(/[,，、\s]+/).filter(Boolean),
