@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
 import { buildSeating, industryDiversityScore, type RoundPlan } from '../domain/seating'
 import { updateSettings, useApp } from '../app/store'
+import { confirmedParticipants } from '../app/selectors'
 import { Card, Empty, SectionHead } from '../ui'
 
 export default function Seating() {
-  const { participants, settings } = useApp()
+  const { participants: all, settings } = useApp()
+  const participants = confirmedParticipants(all)
   const [plans, setPlans] = useState<RoundPlan[]>([])
   const [genAt, setGenAt] = useState('')
 

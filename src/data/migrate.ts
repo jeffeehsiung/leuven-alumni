@@ -34,6 +34,10 @@ function normalizeParticipant(raw: unknown): Participant | null {
     ...(raw as unknown as Participant),
     keywords: asStringArray(raw.keywords),
     needTypes: asStringArray(raw.needTypes) as Participant['needTypes'],
+    status:
+      raw.status === 'confirmed' || raw.status === 'rejected' || raw.status === 'pending'
+        ? (raw.status as Participant['status'])
+        : 'confirmed',
     title: typeof raw.title === 'string' ? raw.title : '',
     companyStage: typeof raw.companyStage === 'string' ? (raw.companyStage as Participant['companyStage']) : '大型企业',
     isFounder: raw.isFounder === true,
@@ -66,6 +70,12 @@ export function migrateSnapshot(raw: unknown, fallback: () => AppSnapshot): AppS
   return {
     version: STORAGE.schemaVersion,
     demo: raw.demo === true,
+    events: Array.isArray(raw.events) ? (raw.events as AppSnapshot['events']) : [],
+    feedback: Array.isArray(raw.feedback) ? (raw.feedback as AppSnapshot['feedback']) : [],
+    sponsors: Array.isArray(raw.sponsors) ? (raw.sponsors as AppSnapshot['sponsors']) : [],
+    notifications: Array.isArray(raw.notifications)
+      ? (raw.notifications as AppSnapshot['notifications'])
+      : [],
     participants,
     needs: Array.isArray(raw.needs) ? (raw.needs as AppSnapshot['needs']) : [],
     suggestions: Array.isArray(raw.suggestions)

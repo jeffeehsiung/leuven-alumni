@@ -831,3 +831,69 @@ select.input {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; filter: none; }
 }
+
+/* ---------------- 活动中心 ---------------- */
+.event-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.event-card {
+  text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: var(--card); border: 0; border-radius: 26px; padding: 22px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 1px var(--hairline), 0 24px 48px -44px rgba(16,16,20,.6);
+  transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.event-card:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 1px var(--hairline), 0 30px 56px -38px rgba(16,16,20,.55); }
+.event-card-upcoming { background: linear-gradient(160deg, #ffffff 0%, #f2f5fc 100%); }
+.event-top { display: flex; align-items: center; justify-content: space-between; }
+.event-status { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; }
+.is-upcoming { background: rgba(28,59,122,.1); color: var(--brand); }
+.is-past { background: rgba(16,16,20,.06); color: var(--muted); }
+.event-date { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.event-title { font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+.event-meta { font-size: 13px; color: var(--muted); }
+.event-summary { font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+.event-recap-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.event-link { font-size: 13px; color: var(--brand); font-weight: 600; margin-left: auto; }
+.event-section-title { font-family: var(--mono); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 26px 0 12px; }
+.event-detail-meta { font-size: 13.5px; color: var(--muted); display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.recap-box { background: rgba(28,59,122,.045); border-radius: 20px; padding: 18px; }
+.recap-title { font-size: 13px; font-weight: 700; color: var(--brand); margin-bottom: 8px; }
+.recap-text { font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+.recap-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+/* 角色 */
+.role-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.role-card { border-radius: 14px; padding: 10px 16px; background: rgba(255,255,255,.7); box-shadow: inset 0 0 0 1px var(--hairline); }
+.role-card.is-active { background: var(--ink); color: #f7f5f0; }
+.role-name { font-size: 13px; font-weight: 600; }
+.role-select {
+  font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink);
+  background: rgba(255,255,255,.75); border: 0; border-radius: 999px;
+  padding: 7px 12px; cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+
+/* 赞助档位 */
+.tier-list { display: flex; flex-direction: column; gap: 10px; }
+.tier-card {
+  display: grid; grid-template-columns: 64px 1fr; gap: 4px 12px;
+  text-align: left; font: inherit; cursor: pointer;
+  background: rgba(255,255,255,.7); border: 0; border-radius: 16px; padding: 14px 16px;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  transition: box-shadow 300ms var(--ease), background 300ms var(--ease);
+}
+.tier-card.is-active { box-shadow: inset 0 0 0 1.5px var(--brand); background: #fff; }
+.tier-name { font-weight: 700; font-size: 14px; }
+.tier-price { font-family: var(--mono); font-size: 13px; color: var(--brand); grid-column: 2; grid-row: 1; text-align: right; }
+.tier-perks { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
+
+/* 提交成功后的匹配 */
+.success-matches { margin-top: 18px; text-align: left; background: rgba(255,255,255,.6); border-radius: 18px; padding: 16px 18px; box-shadow: inset 0 0 0 1px var(--hairline); }
+.success-matches-title { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .06em; margin-bottom: 10px; }
+.success-match-row { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border-top: 1px solid var(--hairline); font-size: 13.5px; flex-wrap: wrap; }
+.success-match-row:first-of-type { border-top: 0; }
+.success-match-row .tag { margin-left: auto; }
+
+@media (max-width: 768px) {
+  .event-grid { grid-template-columns: 1fr; }
+  .role-select { max-width: 120px; }
+}

@@ -310,3 +310,71 @@ export const NEED_TO_CONTRIB: Record<string, string> = {
   招人: '招聘岗位',
   找工作: '招聘岗位',
 }
+
+
+/* ---------------- 角色与权限 ---------------- */
+
+export const ROLES = ['president', 'admin', 'it', 'finance', 'member', 'observer', 'lurker'] as const
+export type Role = (typeof ROLES)[number]
+
+export const ROLE_LABEL: Record<Role, string> = {
+  president: '会长',
+  admin: '管理者',
+  it: 'IT',
+  finance: '财务',
+  member: '校友',
+  observer: '观察者',
+  lurker: '观望中',
+}
+
+export const ROLE_DESC: Record<Role, string> = {
+  president: '看全局：数据、财务、待确认、回顾与反馈',
+  admin: '管报名、活动内容、名单与通知',
+  it: '管数据源、同步状态、导出与接口',
+  finance: '管赞助与预算，不看个人联系方式',
+  member: '报名、看名片、留反馈',
+  observer: '只读：看活动与名帖墙，不报名',
+  lurker: '只看公开活动，报名需先加入',
+}
+
+export type TabId =
+  | 'home' | 'events' | 'register' | 'wall' | 'cards'
+  | 'needs' | 'feedback' | 'checkin' | 'seating' | 'admin'
+
+export const ROLE_TABS: Record<Role, readonly TabId[]> = {
+  president: ['home', 'events', 'register', 'wall', 'cards', 'needs', 'feedback', 'checkin', 'seating', 'admin'],
+  admin: ['home', 'events', 'register', 'wall', 'cards', 'needs', 'feedback', 'checkin', 'seating', 'admin'],
+  it: ['home', 'events', 'admin'],
+  finance: ['home', 'events', 'admin'],
+  member: ['home', 'events', 'register', 'wall', 'cards', 'needs', 'feedback', 'checkin'],
+  observer: ['home', 'events', 'wall'],
+  lurker: ['home', 'events'],
+}
+
+/* ---------------- 报名状态 ---------------- */
+
+export const PARTICIPANT_STATUSES = ['pending', 'confirmed', 'rejected'] as const
+export type ParticipantStatus = (typeof PARTICIPANT_STATUSES)[number]
+
+export const STATUS_LABEL: Record<ParticipantStatus, string> = {
+  pending: '待确认',
+  confirmed: '已确认',
+  rejected: '未通过',
+}
+
+/* ---------------- 赞助档位 ---------------- */
+
+export const SPONSOR_TIERS = [
+  { id: 'friend', name: '同行者', price: '¥5,000', perks: 'Logo 上墙 · 公众号致谢' },
+  { id: 'partner', name: '伙伴', price: '¥15,000', perks: '展位 · 3 分钟分享 · 伴手礼入袋' },
+  { id: 'lead', name: '首席', price: '¥30,000', perks: '主视觉 · 圆桌席位 · 会后对接 15 人' },
+] as const
+
+/* ---------------- 问卷分值 ---------------- */
+
+export const SCORE_LABELS = ['完全没达到', '比较弱', '一般', '基本达到', '完全达到'] as const
+export const DEAL_OPTIONS = [
+  { value: 'yes', label: '有，已经聊成了' },
+  { value: 'maybe', label: '有苗头，还在跟进' },
+  { value: 'no', label: '暂时没有' },
+] as const

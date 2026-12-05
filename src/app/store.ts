@@ -23,7 +23,11 @@ import {
 } from '../domain/ids'
 import type {
   AppSnapshot,
+  EventRecap,
+  FeedbackResponse,
   NeedPost,
+  NotificationLog,
+  SponsorInquiry,
   NeedType,
   Participant,
   RegisterInput,
@@ -150,6 +154,7 @@ export class AppStore {
       dietary: value.dietary,
       registeredAt: isoNow(this.clock),
       checkedInAt: null,
+      status: 'pending',
     }
 
     const createdNeeds: readonly NeedPost[] =
@@ -177,6 +182,64 @@ export class AppStore {
       createdAt: person.registeredAt,
       helpers: [],
     }
+  }
+
+  confirmParticipant(id: string): void {
+    this.commit({
+      ...this.snapshot,
+      participants: this.snapshot.participants.map((p) =>
+        p.id === id ? { ...p, status: 'confirmed' } : p,
+      ),
+    })
+  }
+
+  rejectParticipant(id: string): void {
+    this.commit({
+      ...this.snapshot,
+      participants: this.snapshot.participants.map((p) =>
+        p.id === id ? { ...p, status: 'rejected' } : p,
+      ),
+    })
+  }
+
+  updateEventRecap(eventId: string, patch: Partial<EventRecap>): void {
+    this.commit({
+      ...this.snapshot,
+      events: this.snapshot.events.map((event) => {
+        if (event.id !== eventId) return event
+        const base: EventRecap = event.recap ?? {
+          text: '', netdiskUrl: '', netdiskCode: '', photoCount: 0, highlights: [],
+        }
+        return { ...event, recap: { ...base, ...patch } }
+      }),
+    })
+  }
+
+  addFeedback(input: Omit<FeedbackResponse, 'id' | 'createdAt'>): void {
+    const entry: FeedbackResponse = {
+      ...input,
+      id: newSuggestionId(),
+      createdAt: isoNow(this.clock),
+    }
+    this.commit({ ...this.snapshot, feedback: [entry, ...this.snapshot.feedback] })
+  }
+
+  addSponsor(input: Omit<SponsorInquiry, 'id' | 'createdAt'>): void {
+    const entry: SponsorInquiry = {
+      ...input,
+      id: newSuggestionId(),
+      createdAt: isoNow(this.clock),
+    }
+    this.commit({ ...this.snapshot, sponsors: [entry, ...this.snapshot.sponsors] })
+  }
+
+  addNotification(input: Omit<NotificationLog, 'id' | 'createdAt'>): void {
+    const entry: NotificationLog = {
+      ...input,
+      id: newSuggestionId(),
+      createdAt: isoNow(this.clock),
+    }
+    this.commit({ ...this.snapshot, notifications: [entry, ...this.snapshot.notifications] })
   }
 
   removeParticipant(id: string): void {
@@ -295,6 +358,8 @@ export class AppStore {
       participants: [],
       needs: [],
       suggestions: [],
+      feedback: [],
+      sponsors: [],
     })
   }
 
@@ -337,6 +402,16 @@ export const addParticipant = (input: RegisterInput): Result<Participant, readon
   store.register(input)
 
 export const deleteParticipant = (id: string): void => store.removeParticipant(id)
+export const confirmParticipant = (id: string): void => store.confirmParticipant(id)
+export const updateEventRecap = (eventId: string, patch: Parameters<AppStore['updateEventRecap']>[1]): void =>
+  store.updateEventRecap(eventId, patch)
+export const rejectParticipant = (id: string): void => store.rejectParticipant(id)
+export const addFeedback = (input: Parameters<AppStore['addFeedback']>[0]): void =>
+  store.addFeedback(input)
+export const addSponsor = (input: Parameters<AppStore['addSponsor']>[0]): void =>
+  store.addSponsor(input)
+export const addNotification = (input: Parameters<AppStore['addNotification']>[0]): void =>
+  store.addNotification(input)
 export const toggleCheckIn = (id: string): void => store.toggleCheckIn(id)
 export const addNeed = (input: Parameters<AppStore['addNeed']>[0]): void => store.addNeed(input)
 export const helpNeed = (id: string, who: string): void => store.helpNeed(id, who)

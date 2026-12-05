@@ -14,6 +14,14 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
 
   const health = [
     {
+      ok: stats.pendingCount === 0,
+      title: '待确认报名',
+      detail: `${stats.pendingCount} 人等待确认（确认后才进入名帖墙与匹配）`,
+      hint: '报名即被确认会让名帖墙混入无效信息；确认动作本身也是筛选。',
+      action: '去后台',
+      tab: 'admin',
+    },
+    {
       ok: stats.taggedCount === stats.registered && stats.registered > 0,
       title: '名帖标签完整度',
       detail: `${stats.taggedCount} / ${stats.registered} 位校友填了行业 + 关键词`,
@@ -99,7 +107,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
       ) : null}
 
       <div className="grid grid-4">
-        <Stat label="报名人数" value={stats.registered} hint="含家属登记" />
+        <Stat label="报名人数" value={stats.registered} hint={stats.pendingCount > 0 ? `${stats.pendingCount} 人待确认` : '全部已确认'} />
         <Stat label="行业覆盖" value={stats.industryCount} hint="换桌分组的多样性基数" />
         <Stat label="需求条目" value={stats.needCount} hint="现场对接的抓手" />
         <Stat label="愿贡献资源" value={stats.contributingCount} hint="促成合作时愿意给什么" />
@@ -133,7 +141,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
         </Card>
 
         <Card className="pad">
-          <SectionHead title="筹备健康度" desc="这六项是「参与感」的先行指标" />
+          <SectionHead title="筹备健康度" desc="这些是「参与感」与「组织健康度」的先行指标" />
           <div className="list">
             {health.map((item) => (
               <div className="list-row" key={item.title}>

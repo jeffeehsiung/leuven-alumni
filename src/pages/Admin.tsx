@@ -1,11 +1,30 @@
 import { useRef, useState } from 'react'
-import { clearDemo, deleteParticipant, importState, resetToDemo, updateSettings, useApp } from '../app/store'
+import {
+  clearDemo, confirmParticipant, deleteParticipant, importState,
+  rejectParticipant, resetToDemo, updateEventRecap, updateSettings, useApp,
+} from '../app/store'
+import { useRole } from '../app/roles'
 import { download, participantsToCSV, suggestionsToCSV, todayStamp } from '../data/csv'
 import { Card, Field, SectionHead } from '../ui'
 
 export default function Admin() {
   const state = useApp()
   const { settings, participants, needs, suggestions } = state
+  const { feedback, sponsors, notifications } = state
+  const role = useRole()
+  const pending = participants.filter((p) => p.status === 'pending')
+  const isManager = role === 'president' || role === 'admin'
+  const pastEvents = state.events.filter((e) => e.status === 'past')
+  const [recapId, setRecapId] = useState(pastEvents[0]?.id ?? '')
+  const recapEvent = pastEvents.find((e) => e.id === recapId)
+  const [recapDraft, setRecapDraft] = useState({
+    text: recapEvent?.recap?.text ?? '',
+    netdiskUrl: recapEvent?.recap?.netdiskUrl ?? '',
+    netdiskCode: recapEvent?.recap?.netdiskCode ?? '',
+  })
+  const [savedHint, setSavedHint] = useState('')
+  const avg = (values: number[]) =>
+    values.length === 0 ? '—' : (values.reduce((a, b) => a + b, 0) / values.length).toFixed(1)
   const fileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
 
@@ -112,6 +131,274 @@ export default function Admin() {
         </div>
       </Card>
 
+      {isManager && pastEvents.length > 0 ? (
+        <Card className="pad">
+          <SectionHead
+            title="活动回顾管理"
+            desc="活动结束后在这里写回顾、贴百度网盘链接与提取码，校友在「活动」页就能看到。"
+            action={<span className="muted">仅会长 / 管理者可见</span>}
+          />
+          <div className="form-grid">
+            <Field label="选择往届活动">
+              <select
+                className="input"
+                value={recapId}
+                onChange={(e) => {
+                  const next = pastEvents.find((item) => item.id === e.target.value)
+                  setRecapId(e.target.value)
+                  setRecapDraft({
+                    text: next?.recap?.text ?? '',
+                    netdiskUrl: next?.recap?.netdiskUrl ?? '',
+                    netdiskCode: next?.recap?.netdiskCode ?? '',
+                  })
+                }}
+              >
+                {pastEvents.map((item) => (
+                  <option key={item.id} value={item.id}>{item.title}（{item.date}）</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="百度网盘链接">
+              <input
+                className="input"
+                data-testid="recap-url"
+                value={recapDraft.netdiskUrl}
+                onChange={(e) => setRecapDraft({ ...recapDraft, netdiskUrl: e.target.value })}
+                placeholder="https://pan.baidu.com/s/..."
+              />
+            </Field>
+            <Field label="提取码">
+              <input
+                className="input"
+                value={recapDraft.netdiskCode}
+                onChange={(e) => setRecapDraft({ ...recapDraft, netdiskCode: e.target.value })}
+                placeholder="例如 kul26"
+              />
+            </Field>
+          </div>
+          <Field label="回顾正文">
+            <textarea
+              className="input textarea"
+              data-testid="recap-text"
+              rows={4}
+              value={recapDraft.text}
+              onChange={(e) => setRecapDraft({ ...recapDraft, text: e.target.value })}
+            />
+          </Field>
+          <div className="btn-row">
+            <button
+              className="btn btn-primary"
+              data-testid="recap-save"
+              onClick={() => {
+                updateEventRecap(recapId, recapDraft)
+                setSavedHint('已保存，校友端立即可见')
+                setTimeout(() => setSavedHint(''), 3000)
+              }}
+            >
+              保存回顾
+            </button>
+            {savedHint ? <span className="muted small">{savedHint}</span> : null}
+          </div>
+        </Card>
+      ) : null}
+
+      {isManager && pastEvents.length > 0 ? (
+        <Card className="pad">
+          <SectionHead
+            title="活动回顾管理"
+            desc="活动结束后在这里写回顾、贴百度网盘链接与提取码，校友在「活动」页就能看到。"
+            action={<span className="muted">仅会长 / 管理者可见</span>}
+          />
+          <div className="form-grid">
+            <Field label="选择往届活动">
+              <select
+                className="input"
+                value={recapId}
+                onChange={(e) => {
+                  const next = pastEvents.find((item) => item.id === e.target.value)
+                  setRecapId(e.target.value)
+                  setRecapDraft({
+                    text: next?.recap?.text ?? '',
+                    netdiskUrl: next?.recap?.netdiskUrl ?? '',
+                    netdiskCode: next?.recap?.netdiskCode ?? '',
+                  })
+                }}
+              >
+                {pastEvents.map((item) => (
+                  <option key={item.id} value={item.id}>{item.title}（{item.date}）</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="百度网盘链接">
+              <input
+                className="input"
+                data-testid="recap-url"
+                value={recapDraft.netdiskUrl}
+                onChange={(e) => setRecapDraft({ ...recapDraft, netdiskUrl: e.target.value })}
+                placeholder="https://pan.baidu.com/s/..."
+              />
+            </Field>
+            <Field label="提取码">
+              <input
+                className="input"
+                value={recapDraft.netdiskCode}
+                onChange={(e) => setRecapDraft({ ...recapDraft, netdiskCode: e.target.value })}
+                placeholder="例如 kul26"
+              />
+            </Field>
+          </div>
+          <Field label="回顾正文">
+            <textarea
+              className="input textarea"
+              data-testid="recap-text"
+              rows={4}
+              value={recapDraft.text}
+              onChange={(e) => setRecapDraft({ ...recapDraft, text: e.target.value })}
+            />
+          </Field>
+          <div className="btn-row">
+            <button
+              className="btn btn-primary"
+              data-testid="recap-save"
+              onClick={() => {
+                updateEventRecap(recapId, recapDraft)
+                setSavedHint('已保存，校友端立即可见')
+                setTimeout(() => setSavedHint(''), 3000)
+              }}
+            >
+              保存回顾
+            </button>
+            {savedHint ? <span className="muted small">{savedHint}</span> : null}
+          </div>
+        </Card>
+      ) : null}
+
+      {isManager && pending.length > 0 ? (
+        <Card className="pad">
+          <SectionHead
+            title="待确认报名"
+            desc="确认后才会进入名帖墙、换桌与匹配。拒绝的记录会保留，便于回溯。"
+            action={<span className="tag tag-amber">{pending.length} 人待处理</span>}
+          />
+          <div className="list">
+            {pending.map((person) => (
+              <div className="list-row" key={person.id}>
+                <span className="code-chip">{person.code}</span>
+                <div className="row-main">
+                  <div className="row-title">{person.name} · {person.cohort} 届</div>
+                  <div className="row-sub">{person.title || '—'} @ {person.company || '—'} · {person.industry}</div>
+                </div>
+                <button className="btn btn-sm btn-primary" data-testid="admin-confirm" onClick={() => confirmParticipant(person.id)}>
+                  确认
+                </button>
+                <button className="btn btn-sm btn-danger" onClick={() => rejectParticipant(person.id)}>
+                  拒绝
+                </button>
+              </div>
+            ))}
+          </div>
+        </Card>
+      ) : null}
+
+      {role === 'president' || role === 'admin' || role === 'finance' ? (
+        <Card className="pad">
+          <SectionHead
+            title="活动反馈汇总"
+            desc="目标达成、破冰、交友圈三个维度，是明年改进的优先级依据。"
+            action={
+              <button
+                className="btn btn-sm btn-ghost"
+                onClick={() => {
+                  const text = `感谢参加 2026 年度聚会！花 1 分钟填个反馈，帮我们把下一次办得更好：${window.location.origin}${window.location.pathname}#feedback`
+                  void navigator.clipboard.writeText(text)
+                  setSavedHint('邀请语已复制')
+                  setTimeout(() => setSavedHint(''), 2500)
+                }}
+              >
+                复制反馈邀请语
+              </button>
+            }
+          />
+          {feedback.length === 0 ? (
+            <div className="empty">还没有反馈。活动结束后可在「活动 → 回顾 → 填写反馈」收集。</div>
+          ) : (
+            <>
+              <div className="grid grid-4" style={{ marginBottom: 16 }}>
+                <div className="stat"><div className="stat-value">{avg(feedback.map((f) => f.goalScore))}</div><div className="stat-label">目标达成 / 5</div></div>
+                <div className="stat"><div className="stat-value">{avg(feedback.map((f) => f.icebreakScore))}</div><div className="stat-label">破冰感 / 5</div></div>
+                <div className="stat"><div className="stat-value">{avg(feedback.map((f) => f.circleScore))}</div><div className="stat-label">交友圈 / 5</div></div>
+                <div className="stat"><div className="stat-value">{feedback.filter((f) => f.businessDeal !== 'no').length}</div><div className="stat-label">有商机线索</div></div>
+              </div>
+              <div className="list">
+                {feedback.slice(0, 5).map((item) => (
+                  <div className="list-row" key={item.id}>
+                    <span className="dot dot-ok" />
+                    <div className="row-main">
+                      <div className="row-title">
+                        目标 {item.goalScore}/5 · 破冰 {item.icebreakScore}/5 · 交友 {item.circleScore}/5 ·
+                        {' '}{item.businessDeal === 'yes' ? '已促成合作' : item.businessDeal === 'maybe' ? '有苗头' : '暂无合作'}
+                      </div>
+                      {item.canHelp ? <div className="row-sub">可被帮助的方式：{item.canHelp}</div> : null}
+                      {item.suggestion ? <div className="row-sub">建议：{item.suggestion}</div> : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </Card>
+      ) : null}
+
+      {role === 'president' || role === 'admin' || role === 'finance' ? (
+        <Card className="pad">
+          <SectionHead title="赞助意向" desc="财务视角：档位、金额与跟进状态。" action={<span className="muted">{sponsors.length} 条</span>} />
+          {sponsors.length === 0 ? (
+            <div className="empty">还没有赞助意向。活动页右上角有「我要赞助」入口。</div>
+          ) : (
+            <div className="table-wrap">
+              <table className="table">
+                <thead><tr><th>公司</th><th>档位</th><th>联系人</th><th>留言</th></tr></thead>
+                <tbody>
+                  {sponsors.map((item) => (
+                    <tr key={item.id}>
+                      <td>{item.company}</td>
+                      <td>{item.tier}</td>
+                      <td className="mono">{item.contact || '—'}</td>
+                      <td>{item.message || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      ) : null}
+
+      <Card className="pad">
+        <SectionHead
+          title="通知日志"
+          desc="报名、赞助、反馈都会在这里留痕。接了企业微信 webhook 就会同时推到群里。"
+          action={<span className="muted">{notifications.length} 条</span>}
+        />
+        {notifications.length === 0 ? (
+          <div className="empty">还没有通知。提交一次报名就会看到。</div>
+        ) : (
+          <div className="list">
+            {notifications.slice(0, 8).map((item) => (
+              <div className="list-row" key={item.id}>
+                <span className={'dot ' + (item.ok ? 'dot-ok' : 'dot-warn')} />
+                <div className="row-main">
+                  <div className="row-title">{item.title}</div>
+                  <div className="row-sub">{item.body}</div>
+                </div>
+                <span className="tag tag-gray">{item.channel}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+
+      {isManager ? (
       <Card className="pad danger-zone">
         <SectionHead title="危险区" desc="这两个按钮会影响全部数据，操作前先导出备份。" />
         <div className="btn-row">
@@ -131,6 +418,7 @@ export default function Admin() {
           </button>
         </div>
       </Card>
+      ) : null}
     </div>
   )
 }

@@ -4,6 +4,7 @@
  */
 import type {
   CompanyStage,
+  ParticipantStatus,
   ContribForm,
   ContribType,
   Industry,
@@ -13,7 +14,10 @@ import type {
 } from './config'
 import type { NeedId, ParticipantId, RegistrationCode, SuggestionId } from './ids'
 
-export type { CompanyStage, ContribForm, ContribType, Industry, NeedType, SuggestCat, SuggestStatus }
+export type {
+  CompanyStage, ContribForm, ContribType, Industry, NeedType,
+  ParticipantStatus, SuggestCat, SuggestStatus,
+}
 
 export interface Consent {
   readonly publishIndustry: boolean
@@ -68,6 +72,7 @@ export interface Participant {
   readonly dietary: string
   readonly registeredAt: string
   readonly checkedInAt: string | null
+  readonly status: ParticipantStatus
 }
 
 export interface NeedPost {
@@ -94,6 +99,59 @@ export interface Suggestion {
   readonly repliedAt: string | null
 }
 
+export interface EventRecap {
+  readonly text: string
+  /** 百度网盘链接与提取码 */
+  readonly netdiskUrl: string
+  readonly netdiskCode: string
+  readonly photoCount: number
+  readonly highlights: readonly string[]
+}
+
+export interface EventItem {
+  readonly id: string
+  readonly slug: string
+  readonly title: string
+  readonly date: string
+  readonly venue: string
+  readonly status: 'upcoming' | 'past'
+  readonly summary: string
+  readonly capacity: number
+  readonly recap: EventRecap | null
+}
+
+export interface FeedbackResponse {
+  readonly id: string
+  readonly eventId: string
+  readonly participantId: string | null
+  readonly attended: boolean
+  readonly goalScore: number
+  readonly businessDeal: 'yes' | 'maybe' | 'no'
+  readonly circleScore: number
+  readonly icebreakScore: number
+  readonly canHelp: string
+  readonly suggestion: string
+  readonly createdAt: string
+}
+
+export interface SponsorInquiry {
+  readonly id: string
+  readonly company: string
+  readonly contact: string
+  readonly tier: string
+  readonly message: string
+  readonly createdAt: string
+}
+
+export interface NotificationLog {
+  readonly id: string
+  readonly channel: string
+  readonly title: string
+  readonly body: string
+  readonly ok: boolean
+  readonly createdAt: string
+}
+
 export interface EventSettings {
   readonly eventName: string
   readonly eventDate: string
@@ -111,6 +169,10 @@ export interface AppSnapshot {
   readonly needs: readonly NeedPost[]
   readonly suggestions: readonly Suggestion[]
   readonly settings: EventSettings
+  readonly events: readonly EventItem[]
+  readonly feedback: readonly FeedbackResponse[]
+  readonly sponsors: readonly SponsorInquiry[]
+  readonly notifications: readonly NotificationLog[]
 }
 
 export type AppState = AppSnapshot

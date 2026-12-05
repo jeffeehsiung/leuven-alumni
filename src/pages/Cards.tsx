@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useApp } from '../app/store'
+import { confirmedParticipants } from '../app/selectors'
 import {
   COMPANY_STAGES,
   INDUSTRIES,
@@ -129,7 +130,8 @@ function MatchRow({
 }
 
 export default function Cards() {
-  const { participants } = useApp()
+  const { participants: all } = useApp()
+  const participants = confirmedParticipants(all)
   const [meId, setMeId] = useState<string>(() => {
     try {
       return localStorage.getItem(ME_KEY) ?? ''

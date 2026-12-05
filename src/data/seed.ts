@@ -4,7 +4,9 @@
  */
 import { DEFAULT_EVENT, NO_CONTRIB_FORM, STORAGE, type CompanyStage, type ContribType } from '../domain/config'
 import { formatRegistrationCode, isoNow, newNeedId, newParticipantId, newSuggestionId } from '../domain/ids'
-import type { AppSnapshot, Contribution, Interests, NeedPost, Participant, Suggestion } from '../domain/models'
+import type {
+  AppSnapshot, Contribution, EventItem, Interests, NeedPost, Participant, Suggestion,
+} from '../domain/models'
 
 interface SeedPerson {
   readonly name: string
@@ -64,6 +66,54 @@ const SUGGESTIONS: readonly SeedSuggestion[] = [
   { cat: '组织与志愿者', text: '希望能公开志愿者分工和工时，大家才知道自己能接什么。现在「欢迎参与」太笼统了，不知道从哪下手。', author: '', anonymous: true, votes: 3, status: '待处理', reply: '', daysAgo: 1 },
 ]
 
+export const EVENTS: readonly EventItem[] = [
+  {
+    id: 'ev-2027',
+    slug: '2027-shanghai',
+    title: '2027 年度聚会',
+    date: '2027-06-12',
+    venue: '上海 · 虹口',
+    status: 'upcoming',
+    summary: '闪电分享 8 人 × 3 分钟 · 行业圆桌 · 三轮换桌 · 儿童区并行。名额 160 人，报满即止。',
+    capacity: 160,
+    recap: null,
+  },
+  {
+    id: 'ev-2026',
+    slug: '2026-shanghai',
+    title: '2026 年度聚会',
+    date: '2026-06-13',
+    venue: '上海 · 虹口 朴咖啡',
+    status: 'past',
+    summary: '第一次尝试闪电分享与需求墙，到场 118 人，会后促成 6 组对接。',
+    capacity: 120,
+    recap: {
+      text: '今年第一次把轮番演讲砍成 8 段 3 分钟闪电分享，台下反馈明显更活跃。需求墙收到 41 张便利贴，其中 23 条在现场被接走。会后 3 个月，有 6 组校友建立了实质合作（半导体设备 2 组、生物医药 3 组、出海合规 1 组）。',
+      netdiskUrl: 'https://pan.baidu.com/s/1kul2026demo',
+      netdiskCode: 'kul26',
+      photoCount: 214,
+      highlights: ['118 人到场', '41 张需求便利贴', '6 组后续合作', '首次设儿童区'],
+    },
+  },
+  {
+    id: 'ev-2025',
+    slug: '2025-shanghai',
+    title: '2025 年度聚会 · 半导体 × 生物医药',
+    date: '2025-06-14',
+    venue: '上海 · 徐汇',
+    status: 'past',
+    summary: '第一次做行业分桌，半导体与生物医药各 3 桌，会后组建了两个行业小群。',
+    capacity: 96,
+    recap: {
+      text: '首次尝试按行业分桌，半导体与生物医药各 3 桌。会后两个行业小群保留至今，每月一次线上分享。这次也暴露了问题：签到排队超过 20 分钟，第二年改成了预生成名帖。',
+      netdiskUrl: 'https://pan.baidu.com/s/1kul2025demo',
+      netdiskCode: 'kul25',
+      photoCount: 156,
+      highlights: ['96 人到场', '首次行业分桌', '两个行业群延续至今'],
+    },
+  },
+]
+
 const HOUR_MS = 3600_000
 const DAY_MS = 86_400_000
 
@@ -105,6 +155,7 @@ export function createSeedSnapshot(now: Date = new Date()): AppSnapshot {
     dietary: person.dietary,
     registeredAt: new Date(base - (PEOPLE.length - index) * HOUR_MS).toISOString(),
     checkedInAt: null,
+    status: 'confirmed',
   }))
 
   const needs: readonly NeedPost[] = participants
@@ -141,6 +192,10 @@ export function createSeedSnapshot(now: Date = new Date()): AppSnapshot {
     needs,
     suggestions,
     settings: { ...DEFAULT_EVENT },
+    events: EVENTS,
+    feedback: [],
+    sponsors: [],
+    notifications: [],
   }
 }
 
@@ -153,6 +208,10 @@ export function createEmptySnapshot(settings: AppSnapshot['settings']): AppSnaps
     needs: [],
     suggestions: [],
     settings,
+    events: EVENTS,
+    feedback: [],
+    sponsors: [],
+    notifications: [],
   }
 }
 

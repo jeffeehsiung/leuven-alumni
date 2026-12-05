@@ -285,6 +285,25 @@ const server = createServer(async (req, res) => {
       return
     }
 
+    if (url.pathname === '/api/notify' && req.method === 'POST') {
+      const payload = await readBody(req)
+      const webhook = process.env.WECOM_WEBHOOK
+      if (!webhook) {
+        json(res, 200, { ok: true, delivered: false, reason: 'WECOM_WEBHOOK 未配置，仅记录日志' })
+        return
+      }
+      const response = await fetch(webhook, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          msgtype: 'markdown',
+          markdown: { content: `**${payload?.title ?? '校友会通知'}**\n${payload?.body ?? ''}` },
+        }),
+      })
+      json(res, response.ok ? 200 : 502, { ok: response.ok, delivered: response.ok })
+      return
+    }
+
     if (url.pathname === '/api/snapshot' && req.method === 'PUT') {
       const snapshot = await readBody(req)
       if (!snapshot?.participants) {

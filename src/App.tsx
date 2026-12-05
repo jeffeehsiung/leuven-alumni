@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { store, useApp, useStoreStatus } from './app/store'
+import { canAccess, setRole, useRole } from './app/roles'
+import { ROLES, ROLE_LABEL, type TabId } from './domain/config'
+import Events from './pages/Events'
 import Dashboard from './pages/Dashboard'
 import Register from './pages/Register'
 import Wall from './pages/Wall'
@@ -10,8 +13,9 @@ import CheckIn from './pages/CheckIn'
 import Seating from './pages/Seating'
 import Admin from './pages/Admin'
 
-const TABS = [
+const TABS: ReadonlyArray<{ id: TabId; label: string; icon: string }> = [
   { id: 'home', label: '概览', icon: '◎' },
+  { id: 'events', label: '活动', icon: '◈' },
   { id: 'register', label: '报名', icon: '＋' },
   { id: 'wall', label: '名帖墙', icon: '▦' },
   { id: 'cards', label: '电子名片', icon: '▤' },
@@ -31,6 +35,9 @@ export default function App() {
   const [tab, setTab] = useState('home')
   const state = useApp()
   const { ready, sync } = useStoreStatus()
+  const role = useRole()
+  const allowed = TABS.filter((item) => canAccess(role, item.id))
+  const activeTab = allowed.some((item) => item.id === tab) ? tab : allowed[0].id
   const days = useMemo(() => daysUntil(state.settings.eventDate), [state.settings.eventDate])
 
   useEffect(() => {
@@ -60,7 +67,7 @@ export default function App() {
     )
     nodes.forEach((node) => observer.observe(node))
     return () => observer.disconnect()
-  }, [tab, ready])
+  }, [activeTab, ready])
 
   const go = (id: string) => {
     setTab(id)
@@ -86,6 +93,22 @@ export default function App() {
         <div className="topbar-right">
           {sync === 'saving' ? <span className="sync-chip">保存中…</span> : null}
           {sync === 'error' ? <span className="sync-chip sync-error">同步失败</span> : null}
+          <select
+            className="role-select"
+            data-testid="role-select"
+            value={role}
+            onChange={(e) => {
+              setRole(e.target.value as typeof role)
+              setTab('home')
+            }}
+            title="切换视角（演示用）"
+          >
+            {ROLES.map((item) => (
+              <option key={item} value={item}>
+                视角：{ROLE_LABEL[item]}
+              </option>
+            ))}
+          </select>
           <div className="countdown">
             <span className="countdown-num">{days >= 0 ? days : 0}</span>
             <span className="countdown-label">天后开场</span>
@@ -94,12 +117,12 @@ export default function App() {
       </header>
 
       <nav className="tabs" role="tablist">
-        {TABS.map((item) => (
+        {allowed.map((item) => (
           <button
             key={item.id}
             role="tab"
-            aria-selected={tab === item.id}
-            className={'tab' + (tab === item.id ? ' active' : '')}
+            aria-selected={activeTab === item.id}
+            className={'tab' + (activeTab === item.id ? ' active' : '')}
             onClick={() => go(item.id)}
           >
             <span className="tab-icon">{item.icon}</span>
@@ -120,15 +143,16 @@ export default function App() {
           </div>
         ) : (
           <>
-            {tab === 'home' && <Dashboard go={go} />}
-            {tab === 'register' && <Register go={go} />}
-            {tab === 'wall' && <Wall />}
-            {tab === 'cards' && <Cards />}
-            {tab === 'needs' && <Needs />}
-            {tab === 'feedback' && <Feedback />}
-            {tab === 'checkin' && <CheckIn />}
-            {tab === 'seating' && <Seating />}
-            {tab === 'admin' && <Admin />}
+            {activeTab === 'home' && <Dashboard go={go} />}
+            {activeTab === 'events' && <Events go={go} />}
+            {activeTab === 'register' && <Register go={go} />}
+            {activeTab === 'wall' && <Wall />}
+            {activeTab === 'cards' && <Cards />}
+            {activeTab === 'needs' && <Needs />}
+            {activeTab === 'feedback' && <Feedback />}
+            {activeTab === 'checkin' && <CheckIn />}
+            {activeTab === 'seating' && <Seating />}
+            {activeTab === 'admin' && <Admin />}
           </>
         )}
       </main>

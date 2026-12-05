@@ -7,6 +7,15 @@
 import type { Industry } from '../domain/config'
 import type { AppSnapshot, Participant } from '../domain/models'
 
+/** 只有已确认的校友才进入名帖墙、匹配与换桌 */
+export function confirmedParticipants(participants: readonly Participant[]): readonly Participant[] {
+  return participants.filter((person) => person.status === 'confirmed')
+}
+
+export function pendingParticipants(participants: readonly Participant[]): readonly Participant[] {
+  return participants.filter((person) => person.status === 'pending')
+}
+
 export interface DerivedIndexes {
   readonly byId: ReadonlyMap<string, Participant>
   readonly byIndustry: ReadonlyMap<Industry, readonly Participant[]>
@@ -56,6 +65,8 @@ export interface DashboardStats {
   readonly suggestionCount: number
   readonly pendingReplyCount: number
   readonly taggedCount: number
+  readonly pendingCount: number
+  readonly confirmedCount: number
 }
 
 /** 时间 O(N + M)，空间 O(1) */
@@ -66,6 +77,8 @@ export function computeStats(snapshot: AppSnapshot): DashboardStats {
   let contributing = 0
   let contactable = 0
   let tagged = 0
+  let pending = 0
+  let confirmed = 0
   const industries = new Set<string>()
 
   for (const person of participants) {
@@ -74,6 +87,8 @@ export function computeStats(snapshot: AppSnapshot): DashboardStats {
     if (person.contrib.types.length > 0) contributing += 1
     if (person.consent.publishContact && person.contact) contactable += 1
     if (person.industry && person.keywords.length > 0) tagged += 1
+    if (person.status === 'pending') pending += 1
+    if (person.status === 'confirmed') confirmed += 1
     industries.add(person.industry)
   }
 
@@ -93,5 +108,7 @@ export function computeStats(snapshot: AppSnapshot): DashboardStats {
     suggestionCount: suggestions.length,
     pendingReplyCount: suggestions.filter((s) => !s.reply).length,
     taggedCount: tagged,
+    pendingCount: pending,
+    confirmedCount: confirmed,
   }
 }

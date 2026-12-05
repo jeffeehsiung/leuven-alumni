@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useApp } from '../app/store'
+import { confirmedParticipants } from '../app/selectors'
 import { INDUSTRIES, NEED_COLOR } from '../domain/config'
 import type { Participant } from '../domain/models'
 import { Card, Empty, Modal, SectionHead } from '../ui'
@@ -15,7 +16,8 @@ function loadStars(): string[] {
 }
 
 export default function Wall() {
-  const { participants } = useApp()
+  const { participants: all } = useApp()
+  const participants = confirmedParticipants(all)
   const [q, setQ] = useState('')
   const [industry, setIndustry] = useState('全部')
   const [need, setNeed] = useState('全部')

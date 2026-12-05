@@ -1,5 +1,8 @@
-import { useState } from 'react'
-import { addParticipant, useApp } from '../app/store'
+import { useEffect, useMemo, useState } from 'react'
+import { addNotification, addParticipant, useApp } from '../app/store'
+import { confirmedParticipants } from '../app/selectors'
+import { rankByMatch } from '../domain/matching'
+import { notifyBackend } from '../data/notify'
 import {
   COMPANY_STAGES,
   CONTRIB_FORMS,
@@ -73,14 +76,41 @@ const EMPTY: FormState = {
   publishContact: false,
 }
 
+const DRAFT_KEY = 'leuven-register-draft'
+
+function loadDraft(): { form: FormState; restored: boolean } {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY)
+    if (!raw) return { form: EMPTY, restored: false }
+    const parsed = JSON.parse(raw) as Partial<FormState>
+    const form = { ...EMPTY, ...parsed, interests: { ...EMPTY.interests, ...(parsed.interests ?? {}) } }
+    return { form, restored: Boolean(form.name || form.industry) }
+  } catch {
+    return { form: EMPTY, restored: false }
+  }
+}
+
 export default function Register({ go }: { go: (id: string) => void }) {
   const { participants } = useApp()
-  const [form, setForm] = useState<FormState>(EMPTY)
+  const initial = useMemo(loadDraft, [])
+  const [form, setForm] = useState<FormState>(initial.form)
+  const [restored, setRestored] = useState(initial.restored)
   const [error, setError] = useState('')
   const [done, setDone] = useState<Participant | null>(null)
 
-  const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
+  // 草稿自动保存：填到一半去接个电话、换个设备回来还能继续
+  useEffect(() => {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(form))
+    } catch {
+      /* ignore quota */
+    }
+  }, [form])
+
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+    setRestored(false)
     setForm((prev) => ({ ...prev, [key]: value }))
+  }
 
   const toggleIn = <T,>(list: readonly T[], item: T): T[] =>
     list.includes(item) ? list.filter((x) => x !== item) : [...list, item]
@@ -127,8 +157,30 @@ export default function Register({ go }: { go: (id: string) => void }) {
     setError('')
     setDone(result.value)
     setForm(EMPTY)
+    try {
+      localStorage.removeItem(DRAFT_KEY)
+    } catch {
+      /* ignore */
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' })
+
+    // 通知后台：配置了 webhook 就走企业微信，否则记本地通知
+    void notifyBackend(
+      `新报名：${result.value.name}（${result.value.code}）`,
+      `${result.value.company || '—'} · ${result.value.industry} · ${result.value.needTypes.join('/') || '无明确需求'}`,
+    ).then((res) => {
+      addNotification({
+        channel: res.channel,
+        title: `新报名：${result.value.name}（${result.value.code}）`,
+        body: `${result.value.company || '—'} · ${result.value.industry}`,
+        ok: res.ok,
+      })
+    })
   }
+
+  const matches = done
+    ? rankByMatch(done, confirmedParticipants(participants)).slice(0, 3)
+    : []
 
   if (done) {
     return (
@@ -159,6 +211,21 @@ export default function Register({ go }: { go: (id: string) => void }) {
               看我的电子名片
             </button>
           </div>
+          <p className="muted small" style={{ marginTop: 10 }}>
+            名片在你的设备上生成，可导出 .vcf 保存，校友会不保存你的名片副本。
+          </p>
+          {matches.length > 0 ? (
+            <div className="success-matches">
+              <div className="success-matches-title">现在就能认识的人</div>
+              {matches.map(({ person, match }) => (
+                <div className="success-match-row" key={person.id}>
+                  <b>{person.name}</b>
+                  <span className="muted"> {person.title || person.companyStage} </span>
+                  <span className="tag tag-green">{match.reasons[0] ?? '同行业'}</span>
+                </div>
+              ))}
+            </div>
+          ) : null}
         </Card>
       </div>
     )
@@ -169,16 +236,18 @@ export default function Register({ go }: { go: (id: string) => void }) {
       <Card className="pad">
         <SectionHead
           title="校友报名 / 现场登记"
-          desc="填得越具体，匹配越准。带 * 的字段会直接决定现场能不能聊起来。"
+          desc="填得越具体，匹配越准。表单会自动保存草稿，随时可以中断再回来。"
           action={<span className="muted">已有 {participants.length} 人</span>}
         />
 
+        {restored ? <div className="notice">已恢复上次未提交的草稿，继续填即可。</div> : null}
+
         <div className="form-grid">
           <Field label="姓名" required>
-            <input className="input" value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="例如：张靖" />
+            <input className="input" value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="例如：张靖" data-testid="reg-name" />
           </Field>
           <Field label="届别" required hint="毕业年份，例如 2008">
-            <input className="input" value={form.cohort} onChange={(e) => set('cohort', e.target.value)} placeholder="2008" />
+            <input className="input" value={form.cohort} onChange={(e) => set('cohort', e.target.value)} placeholder="2008" data-testid="reg-cohort" />
           </Field>
           <Field label="专业 / 学院">
             <select className="input" value={form.program} onChange={(e) => set('program', e.target.value)}>
@@ -194,7 +263,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
             <input className="input" value={form.title} onChange={(e) => set('title', e.target.value)} placeholder="研发经理" />
           </Field>
           <Field label="公司 / 机构">
-            <input className="input" value={form.company} onChange={(e) => set('company', e.target.value)} placeholder="例如：中芯国际" />
+            <input className="input" value={form.company} onChange={(e) => set('company', e.target.value)} placeholder="例如：中芯国际" data-testid="reg-company" />
           </Field>
           <Field label="公司阶段" required hint="决定「新创」标签与匹配逻辑">
             <select
@@ -213,7 +282,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
             <input className="input" value={form.city} onChange={(e) => set('city', e.target.value)} />
           </Field>
           <Field label="行业" required hint="选最贴近的一个，用于换桌与匹配">
-            <select className="input" value={form.industry} onChange={(e) => set('industry', e.target.value)}>
+            <select className="input" data-testid="reg-industry" value={form.industry} onChange={(e) => set('industry', e.target.value)}>
               <option value="">请选择</option>
               {INDUSTRIES.map((industry) => (
                 <option key={industry} value={industry}>
@@ -383,7 +452,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
         {error ? <div className="notice notice-warn">{error}</div> : null}
 
         <div className="btn-row">
-          <button className="btn btn-primary" onClick={submit}>
+          <button className="btn btn-primary" data-testid="reg-submit" onClick={submit}>
             提交登记
           </button>
           <button className="btn btn-ghost" onClick={() => setForm(EMPTY)}>

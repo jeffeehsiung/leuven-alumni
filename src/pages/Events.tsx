@@ -1,0 +1,334 @@
+import { useMemo, useState } from 'react'
+import { addFeedback, addNotification, addSponsor, useApp } from '../app/store'
+import { DEAL_OPTIONS, ROLE_LABEL, SCORE_LABELS, SPONSOR_TIERS } from '../domain/config'
+import type { EventItem } from '../domain/models'
+import { useRole } from '../app/roles'
+import { Card, Empty, Field, Modal, SectionHead, Tag } from '../ui'
+
+function EventCard({ event, onOpen }: { event: EventItem; onOpen: () => void }) {
+  const upcoming = event.status === 'upcoming'
+  return (
+    <button className={'event-card' + (upcoming ? ' event-card-upcoming' : '')} onClick={onOpen}>
+      <div className="event-top">
+        <span className={'event-status ' + (upcoming ? 'is-upcoming' : 'is-past')}>
+          {upcoming ? '即将到来' : '已结束'}
+        </span>
+        <span className="event-date">{event.date}</span>
+      </div>
+      <div className="event-title">{event.title}</div>
+      <div className="event-meta">{event.venue} · 容量 {event.capacity} 人</div>
+      <div className="event-summary">{event.summary}</div>
+      {event.recap ? (
+        <div className="event-recap-row">
+          <span className="tag tag-gray">{event.recap.photoCount} 张照片</span>
+          <span className="tag tag-gray">百度网盘</span>
+          <span className="event-link">查看回顾 →</span>
+        </div>
+      ) : (
+        <div className="event-recap-row"><span className="event-link">报名 / 详情 →</span></div>
+      )}
+    </button>
+  )
+}
+
+export default function Events({ go }: { go: (id: string) => void }) {
+  const { events, participants, feedback } = useApp()
+  const role = useRole()
+  const [detail, setDetail] = useState<EventItem | null>(null)
+  const [reviewFor, setReviewFor] = useState<EventItem | null>(null)
+  const [sponsorOpen, setSponsorOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [sponsorForm, setSponsorForm] = useState({ company: '', contact: '', tier: 'partner', message: '' })
+  const [sponsorDone, setSponsorDone] = useState(false)
+  const [reviewForm, setReviewForm] = useState({
+    attended: true,
+    goalScore: 4,
+    businessDeal: 'maybe' as 'yes' | 'maybe' | 'no',
+    circleScore: 4,
+    icebreakScore: 3,
+    canHelp: '',
+    suggestion: '',
+  })
+  const [reviewDone, setReviewDone] = useState(false)
+
+  const upcoming = useMemo(() => events.filter((e) => e.status === 'upcoming'), [events])
+  const past = useMemo(() => events.filter((e) => e.status === 'past'), [events])
+  const registered = participants.filter((p) => p.status !== 'rejected').length
+
+  const copyCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      window.prompt('手动复制提取码：', code)
+    }
+  }
+
+  const submitSponsor = () => {
+    if (!sponsorForm.company.trim()) return
+    const tier = SPONSOR_TIERS.find((t) => t.id === sponsorForm.tier)
+    addSponsor({ ...sponsorForm, tier: tier?.name ?? sponsorForm.tier })
+    addNotification({
+      channel: '赞助意向',
+      title: '新的赞助意向：' + sponsorForm.company,
+      body: `档位：${tier?.name ?? sponsorForm.tier}｜联系人：${sponsorForm.contact}｜留言：${sponsorForm.message}`,
+      ok: true,
+    })
+    setSponsorDone(true)
+  }
+
+  const submitReview = () => {
+    if (!reviewFor) return
+    addFeedback({
+      eventId: reviewFor.id,
+      participantId: null,
+      attended: reviewForm.attended,
+      goalScore: reviewForm.goalScore,
+      businessDeal: reviewForm.businessDeal,
+      circleScore: reviewForm.circleScore,
+      icebreakScore: reviewForm.icebreakScore,
+      canHelp: reviewForm.canHelp,
+      suggestion: reviewForm.suggestion,
+    })
+    addNotification({
+      channel: '活动反馈',
+      title: '收到一条活动反馈',
+      body: `目标达成 ${reviewForm.goalScore}/5 · 破冰 ${reviewForm.icebreakScore}/5 · 商务合作：${reviewForm.businessDeal}`,
+      ok: true,
+    })
+    setReviewDone(true)
+  }
+
+  return (
+    <div className="stack">
+      <Card className="pad">
+        <SectionHead
+          title="活动中心"
+          desc="往届回顾、报名入口、赞助都在这里。回顾内容含百度网盘原图与提取码。"
+          action={
+            <button className="btn btn-ghost btn-sm" onClick={() => setSponsorOpen(true)}>
+              我要赞助
+            </button>
+          }
+        />
+
+        <div className="event-grid">
+          {upcoming.map((event) => (
+            <EventCard key={event.id} event={event} onOpen={() => setDetail(event)} />
+          ))}
+        </div>
+
+        <div className="event-section-title">往届回顾</div>
+        <div className="event-grid">
+          {past.length === 0 ? <Empty text="还没有往届活动。" /> : null}
+          {past.map((event) => (
+            <EventCard key={event.id} event={event} onOpen={() => setDetail(event)} />
+          ))}
+        </div>
+      </Card>
+
+      {/* 活动详情 */}
+      <Modal open={detail !== null} onClose={() => setDetail(null)} title={detail?.title ?? ''}>
+        {detail ? (
+          <div className="stack">
+            <div className="event-detail-meta">
+              {detail.date} · {detail.venue} · 容量 {detail.capacity} 人
+              <span className={'tag ' + (detail.status === 'upcoming' ? 'tag-blue' : 'tag-gray')} style={{ marginLeft: 8 }}>
+                {detail.status === 'upcoming' ? '即将到来' : '已结束'}
+              </span>
+            </div>
+            <p className="muted small">{detail.summary}</p>
+
+            {detail.recap ? (
+              <div className="recap-box">
+                <div className="recap-title">活动回顾</div>
+                <p className="recap-text">{detail.recap.text}</p>
+                <div className="tag-row">
+                  {detail.recap.highlights.map((item) => (
+                    <Tag key={item} color="blue">{item}</Tag>
+                  ))}
+                </div>
+                <div className="recap-links">
+                  <a className="btn btn-sm btn-ghost" href={detail.recap.netdiskUrl} target="_blank" rel="noreferrer">
+                    打开百度网盘（{detail.recap.photoCount} 张原图）
+                  </a>
+                  <button className="btn btn-sm btn-ghost" onClick={() => copyCode(detail.recap!.netdiskCode)}>
+                    提取码 {detail.recap.netdiskCode} {copied ? '✓' : '· 复制'}
+                  </button>
+                </div>
+                <div className="btn-row" style={{ marginTop: 14 }}>
+                  <button className="btn btn-sm btn-primary" onClick={() => { setReviewFor(detail); setDetail(null) }}>
+                    填写活动反馈
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="btn-row">
+                {role === 'lurker' ? (
+                  <div className="notice notice-warn">你还在观望 —— 报名需要先加入校友会。可先看往届回顾。</div>
+                ) : (
+                  <button className="btn btn-primary" onClick={() => { setDetail(null); go('register') }}>
+                    立即报名（已有 {registered} 人）
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        ) : null}
+      </Modal>
+
+      {/* 赞助意向 */}
+      <Modal open={sponsorOpen} onClose={() => setSponsorOpen(false)} title="赞助校友会">
+        {sponsorDone ? (
+          <div className="stack center">
+            <div className="success-mark">✓</div>
+            <h3>已收到意向</h3>
+            <p className="muted small">我们会通过你留下的联系方式跟进，并同步到后台通知。</p>
+            <button className="btn btn-ghost" onClick={() => { setSponsorOpen(false); setSponsorDone(false) }}>
+              关闭
+            </button>
+          </div>
+        ) : (
+          <div className="stack">
+            <div className="tier-list">
+              {SPONSOR_TIERS.map((tier) => (
+                <button
+                  key={tier.id}
+                  className={'tier-card' + (sponsorForm.tier === tier.id ? ' is-active' : '')}
+                  onClick={() => setSponsorForm({ ...sponsorForm, tier: tier.id })}
+                >
+                  <span className="tier-name">{tier.name}</span>
+                  <span className="tier-price">{tier.price}</span>
+                  <span className="tier-perks">{tier.perks}</span>
+                </button>
+              ))}
+            </div>
+            <Field label="公司 / 机构" required>
+              <input className="input" value={sponsorForm.company} onChange={(e) => setSponsorForm({ ...sponsorForm, company: e.target.value })} />
+            </Field>
+            <Field label="联系人（微信 / 邮箱）">
+              <input className="input" value={sponsorForm.contact} onChange={(e) => setSponsorForm({ ...sponsorForm, contact: e.target.value })} />
+            </Field>
+            <Field label="想支持什么">
+              <textarea className="input textarea" rows={2} value={sponsorForm.message} onChange={(e) => setSponsorForm({ ...sponsorForm, message: e.target.value })} />
+            </Field>
+            <button className="btn btn-primary" onClick={submitSponsor}>提交意向</button>
+          </div>
+        )}
+      </Modal>
+
+      {/* 活动反馈 */}
+      <Modal open={reviewFor !== null} onClose={() => setReviewFor(null)} title="活动反馈">
+        {reviewDone ? (
+          <div className="stack center">
+            <div className="success-mark">✓</div>
+            <h3>谢谢你的反馈</h3>
+            <p className="muted small">你的「可被帮助方式」会进入校友能力地图，其他校友可以直接找到你。</p>
+            <button className="btn btn-ghost" onClick={() => setReviewFor(null)}>关闭</button>
+          </div>
+        ) : (
+          <div className="stack">
+            <Field label="你参加了吗">
+              <div className="chip-row">
+                <button className={'chip' + (reviewForm.attended ? ' chip-on' : '')} onClick={() => setReviewForm({ ...reviewForm, attended: true })}>参加了</button>
+                <button className={'chip' + (!reviewForm.attended ? ' chip-on' : '')} onClick={() => setReviewForm({ ...reviewForm, attended: false })}>没来</button>
+              </div>
+            </Field>
+
+            <Field label="这次活动达到你的目的了吗">
+              <div className="chip-row">
+                {SCORE_LABELS.map((label, index) => (
+                  <button
+                    key={label}
+                    className={'chip' + (reviewForm.goalScore === index + 1 ? ' chip-on' : '')}
+                    onClick={() => setReviewForm({ ...reviewForm, goalScore: index + 1 })}
+                  >
+                    {index + 1} · {label}
+                  </button>
+                ))}
+              </div>
+            </Field>
+
+            <Field label="有没有促成商务合作">
+              <div className="chip-row">
+                {DEAL_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    className={'chip' + (reviewForm.businessDeal === option.value ? ' chip-on' : '')}
+                    onClick={() => setReviewForm({ ...reviewForm, businessDeal: option.value })}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </Field>
+
+            <Field label="有没有拓展到新的交友圈">
+              <div className="chip-row">
+                {SCORE_LABELS.map((label, index) => (
+                  <button
+                    key={label}
+                    className={'chip' + (reviewForm.circleScore === index + 1 ? ' chip-on' : '')}
+                    onClick={() => setReviewForm({ ...reviewForm, circleScore: index + 1 })}
+                  >
+                    {index + 1}
+                  </button>
+                ))}
+              </div>
+            </Field>
+
+            <Field label="有没有感觉被人帮你破冰">
+              <div className="chip-row">
+                {SCORE_LABELS.map((label, index) => (
+                  <button
+                    key={label}
+                    className={'chip' + (reviewForm.icebreakScore === index + 1 ? ' chip-on' : '')}
+                    onClick={() => setReviewForm({ ...reviewForm, icebreakScore: index + 1 })}
+                  >
+                    {index + 1}
+                  </button>
+                ))}
+              </div>
+            </Field>
+
+            <Field label="你希望别人怎么来找你帮忙" hint="会进入校友能力地图，公开给已确认的校友">
+              <textarea
+                className="input textarea"
+                rows={2}
+                value={reviewForm.canHelp}
+                onChange={(e) => setReviewForm({ ...reviewForm, canHelp: e.target.value })}
+                placeholder="例：可以帮做半导体设备的同学对接中芯的验证线"
+              />
+            </Field>
+
+            <Field label="最该改进的一件事">
+              <textarea
+                className="input textarea"
+                rows={2}
+                value={reviewForm.suggestion}
+                onChange={(e) => setReviewForm({ ...reviewForm, suggestion: e.target.value })}
+              />
+            </Field>
+
+            <div className="btn-row">
+              <button className="btn btn-primary" onClick={submitReview}>提交反馈</button>
+              <span className="muted small">已有 {feedback.length} 条反馈</span>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <Card className="pad">
+        <SectionHead title="你想以什么身份参与" desc="不同角色看到的页面不同，可以在右上角切换。" />
+        <div className="role-grid">
+          {(['president', 'admin', 'it', 'finance', 'member', 'observer', 'lurker'] as const).map((item) => (
+            <div className={'role-card' + (role === item ? ' is-active' : '')} key={item}>
+              <div className="role-name">{ROLE_LABEL[item]}</div>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  )
+}
