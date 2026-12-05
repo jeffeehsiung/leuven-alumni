@@ -164,10 +164,21 @@ export class AppStore {
           person.needText.length > 0 && person.needTypes.length > 0
             ? [this.buildNeed(person, person.needTypes[0])]
             : []
+
+        // 关键：报名已经由 /api/register 写进数据库了，这里必须用**服务端最新快照**做底，
+        // 否则拿到的是报名前的 rev，PUT 必然 409（每个报名都会撞一次）。
+        let base = this.snapshot
+        try {
+          const latest = await this.repository.load()
+          if (latest) base = latest
+        } catch {
+          /* 拉取失败就退回内存快照 */
+        }
+        const hasPerson = base.participants.some((item) => item.id === person.id)
         this.commit({
-          ...this.withPersonRecord(this.snapshot, person),
-          participants: [...this.snapshot.participants, person],
-          needs: [...createdNeeds, ...this.snapshot.needs],
+          ...this.withPersonRecord(base, person),
+          participants: hasPerson ? base.participants : [...base.participants, person],
+          needs: [...createdNeeds, ...base.needs],
         })
         return ok(person)
       } catch (error) {

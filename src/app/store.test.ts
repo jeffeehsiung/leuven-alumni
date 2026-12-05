@@ -392,3 +392,42 @@ describe('保存冲突', () => {
     expect(store.getSnapshot().settings.eventName).toBe('别人刚改的')
   })
 })
+
+describe('远端模式下报名', () => {
+  it('用服务端最新快照做底，不会撞 rev 冲突', async () => {
+    let serverRev = 5
+    const saved: number[] = []
+    const repository = {
+      async load() {
+        return { ...createEmptySnapshot({ ...DEFAULT_EVENT }), rev: serverRev, people: [], participants: [] }
+      },
+      async save(next: AppSnapshot) {
+        if (next.rev !== serverRev) throw Object.assign(new Error('conflict'), { status: 409 })
+        serverRev += 1
+        saved.push(next.rev)
+      },
+      async createParticipant() {
+        // 模拟报名接口写库并让 rev 前进
+        serverRev += 1
+        return {
+          id: 'p-remote', personId: '', code: 'L-001', name: '远端甲', cohort: '2012',
+          program: '', title: '', company: '', companyStage: '大型企业', isFounder: false,
+          hasStartupIdea: false, startupIdeaNote: '', city: '上海', industry: '半导体/集成电路',
+          keywords: [], interests: { bizCollab: [], bizEvent: [], socialCollab: [], socialEvent: [] },
+          needTypes: [], needText: '', contact: '', email: 'a@b.com', wechat: 'wx_remote',
+          consent: { publishIndustry: true, publishCompany: true, publishContact: false },
+          contrib: { types: [], form: '', note: '' }, kids: 0, dietary: '',
+          registeredAt: new Date().toISOString(), checkedInAt: null, status: 'pending',
+        } as Participant
+      },
+    } as unknown as Repository
+
+    const store = new AppStore(repository, CLOCK)
+    await store.init()
+    const result = await store.register({ ...input, name: '远端甲', wechat: 'wx_remote' })
+    expect(result.ok).toBe(true)
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    expect(store.getSyncState()).toBe('idle')
+    expect(saved.length).toBe(1)
+  })
+})
