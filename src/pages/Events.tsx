@@ -19,7 +19,7 @@ function EventCard({ event, onOpen }: { event: EventItem; onOpen: () => void }) 
     <button className={'event-card' + (upcoming ? ' event-card-upcoming' : '')} onClick={onOpen}>
       <div className="event-top">
         <span className={'event-status ' + (upcoming ? 'is-upcoming' : 'is-past')}>
-          {upcoming ? '即将到来' : '已结束'}
+          {upcoming ? tr('即将到来') : tr('已结束')}
         </span>
         <span className="event-date">{event.date}</span>
       </div>
@@ -28,12 +28,12 @@ function EventCard({ event, onOpen }: { event: EventItem; onOpen: () => void }) 
       <div className="event-summary">{event.summary}</div>
       {event.recap ? (
         <div className="event-recap-row">
-          <span className="tag tag-gray">{event.recap.photoCount} 张照片</span>
-          <span className="tag tag-gray">百度网盘</span>
-          <span className="event-link">查看回顾 →</span>
+          <span className="tag tag-gray">{event.recap.photoCount} {tr('张照片')}</span>
+          <span className="tag tag-gray">{tr('百度网盘')}</span>
+          <span className="event-link">{tr("查看回顾 →")}</span>
         </div>
       ) : (
-        <div className="event-recap-row"><span className="event-link">报名 / 详情 →</span></div>
+        <div className="event-recap-row"><span className="event-link">{tr("报名 / 详情 →")}</span></div>
       )}
     </button>
   )
@@ -167,13 +167,9 @@ export default function Events({ go }: { go: (id: string) => void }) {
                 </button>
               ) : null}
               {canPropose ? (
-                <button className="btn btn-ghost btn-sm" data-testid="propose-open" onClick={() => setProposeOpen(true)}>
-                  发起一个活动
-                </button>
+                <button className="btn btn-ghost btn-sm" data-testid="propose-open" onClick={() => setProposeOpen(true)}>{tr("发起一个活动")}</button>
               ) : null}
-              <button className="btn btn-ghost btn-sm" data-testid="sponsor-open" onClick={() => setSponsorOpen(true)}>
-                我要赞助
-              </button>
+              <button className="btn btn-ghost btn-sm" data-testid="sponsor-open" onClick={() => setSponsorOpen(true)}>{tr("我要赞助")}</button>
             </div>
           }
         />
@@ -227,7 +223,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
             <div className="event-detail-meta">
               {detail.date} · {detail.venue} · 容量 {detail.capacity} 人
               <span className={'tag ' + (detail.status === 'upcoming' ? 'tag-blue' : 'tag-gray')} style={{ marginLeft: 8 }}>
-                {detail.status === 'upcoming' ? '即将到来' : '已结束'}
+                {detail.status === 'upcoming' ? tr('即将到来') : tr('已结束')}
               </span>
             </div>
             <p className="muted small">{detail.summary}</p>
@@ -243,7 +239,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
                 </div>
                 <div className="recap-links">
                   <a className="btn btn-sm btn-ghost" href={detail.recap.netdiskUrl} target="_blank" rel="noreferrer">
-                    打开百度网盘（{detail.recap.photoCount} 张原图）
+                    {tr('打开百度网盘')}（{detail.recap.photoCount} {tr('张照片')}）
                   </a>
                   <button className="btn btn-sm btn-ghost" onClick={() => copyCode(detail.recap!.netdiskCode)}>
                     提取码 {detail.recap.netdiskCode} {copied ? '✓' : '· 复制'}
@@ -317,9 +313,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
             <div className="success-mark">✓</div>
             <h3>活动已创建</h3>
             <p className="muted small">{created} 已经出现在「即将到来」，可以直接报名。</p>
-            <button className="btn btn-ghost" onClick={() => { setImportOpen(false); setCreated(''); setParsed(null); setImportText('') }}>
-              关闭
-            </button>
+            <button className="btn btn-ghost" onClick={() => { setImportOpen(false); setCreated(''); setParsed(null); setImportText('') }}>{tr("关闭")}</button>
           </div>
         ) : (
           <div className="stack">
@@ -583,9 +577,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
             <div className="success-mark">✓</div>
             <h3>已收到意向</h3>
             <p className="muted small">我们会通过你留下的联系方式跟进，并同步到后台通知。</p>
-            <button className="btn btn-ghost" onClick={() => { setSponsorOpen(false); setSponsorDone(false) }}>
-              关闭
-            </button>
+            <button className="btn btn-ghost" onClick={() => { setSponsorOpen(false); setSponsorDone(false) }}>{tr("关闭")}</button>
           </div>
         ) : (
           <div className="stack">

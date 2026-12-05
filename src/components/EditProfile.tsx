@@ -192,9 +192,7 @@ export default function EditProfile({
           <button className="btn btn-primary" data-testid="profile-save" onClick={save}>
             {saved ? '已保存 ✓' : '保存'}
           </button>
-          <button className="btn btn-ghost" onClick={onClose}>
-            取消
-          </button>
+          <button className="btn btn-ghost" onClick={onClose}>{tr("取消")}</button>
         </div>
       </div>
     </Modal>

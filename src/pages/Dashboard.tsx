@@ -90,9 +90,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
             校友名录里已经导入了 <b>{snapshot.people.length}</b> 位校友，其中 <b>{unclaimed}</b> 位还没认领。
             如果你在名单里，花 30 秒认领一下，以后报名不用重填。
           </span>
-          <button className="btn btn-primary btn-sm" data-testid="claim-open" onClick={() => setClaimOpen(true)}>
-            认领我的资料
-          </button>
+          <button className="btn btn-primary btn-sm" data-testid="claim-open" onClick={() => setClaimOpen(true)}>{tr("认领我的资料")}</button>
         </div>
       ) : null}
 
@@ -107,12 +105,8 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
             {settings.rounds} 轮换桌
           </p>
           <div className="btn-row">
-            <button className="btn btn-primary" onClick={() => go('register')}>
-              录入一位校友
-            </button>
-            <button className="btn btn-ghost" onClick={() => go('seating')}>
-              生成换桌方案
-            </button>
+            <button className="btn btn-primary" onClick={() => go('register')}>{tr("录入一位校友")}</button>
+            <button className="btn btn-ghost" onClick={() => go('seating')}>{tr("生成换桌方案")}</button>
           </div>
         </div>
         <div className="hero-side">
@@ -189,7 +183,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
                   <div className="row-hint">{item.hint}</div>
                 </div>
                 <button className="btn btn-sm btn-ghost" onClick={() => go(item.tab)}>
-                  {item.action}
+                  {tr(item.action)}
                 </button>
               </div>
             ))}

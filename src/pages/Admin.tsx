@@ -131,9 +131,7 @@ export default function Admin() {
               setRosterResult('')
               setRosterPreview(parseRoster(rosterText))
             }}
-          >
-            解析
-          </button>
+          >{tr("解析")}</button>
           <button
             className="btn btn-sm btn-primary"
             data-testid="roster-import"
@@ -227,9 +225,7 @@ export default function Admin() {
                           setWechatError({ ...wechatError, [person.id]: '' })
                           setWechatDraft({ ...wechatDraft, [person.id]: '' })
                         }}
-                      >
-                        保存
-                      </button>
+                      >{tr("保存")}</button>
                     </td>
                   </tr>
                 ))}
@@ -271,9 +267,7 @@ export default function Admin() {
                   <td>
                     <button className="btn btn-sm btn-danger" onClick={() => {
                       if (window.confirm('确定删除 ' + p.name + '？')) deleteParticipant(p.id)
-                    }}>
-                      删除
-                    </button>
+                    }}>{tr("删除")}</button>
                   </td>
                 </tr>
               ))}
@@ -345,9 +339,7 @@ export default function Admin() {
                 setSavedHint('已保存，校友端立即可见')
                 setTimeout(() => setSavedHint(''), 3000)
               }}
-            >
-              保存回顾
-            </button>
+            >{tr("保存回顾")}</button>
             {savedHint ? <span className="muted small">{savedHint}</span> : null}
           </div>
         </Card>
@@ -368,12 +360,8 @@ export default function Admin() {
                   <div className="row-title">{person.name} · {person.cohort} 届</div>
                   <div className="row-sub">{person.title || '—'} @ {person.company || '—'} · {person.industry}</div>
                 </div>
-                <button className="btn btn-sm btn-primary" data-testid="admin-confirm" onClick={() => confirmParticipant(person.id)}>
-                  确认
-                </button>
-                <button className="btn btn-sm btn-danger" onClick={() => rejectParticipant(person.id)}>
-                  拒绝
-                </button>
+                <button className="btn btn-sm btn-primary" data-testid="admin-confirm" onClick={() => confirmParticipant(person.id)}>{tr("确认")}</button>
+                <button className="btn btn-sm btn-danger" onClick={() => rejectParticipant(person.id)}>{tr("拒绝")}</button>
               </div>
             ))}
           </div>
@@ -510,9 +498,7 @@ export default function Admin() {
                   })
                   setManual({ company: '', amount: '', logoUrl: '', contact: '' })
                 }}
-              >
-                添加（直接已确认）
-              </button>
+              >{tr("添加（直接已确认）")}</button>
             </div>
           </div>
 

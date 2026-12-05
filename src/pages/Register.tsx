@@ -99,12 +99,16 @@ function loadDraft(): { form: FormState; restored: boolean } {
 }
 
 export default function Register({ go }: { go: (id: string) => void }) {
-  const { t, tv } = useI18n()
+  const { t, tv, lang } = useI18n()
   const snapshot = useApp()
   const { participants } = snapshot
   const capacity = capacityInfo(snapshot)
   const initial = useMemo(loadDraft, [])
-  const [form, setForm] = useState<FormState>(initial.form)
+  const defaultCity = lang === 'en' ? 'Shanghai' : '上海'
+  const [form, setForm] = useState<FormState>({
+    ...initial.form,
+    city: initial.form.city === '上海' || !initial.form.city ? defaultCity : initial.form.city,
+  })
   const [restored, setRestored] = useState(initial.restored)
   const [error, setError] = useState('')
   const [done, setDone] = useState<Participant | null>(null)
@@ -304,12 +308,8 @@ export default function Register({ go }: { go: (id: string) => void }) {
             </button>
           </div>
           <div className="btn-row center-row">
-            <button className="btn btn-primary" onClick={() => setDone(null)}>
-              继续登记下一位
-            </button>
-            <button className="btn btn-ghost" onClick={() => go('cards')}>
-              看我的电子名片
-            </button>
+            <button className="btn btn-primary" onClick={() => setDone(null)}>{tr("继续登记下一位")}</button>
+            <button className="btn btn-ghost" onClick={() => go('cards')}>{tr("看我的电子名片")}</button>
           </div>
           <p className="muted small" style={{ marginTop: 10 }}>
             名片在你的设备上生成，可导出 .vcf 保存，校友会不保存你的名片副本。
@@ -441,17 +441,13 @@ export default function Register({ go }: { go: (id: string) => void }) {
 
         <div className="identity-row">
           <label className="check-row">
-            <input type="checkbox" checked={form.isFounder} onChange={(e) => set('isFounder', e.target.checked)} />
-            我是创始人
-          </label>
+            <input type="checkbox" checked={form.isFounder} onChange={(e) => set('isFounder', e.target.checked)} />{tr("我是创始人")}</label>
           <label className="check-row">
             <input
               type="checkbox"
               checked={form.hasStartupIdea}
               onChange={(e) => set('hasStartupIdea', e.target.checked)}
-            />
-            我有创业想法
-          </label>
+            />{tr("我有创业想法")}</label>
           {form.hasStartupIdea ? (
             <input
               className="input"
@@ -468,7 +464,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
             <div className="chip-row">
               {dimension.tags.map((tag) => (
                 <button
-                  key={tag}
+                  key={t(tag)}
                   type="button"
                   className={
                     'chip' + (form.interests[dimension.key].includes(tag) ? ' chip-on chip-on-' + dimension.tone : '')
@@ -504,9 +500,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
         </Field>
 
         <div className="contrib-box">
-          <div className="contrib-title">
-            如果我促成了一次商务合作，我愿意贡献什么
-            <span className="muted">{tr("（选填，但填了会被优先推荐）")}</span>
+          <div className="contrib-title">{tr("如果我促成了一次商务合作，我愿意贡献什么")}<span className="muted">{tr("（选填，但填了会被优先推荐）")}</span>
           </div>
           <div className="chip-row">
             {CONTRIB_TYPES.map((type) => (
@@ -528,9 +522,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
               >
                 <option value="">{tr("暂不确定")}</option>
                 {CONTRIB_FORMS.map((form_) => (
-                  <option key={form_} value={form_}>
-                    {form_}
-                  </option>
+                  <option key={form_} value={form_}>{t(form_)}</option>
                 ))}
               </select>
             </Field>
@@ -581,28 +573,18 @@ export default function Register({ go }: { go: (id: string) => void }) {
         <div className="consent-box">
           <div className="consent-title">{tr("信息展示授权（GDPR / 个人信息保护法要求）")}</div>
           <label className="check-row">
-            <input type="checkbox" checked={form.publishIndustry} onChange={(e) => set('publishIndustry', e.target.checked)} />
-            同意在名帖墙展示我的行业标签
-          </label>
+            <input type="checkbox" checked={form.publishIndustry} onChange={(e) => set('publishIndustry', e.target.checked)} />{tr("同意在名帖墙展示我的行业标签")}</label>
           <label className="check-row">
-            <input type="checkbox" checked={form.publishCompany} onChange={(e) => set('publishCompany', e.target.checked)} />
-            同意展示公司名称
-          </label>
+            <input type="checkbox" checked={form.publishCompany} onChange={(e) => set('publishCompany', e.target.checked)} />{tr("同意展示公司名称")}</label>
           <label className="check-row">
-            <input type="checkbox" checked={form.publishContact} onChange={(e) => set('publishContact', e.target.checked)} />
-            同意展示联系方式（默认不公开）
-          </label>
+            <input type="checkbox" checked={form.publishContact} onChange={(e) => set('publishContact', e.target.checked)} />{tr("同意展示联系方式（默认不公开）")}</label>
         </div>
 
         {error ? <div className="notice notice-warn">{error}</div> : null}
 
         <div className="btn-row">
-          <button className="btn btn-primary" data-testid="reg-submit" onClick={submit}>
-            提交登记
-          </button>
-          <button className="btn btn-ghost" onClick={() => setForm(EMPTY)}>
-            清空
-          </button>
+          <button className="btn btn-primary" data-testid="reg-submit" onClick={submit}>{tr("提交登记")}</button>
+          <button className="btn btn-ghost" onClick={() => setForm(EMPTY)}>{tr("清空")}</button>
         </div>
       </Card>
     </div>

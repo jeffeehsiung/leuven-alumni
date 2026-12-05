@@ -23,18 +23,18 @@ export default function CheckIn() {
       <div className="grid grid-3">
         <Stat label="应到" value={participants.length} />
         <Stat label={tr("已签到")} value={checked.length} />
-        <Stat label="签到率" value={participants.length ? Math.round((checked.length / participants.length) * 100) + '%' : '—'} />
+        <Stat label={tr("签到率")} value={participants.length ? Math.round((checked.length / participants.length) * 100) + '%' : '—'} />
       </div>
 
       <Card className="pad">
         <SectionHead
           title={tr("现场签到")}
-          desc="搜姓名或编号，点一下即签到。建议两位志愿者各管一条队。"
+          desc={tr("搜姓名或编号，点一下即签到。建议两位志愿者各管一条队。")}
           action={<div style={{ minWidth: 200 }}><Progress value={checked.length} max={Math.max(participants.length, 1)} /></div>}
         />
         <input
           className="input input-lg"
-          placeholder="输入姓名 / 编号 / 公司，例如 L-003"
+          placeholder={tr("输入姓名 / 编号 / 公司，例如 L-003")}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           autoFocus

@@ -159,9 +159,7 @@ export default function Cards() {
 
           <div className="card-actions">
             <div className="btn-row">
-              <button className="btn btn-primary" data-testid="profile-edit" onClick={() => setEditing(true)}>
-                编辑我的信息
-              </button>
+              <button className="btn btn-primary" data-testid="profile-edit" onClick={() => setEditing(true)}>{tr("编辑我的信息")}</button>
               <button className="btn btn-ghost" onClick={() => copyText(me)}>
                 {copied === me.id ? '已复制 ✓' : '复制名片文本'}
               </button>
@@ -171,9 +169,7 @@ export default function Cards() {
               <button className="btn btn-ghost" onClick={() => window.print()}>
                 打印 / 存为 PDF
               </button>
-              <button className="btn btn-ghost" onClick={() => setFaceToFace(me)}>
-                面对面模式
-              </button>
+              <button className="btn btn-ghost" onClick={() => setFaceToFace(me)}>{tr("面对面模式")}</button>
             </div>
             <p className="muted small">
               「面对面模式」会把名片放大到全屏，刚认识的时候直接举给对方看，比交换微信更快。
@@ -232,21 +228,17 @@ export default function Cards() {
         />
 
         <div className="filter-bar filter-bar-5">
-          <input className="input" placeholder="搜姓名 / 公司 / 职位 / 关键词" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input className="input" placeholder={tr("搜姓名 / 公司 / 职位 / 关键词")} value={q} onChange={(e) => setQ(e.target.value)} />
           <select className="input" value={industry} onChange={(e) => setIndustry(e.target.value)}>
             <option value="全部">{tr("全部行业")}</option>
             {INDUSTRIES.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
+              <option key={item} value={item}>{tr(item)}</option>
             ))}
           </select>
           <select className="input" value={stage} onChange={(e) => setStage(e.target.value)}>
-            <option value="全部">全部阶段</option>
+            <option value="全部">{tr("全部阶段")}</option>
             {COMPANY_STAGES.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
+              <option key={item} value={item}>{tr(item)}</option>
             ))}
           </select>
           <select className="input" value={need} onChange={(e) => setNeed(e.target.value)} data-testid="cards-need">

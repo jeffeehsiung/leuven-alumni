@@ -188,9 +188,7 @@ export default function ClaimProfile({
             <button className="btn btn-primary" data-testid="claim-save" onClick={save}>
               认领并保存
             </button>
-            <button className="btn btn-ghost" onClick={() => { setPicked(null); setError('') }}>
-              换一个人
-            </button>
+            <button className="btn btn-ghost" onClick={() => { setPicked(null); setError('') }}>{tr("换一个人")}</button>
           </div>
         </div>
       )}

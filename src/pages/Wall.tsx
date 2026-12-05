@@ -69,21 +69,17 @@ export default function Wall() {
         />
 
         <div className="filter-bar">
-          <input className="input" placeholder="搜姓名 / 公司 / 关键词" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input className="input" placeholder={tr("搜姓名 / 公司 / 关键词")} value={q} onChange={(e) => setQ(e.target.value)} />
           <select className="input" value={industry} onChange={(e) => setIndustry(e.target.value)}>
             <option value="全部">{tr("全部行业")}</option>
             {INDUSTRIES.map((i) => (
-              <option key={i} value={i}>
-                {i}
-              </option>
+              <option key={i} value={i}>{tr(i)}</option>
             ))}
           </select>
           <select className="input" value={need} onChange={(e) => setNeed(e.target.value)}>
             <option value="全部">{tr("全部需求")}</option>
             {Object.keys(NEED_COLOR).map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
+              <option key={n} value={n}>{tr(n)}</option>
             ))}
           </select>
           <button className={'btn btn-sm ' + (starredOnly ? 'btn-primary' : 'btn-ghost')} onClick={() => setStarredOnly((v) => !v)}>

@@ -32,14 +32,12 @@ export default function Needs() {
           <Field label="需求类型">
             <select className="input" value={type} onChange={(e) => setType(e.target.value as NeedType)}>
               {NEED_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
+                <option key={t} value={t}>{tr(t)}</option>
               ))}
             </select>
           </Field>
-          <Field label="署名" hint="可留空，显示为匿名校友">
-            <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="例如：张靖 08 材料" />
+          <Field label="署名" hint={tr("可留空，显示为匿名校友")}>
+            <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={tr("例如：张靖 08 材料")} />
           </Field>
         </div>
         <Field label="需求描述" required>
@@ -48,16 +46,14 @@ export default function Needs() {
             rows={2}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="例：找做 ADC 药物偶联的早期团队，可提供临床前 CRO 资源"
+            placeholder={tr("例：找做 ADC 药物偶联的早期团队，可提供临床前 CRO 资源")}
           />
         </Field>
-        <Field label={tr("联系方式")} hint="可选">
+        <Field label={tr("联系方式")} hint={tr("可选")}>
           <input className="input" value={contact} onChange={(e) => setContact(e.target.value)} />
         </Field>
         <div className="btn-row">
-          <button className="btn btn-primary" onClick={post}>
-            贴到需求墙
-          </button>
+          <button className="btn btn-primary" onClick={post}>{tr("贴到需求墙")}</button>
         </div>
       </Card>
 
@@ -84,9 +80,7 @@ export default function Needs() {
                     const who = window.prompt('留下你的名字或微信，方便对方找到你：')
                     if (who && who.trim()) helpNeed(n.id, who.trim())
                   }}
-                >
-                  我能帮
-                </button>
+                >{tr("我能帮")}</button>
               </div>
             ))}
           </div>

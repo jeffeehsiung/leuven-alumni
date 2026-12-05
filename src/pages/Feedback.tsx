@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { tr } from '../i18n'
 import {
   addSuggestion,
   deleteSuggestion,
@@ -85,24 +86,24 @@ export default function Feedback() {
           <div className="chip-row">
             {SUGGEST_CATS.map((c) => (
               <button
-                key={c}
+                key={tr(c)}
                 type="button"
                 className={'chip' + (cat === c ? ' chip-on' : '')}
                 onClick={() => setCat(c as SuggestCat)}
               >
-                {c}
+                {tr(c)}
               </button>
             ))}
           </div>
         </Field>
 
-        <Field label="具体建议" required hint="说清楚「下次怎么改」，比「这次不好」有用一百倍">
+        <Field label="具体建议" required hint={tr("说清楚「下次怎么改」，比「这次不好」有用一百倍")}>
           <textarea
             className="input textarea"
             rows={3}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="例：开场把长汇报砍掉，改成每人 3 分钟的闪电分享，只讲我在做什么、我需要什么。"
+            placeholder={tr("例：开场把长汇报砍掉，改成每人 3 分钟的闪电分享，只讲我在做什么、我需要什么。")}
           />
         </Field>
 
@@ -113,7 +114,7 @@ export default function Feedback() {
               value={anonymous ? '' : author}
               disabled={anonymous}
               onChange={(e) => setAuthor(e.target.value)}
-              placeholder="例如：张靖 08 材料"
+              placeholder={tr("例如：张靖 08 材料")}
             />
           </Field>
           <div className="field">
@@ -128,9 +129,7 @@ export default function Feedback() {
         {msg ? <div className="notice">{msg}</div> : null}
 
         <div className="btn-row">
-          <button className="btn btn-primary" onClick={submit}>
-            提交建议
-          </button>
+          <button className="btn btn-primary" onClick={submit}>{tr("提交建议")}</button>
         </div>
       </Card>
 
@@ -143,19 +142,15 @@ export default function Feedback() {
 
         <div className="filter-bar filter-bar-2">
           <select className="input" value={filterCat} onChange={(e) => setFilterCat(e.target.value)}>
-            <option value="全部">全部分类</option>
+            <option value="全部">{tr("全部分类")}</option>
             {SUGGEST_CATS.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
+              <option key={c} value={c}>{tr(c)}</option>
             ))}
           </select>
           <select className="input" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
-            <option value="全部">全部状态</option>
+            <option value="全部">{tr("全部状态")}</option>
             {SUGGEST_STATUS.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
+              <option key={s} value={s}>{tr(s)}</option>
             ))}
           </select>
         </div>
@@ -226,22 +221,16 @@ export default function Feedback() {
                             onChange={(e) => setSuggestionStatus(s.id, e.target.value as SuggestStatus)}
                           >
                             {SUGGEST_STATUS.map((x) => (
-                              <option key={x} value={x}>
-                                {x}
-                              </option>
+                              <option key={x} value={x}>{tr(x)}</option>
                             ))}
                           </select>
-                          <button className="btn btn-sm btn-ghost" onClick={() => setEditing(null)}>
-                            取消
-                          </button>
+                          <button className="btn btn-sm btn-ghost" onClick={() => setEditing(null)}>{tr("取消")}</button>
                           <button
                             className="btn btn-sm btn-danger"
                             onClick={() => {
                               if (window.confirm('删除这条建议？')) deleteSuggestion(s.id)
                             }}
-                          >
-                            删除
-                          </button>
+                          >{tr("删除")}</button>
                         </div>
                       </div>
                     ) : (
