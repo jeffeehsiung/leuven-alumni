@@ -32,7 +32,7 @@ const errors = []
 page.on('pageerror', (e) => errors.push(String(e)))
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
 await page.setViewport({ width: 1280, height: 1000, deviceScaleFactor: 2 })
-await page.goto(ORIGIN, { waitUntil: 'networkidle0' })
+await page.goto((ORIGIN.includes('?') ? ORIGIN : ORIGIN + '?lang=zh'), { waitUntil: 'networkidle0' })
 await wait(1000)
 
 await enterAdmin(page)

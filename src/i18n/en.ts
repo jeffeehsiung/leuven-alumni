@@ -629,4 +629,6 @@ export const EN: Record<string, string> = {
   "危险区": "Danger zone",
   "只影响本场活动的报名/需求/建议/赞助；校友名录会保留。操作前建议先导出备份。": "Affects this event's registrations/requests/feedback/sponsorship only; the alumni directory is kept.",
   "每行一个人，例如：": "One person per line, e.g.:",
+  "导入中…": "Importing…",
+  "打开百度网盘": "Open Baidu Netdisk",
 }

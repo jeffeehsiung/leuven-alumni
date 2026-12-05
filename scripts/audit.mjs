@@ -49,7 +49,7 @@ page.on('requestfailed', (request) => {
   problems.push({ kind: 'requestfailed', role: currentRole, tab: currentTab, text: `${url.slice(0, 90)} ${request.failure()?.errorText}` })
 })
 
-await page.goto(ORIGIN, { waitUntil: 'networkidle0' })
+await page.goto((ORIGIN.includes('?') ? ORIGIN : ORIGIN + '?lang=zh'), { waitUntil: 'networkidle0' })
 await wait(1200)
 
 const tabs = async () => page.evaluate(() => [...document.querySelectorAll('button.tab')].map((b) => b.textContent.trim()))

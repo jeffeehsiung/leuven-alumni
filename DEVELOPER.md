@@ -448,6 +448,9 @@ import { tr } from '../i18n'
 
 三个脚本都需要本地 `npm run preview` 在 4173。
 
+**注意**：无头浏览器默认语言是 en-US，应用会自动进英文，所以按中文标签点按钮的
+e2e 脚本必须显式带 `?lang=zh`（已在脚本里处理）。
+
 **活动名与地点**：`settings.eventNameEn` / `settings.venueEn` 是可选字段，
 英文模式优先用它们，避免把组织方名称也翻译错。
 
