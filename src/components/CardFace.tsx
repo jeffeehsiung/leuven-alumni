@@ -33,7 +33,7 @@ export default function CardFace({ person, large = false }: { person: Participan
 
       <div className="tag-row">
         <span className="tag tag-blue">{tr(person.industry)}</span>
-        <span className="tag tag-gray">{person.companyStage}</span>
+        <span className="tag tag-gray">{tr(person.companyStage)}</span>
         {isStartup ? <span className="tag tag-violet">{tr("新创")}</span> : null}
         {person.isFounder ? <span className="tag tag-rose">{tr("创始人")}</span> : null}
         {person.hasStartupIdea ? <span className="tag tag-amber">{tr("有创业想法")}</span> : null}
@@ -53,7 +53,7 @@ export default function CardFace({ person, large = false }: { person: Participan
               <span className="ecard-interest-tags">
                 {tags.map((tag) => (
                   <span className={'tag tag-' + dimension.tone} key={tag}>
-                    {tag}
+                    {tr(tag)}
                   </span>
                 ))}
               </span>

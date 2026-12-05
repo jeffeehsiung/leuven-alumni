@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core'
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const browser = await puppeteer.launch({ executablePath: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser', headless: 'new', args: ['--no-sandbox'] })
+const page = await browser.newPage()
+await page.setViewport({ width: 1280, height: 1000, deviceScaleFactor: 2 })
+await page.goto('https://jeffeehsiung.github.io/leuven-alumni/?lang=en', { waitUntil: 'networkidle0' })
+await wait(2200)
+await page.evaluate(() => { [...document.querySelectorAll('button.tab')].find(x=>x.textContent.includes('E-Card'))?.click() })
+await wait(900)
+const cn = await page.evaluate(() => [...document.querySelectorAll('.main *')].filter(n=>n.children.length===0).map(n=>n.textContent.trim()).filter(s=>/[\u4e00-\u9fa5]/.test(s)))
+console.log('中文片段:', JSON.stringify([...new Set(cn)].slice(0,6)))
+await page.screenshot({ path: 'screenshots/v51-sample-card-en.png' })
+await browser.close()
