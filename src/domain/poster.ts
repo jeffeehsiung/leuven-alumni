@@ -39,6 +39,8 @@ export interface PosterStyle {
   readonly qrInverted: boolean
   /** 版式微调：页头色块会把标题往下推 */
   readonly layout?: { readonly top?: number; readonly pad?: number }
+  /** 标题字重，默认 800；静奢这类风格需要更轻 */
+  readonly titleWeight?: number
 }
 
 const SANS = '"Plus Jakarta Sans","PingFang SC","Hiragino Sans GB",system-ui,sans-serif'
@@ -158,6 +160,109 @@ export const POSTER_STYLES: readonly PosterStyle[] = [
     },
   },
   {
+    id: 'editorial',
+    name: '编辑体',
+    ink: '#15140f',
+    mutedInk: '#6d6a61',
+    accent: '#15140f',
+    displayFont: SERIF,
+    bodyFont: SANS,
+    qrInverted: false,
+    titleWeight: 700,
+    background(ctx, w, h) {
+      ctx.fillStyle = '#fbfaf7'
+      ctx.fillRect(0, 0, w, h)
+      ctx.fillStyle = '#15140f'
+      ctx.fillRect(96, 128, 68, 6)
+      ctx.fillRect(96, 150, 34, 3)
+    },
+    decoration(ctx, w, h) {
+      ctx.strokeStyle = 'rgba(21,20,15,0.22)'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(96, h * 0.62)
+      ctx.lineTo(w - 96, h * 0.62)
+      ctx.stroke()
+      ctx.fillStyle = 'rgba(21,20,15,0.3)'
+      ctx.font = `500 18px ${SANS}`
+      ctx.fillText('01 / KU LEUVEN ALUMNI', 96, h - 150)
+    },
+  },
+  {
+    id: 'quietlux',
+    name: '静奢',
+    ink: '#2b2723',
+    mutedInk: '#8d8577',
+    accent: '#b79a62',
+    displayFont: SERIF,
+    bodyFont: SANS,
+    qrInverted: false,
+    titleWeight: 500,
+    background(ctx, w, h) {
+      ctx.fillStyle = '#f4f1ea'
+      ctx.fillRect(0, 0, w, h)
+      const glow = ctx.createRadialGradient(w * 0.72, h * 0.18, 40, w * 0.72, h * 0.18, 620)
+      glow.addColorStop(0, 'rgba(183,154,98,0.20)')
+      glow.addColorStop(1, 'rgba(183,154,98,0)')
+      ctx.fillStyle = glow
+      ctx.fillRect(0, 0, w, h)
+      ctx.strokeStyle = 'rgba(183,154,98,0.55)'
+      ctx.lineWidth = 1.5
+      ctx.strokeRect(64, 64, w - 128, h - 128)
+    },
+    decoration(ctx, w, h) {
+      ctx.fillStyle = 'rgba(183,154,98,0.9)'
+      ctx.beginPath()
+      ctx.moveTo(w / 2, 112)
+      ctx.lineTo(w / 2 + 10, 130)
+      ctx.lineTo(w / 2, 148)
+      ctx.lineTo(w / 2 - 10, 130)
+      ctx.closePath()
+      ctx.fill()
+    },
+  },
+  {
+    id: 'retroprint',
+    name: '复古印刷',
+    ink: '#1f2a44',
+    mutedInk: '#5b6070',
+    accent: '#c8452f',
+    displayFont: SERIF,
+    bodyFont: SANS,
+    qrInverted: false,
+    titleWeight: 800,
+    background(ctx, w, h) {
+      ctx.fillStyle = '#ede4d3'
+      ctx.fillRect(0, 0, w, h)
+      // 套色错位块
+      ctx.globalAlpha = 0.9
+      ctx.fillStyle = '#c8452f'
+      ctx.fillRect(0, 0, w, 26)
+      ctx.fillStyle = '#1f2a44'
+      ctx.fillRect(0, 26, w, 10)
+      ctx.globalAlpha = 1
+    },
+    decoration(ctx, w, h) {
+      // 半调网点
+      ctx.fillStyle = 'rgba(31,42,68,0.10)'
+      for (let y = 90; y < h; y += 26) {
+        for (let x = 40; x < w; x += 26) {
+          ctx.beginPath()
+          ctx.arc(x, y, 2, 0, Math.PI * 2)
+          ctx.fill()
+        }
+      }
+      ctx.strokeStyle = 'rgba(200,69,47,0.6)'
+      ctx.lineWidth = 3
+      ctx.beginPath()
+      ctx.arc(w - 150, 150, 54, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.fillStyle = '#c8452f'
+      ctx.font = `700 20px ${SANS}`
+      ctx.fillText('2027', w - 186, 158)
+    },
+  },
+  {
     id: 'grid',
     name: '网格',
     ink: '#0f1218',
@@ -257,14 +362,14 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
   let titleSize = title.length > 18 ? 72 : title.length > 10 ? 88 : 104
   let titleLines: string[] = []
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    ctx.font = `800 ${titleSize}px ${style.displayFont}`
+    ctx.font = `${style.titleWeight ?? 800} ${titleSize}px ${style.displayFont}`
     titleLines = wrap(ctx, title, contentWidth, 3)
     const tooWide = titleLines.some((line) => ctx.measureText(line).width > contentWidth)
     if (!tooWide) break
     titleSize -= 12
   }
   ctx.fillStyle = style.ink
-  ctx.font = `800 ${titleSize}px ${style.displayFont}`
+  ctx.font = `${style.titleWeight ?? 800} ${titleSize}px ${style.displayFont}`
   titleLines.forEach((line, index) => {
     ctx.fillText(line, pad, titleTop + index * (titleSize * 1.12))
   })
