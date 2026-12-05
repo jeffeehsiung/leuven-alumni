@@ -71,6 +71,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
     (item) => item.status === 'confirmed' || item.status === 'paid',
   )
   const role = useRole()
+  const [copiedCode, setCopiedCode] = useState(false)
   const [detail, setDetail] = useState<EventItem | null>(null)
   const [reviewFor, setReviewFor] = useState<EventItem | null>(null)
   const [sponsorOpen, setSponsorOpen] = useState(false)
@@ -818,6 +819,22 @@ export default function Events({ go }: { go: (id: string) => void }) {
           {ROLES.map((item) => (
             <div className={'role-card' + (role === item ? ' is-active' : '')} key={item}>
               <div className="role-name">{tr(ROLE_LABEL[item])}</div>
+              {item === 'admin' ? (
+                <div className="role-hint">
+                  {tr('点这里试试管理者的视角——很多志愿者就是这么开始的')}
+                  <button
+                    className="role-code"
+                    data-testid="copy-passcode"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText('kuleuven')
+                      setCopiedCode(true)
+                      setTimeout(() => setCopiedCode(false), 1500)
+                    }}
+                  >
+                    {copiedCode ? tr('已复制') : `${tr('演示口令：kuleuven')}`}
+                  </button>
+                </div>
+              ) : null}
             </div>
           ))}
         </div>

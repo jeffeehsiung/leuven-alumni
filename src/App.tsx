@@ -149,7 +149,7 @@ export default function App() {
     <div className="app-shell">
       <div className="mesh" aria-hidden="true" />
 
-      {spotlight.slug && spotlight.title !== consoleEvent ? (
+      {spotlight.slug && spotlight.slug !== resolveEventSlug() ? (
         <div className="switch-banner">
           <span>
             {tv('下一场：{x}', { x: spotlight.title })} · {spotlight.date} ·{' '}
@@ -196,6 +196,24 @@ export default function App() {
               {t('已被他人更新，请重试')}
             </span>
           ) : null}
+          <select
+            className="role-select event-select"
+            data-testid="event-select"
+            value={resolveEventSlug()}
+            onChange={(e) => {
+              const url = new URL(window.location.href)
+              url.searchParams.set('event', e.target.value)
+              if (activeTab !== 'home') url.searchParams.set('tab', activeTab)
+              window.location.href = url.toString()
+            }}
+            title={t('切换活动')}
+          >
+            {state.events.map((event) => (
+              <option key={event.slug} value={event.slug}>
+                {(lang === 'en' && event.titleEn ? event.titleEn : event.title).slice(0, 28)}
+              </option>
+            ))}
+          </select>
           <select
             className="role-select lang-select"
             data-testid="lang-select"

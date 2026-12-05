@@ -1086,3 +1086,19 @@ select.input {
   font-size: 14px;
 }
 .notice-soft { background: var(--wash, #f4f1e9); color: var(--ink, #1c1a16); }
+
+/* 管理者角色卡里的演示口令 */
+.role-hint { margin-top: 6px; font-size: 12px; color: var(--muted, #6d675c); line-height: 1.5; }
+.role-code {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1px dashed var(--line, #d9d3c7);
+  background: transparent;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  color: var(--ink, #1c1a16);
+}
+.role-code:hover { background: var(--wash, #f4f1e9); }

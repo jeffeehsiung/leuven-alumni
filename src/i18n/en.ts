@@ -836,4 +836,8 @@ export const EN: Record<string, string> = {
   "当前控制台在管理另一场活动": "The console is currently managing another event",
   "{n} 天后开场": "in {n} days",
   "正在报名：{x}": "Registering for: {x}",
+  "切换活动": "Switch event",
+  "演示口令：kuleuven": "Demo passcode: kuleuven",
+  "点这里试试管理者的视角——很多志愿者就是这么开始的": "Try the organizer view — that's how most volunteers start",
+  "复制口令": "Copy passcode",
 }
