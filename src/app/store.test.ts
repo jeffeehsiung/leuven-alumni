@@ -587,8 +587,8 @@ describe('语言不成为隔阂', () => {
       ...input,
       name: 'English Bob',
       wechat: 'wx_en',
-      industry: 'Semiconductors',
-      needTypes: ['Partnership'],
+      industry: 'Semiconductors' as unknown as RegisterInput['industry'],
+      needTypes: ['Partnership'] as unknown as RegisterInput['needTypes'],
       interests: {
         bizCollab: ['Solution Collab'],
         bizEvent: ['Tech Salon'],
