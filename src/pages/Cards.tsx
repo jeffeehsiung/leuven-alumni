@@ -338,9 +338,7 @@ export default function Cards({ go }: { go?: (tab: string) => void }) {
             {INTEREST_DIMENSIONS.map((dimension) => (
               <optgroup key={dimension.key} label={tr(dimension.short)}>
                 {dimension.tags.map((tag) => (
-                  <option key={tag} value={tag}>
-                    {tag}
-                  </option>
+                  <option key={tag} value={tag}>{tr(tag)}</option>
                 ))}
               </optgroup>
             ))}
