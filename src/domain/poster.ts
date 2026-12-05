@@ -40,6 +40,8 @@ import { translate } from '../i18n'
 export interface PosterStyle {
   readonly id: string
   readonly name: string
+  /** 英文风格名：英文界面显示 */
+  readonly nameEn?: string
   readonly ink: string
   readonly mutedInk: string
   readonly accent: string
@@ -72,6 +74,7 @@ export const POSTER_STYLES: readonly PosterStyle[] = [
   {
     id: 'paper',
     name: '纸质',
+    nameEn: 'Paper',
     ink: '#141311',
     mutedInk: '#6b655c',
     accent: '#a8874e',
@@ -97,6 +100,7 @@ export const POSTER_STYLES: readonly PosterStyle[] = [
   {
     id: 'midnight',
     name: '深夜蓝',
+    nameEn: 'Midnight blue',
     ink: '#f4f1e8',
     mutedInk: 'rgba(244,241,232,0.62)',
     accent: '#d8b26a',
@@ -121,6 +125,7 @@ export const POSTER_STYLES: readonly PosterStyle[] = [
   {
     id: 'festive',
     name: '节日红',
+    nameEn: 'Festive red',
     ink: '#fff6e6',
     mutedInk: 'rgba(255,246,230,0.7)',
     accent: '#f0c96b',
@@ -146,6 +151,7 @@ export const POSTER_STYLES: readonly PosterStyle[] = [
   {
     id: 'kuleuven',
     name: '鲁汶蓝',
+    nameEn: 'Leuven blue',
     ink: KU_LEUVEN.dark,
     mutedInk: KU_LEUVEN.muted,
     accent: KU_LEUVEN.bg,
@@ -176,6 +182,7 @@ export const POSTER_STYLES: readonly PosterStyle[] = [
   {
     id: 'editorial',
     name: '编辑体',
+    nameEn: 'Editorial',
     ink: '#15140f',
     mutedInk: '#6d6a61',
     accent: '#15140f',
@@ -205,6 +212,7 @@ export const POSTER_STYLES: readonly PosterStyle[] = [
   {
     id: 'quietlux',
     name: '静奢',
+    nameEn: 'Quiet luxe',
     ink: '#2b2723',
     mutedInk: '#8d8577',
     accent: '#b79a62',
@@ -238,6 +246,7 @@ export const POSTER_STYLES: readonly PosterStyle[] = [
   {
     id: 'retroprint',
     name: '复古印刷',
+    nameEn: 'Retro print',
     ink: '#1f2a44',
     mutedInk: '#5b6070',
     accent: '#c8452f',
@@ -279,6 +288,7 @@ export const POSTER_STYLES: readonly PosterStyle[] = [
   {
     id: 'grid',
     name: '网格',
+    nameEn: 'Grid',
     ink: '#0f1218',
     mutedInk: '#5c6270',
     accent: '#2b6cf6',

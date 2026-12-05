@@ -52,11 +52,13 @@ export default function PosterStudio({
   const [styleId, setStyleId] = useState('')
   const activeStyleId = styleId || savedStyleId || autoStyleFor(seed)
   const [ready, setReady] = useState(false)
+  const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
 
   // 打开时用活动里已存的值初始化表单
   useEffect(() => {
     if (!open) return
+    setError('')
     setDetails({
       greeting: event.greeting ?? '',
       theme: event.theme ?? '',
@@ -81,6 +83,7 @@ export default function PosterStudio({
 
   useEffect(() => {
     if (!open) return
+    setError('')
     let cancelled = false
 
     const draw = async () => {
@@ -124,7 +127,12 @@ export default function PosterStudio({
       setReady(true)
     }
 
-    void draw()
+    void draw().catch((reason) => {
+      // 画布失败时给出提示，而不是留一块空白
+      setReady(false)
+      setError(reason instanceof Error ? reason.message : String(reason))
+      console.error('[poster] render failed', reason)
+    })
     return () => {
       cancelled = true
     }
@@ -138,7 +146,7 @@ export default function PosterStudio({
       if (!blob) return
       const link = document.createElement('a')
       link.href = URL.createObjectURL(blob)
-      link.download = `${event.title.replace(/[\\/:*?"<>|]/g, '')}-海报.png`
+      link.download = `${(event.titleEn && lang === 'en' ? event.titleEn : event.title).replace(/[\\/:*?"<>|]/g, '')}${lang === 'en' ? '-poster' : '-海报'}.png`
       link.click()
       setTimeout(() => URL.revokeObjectURL(link.href), 2000)
     }, 'image/png')
@@ -164,7 +172,7 @@ export default function PosterStudio({
                   onStyleChange(style.id)
                 }}
               >
-                {style.name}
+                {lang === 'en' && style.nameEn ? style.nameEn : style.name}
               </button>
             ))}
             <button
@@ -265,6 +273,12 @@ export default function PosterStudio({
           </div>
 
           <div className="btn-row">
+            {error ? (
+              <div className="notice notice-warn">
+                {tr('海报生成失败，请刷新页面重试。')}
+                <span className="muted small"> ({error.slice(0, 80)})</span>
+              </div>
+            ) : null}
             <button className="btn btn-primary" onClick={download} disabled={!ready}>{tr("下载 PNG（1080×1600）")}</button>
             <button
               className="btn btn-ghost"
@@ -283,10 +297,8 @@ export default function PosterStudio({
           </div>
 
           <p className="muted small">
-            海报直接生成 PNG，可发朋友圈、印 A4。二维码指向这个活动的报名页，换风格不会改变链接。
-            {savedStyleId
-              ? '当前风格已保存到这个活动，下次打开还是它。'
-              : '还没手动选过，系统按活动自动分配了一个；点任意风格就会固定下来。'}
+            {tr('海报直接生成 PNG，可发朋友圈、印 A4。二维码指向这个活动的报名页，换风格不会改变链接。')}
+            {savedStyleId ? tr('当前风格已保存到这个活动，下次打开还是它。') : tr('还没手动选过，系统按活动自动分配了一个；点任意风格就会固定下来。')}
           </p>
         </div>
       </div>

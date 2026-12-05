@@ -270,7 +270,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
               <div className="btn-row">
                 {isManager ? (
                   <button className="btn btn-primary" onClick={() => { setPosterFor(detail); setDetail(null) }}>
-                    生成海报
+                    {tr('生成海报')}
                   </button>
                 ) : null}
                 {role === 'lurker' ? (
@@ -311,7 +311,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
           date: posterFor?.date ?? '',
           venue: posterFor?.venue ?? '',
           kind: posterFor?.kind ?? '',
-          host: posterFor?.hostName ?? '',
+          host: posterFor ? tr(posterFor.hostName) : '',
           summary: posterFor?.summary ?? '',
           theme: posterFor?.theme ?? '',
           greeting: posterFor?.greeting ?? '',
