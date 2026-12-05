@@ -564,7 +564,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
               placeholder="you@example.com"
             />
           </Field>
-          <Field label="微信号（选填）" hint="用于把报名和你的人名录对上，不对外展示">
+          <Field label="微信号" required hint="只用于和校友名录对上，不对外展示；微信里「我」页面可以看到">
             <input
               className="input"
               data-testid="reg-wechat"

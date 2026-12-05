@@ -79,6 +79,14 @@ export function validateRegistration(
     issues.push({ field: 'email', message: '邮箱格式不对，检查一下' })
   }
 
+  // 微信号必填：名录取重的唯一键，也是把人从群里对上的唯一依据
+  const wechat = input.wechat.trim()
+  if (!wechat) {
+    issues.push({ field: 'wechat', message: '请填写微信号（只用于内部匹配，不对外展示）' })
+  } else if (!LIMITS.wechat.pattern.test(wechat)) {
+    issues.push({ field: 'wechat', message: '微信号只能是字母、数字、下划线，4–30 位' })
+  }
+
   if (input.contact.length > LIMITS.contact.max) {
     issues.push({ field: 'contact', message: `联系方式不能超过 ${LIMITS.contact.max} 字` })
   }

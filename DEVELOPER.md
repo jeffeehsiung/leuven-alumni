@@ -317,6 +317,7 @@ participants（Participant） 一场活动一份，带 L-003 编号与状态
 
 - 名录存在 `event_extras` 的固定行 `__directory`，不随活动切换
 - 名录匹配：先 `wechat`（小写比较），没有微信号才退回 `name + cohort`
+- 报名时 `wechat` **必填**（`LIMITS.wechat` 校验），但不对外展示
 - 上千人必须有微信号，否则同名同届会被合并成一个人
 - 报名成功后 `withPersonRecord()` 把资料写回名录
 - 改资料（`updateProfile`）同时更新报名记录与名录

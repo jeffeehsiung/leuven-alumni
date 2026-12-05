@@ -20,7 +20,7 @@ const base: RegisterInput = {
   needText: '在找做先进封装的高校课题组',
   contact: 'zhangjing_demo',
   email: 'zhangjing@example.com',
-  wechat: '',
+  wechat: 'test_wx_01',
   kids: 1,
   dietary: '素食',
   contrib: { types: ['技术咨询'], form: '无偿帮忙', note: '' },
@@ -88,5 +88,30 @@ describe('validateRegistration', () => {
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.error.length).toBeGreaterThanOrEqual(3)
+  })
+})
+
+describe('微信号必填', () => {
+  it('缺微信号会被拦下', () => {
+    const result = validateRegistration({ ...base, wechat: '' })
+    expect(result.ok).toBe(false)
+    if (!result.ok) {
+      expect(result.error.some((issue) => issue.field === 'wechat')).toBe(true)
+    }
+  })
+
+  it('带空格的微信号不合法', () => {
+    const result = validateRegistration({ ...base, wechat: 'zhang wei' })
+    expect(result.ok).toBe(false)
+  })
+
+  it('手机号当微信号可以', () => {
+    const result = validateRegistration({ ...base, wechat: '13800138000' })
+    expect(result.ok).toBe(true)
+  })
+
+  it('太短的不行', () => {
+    const result = validateRegistration({ ...base, wechat: 'ab' })
+    expect(result.ok).toBe(false)
   })
 })

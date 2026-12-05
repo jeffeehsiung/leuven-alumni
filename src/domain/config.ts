@@ -152,6 +152,8 @@ export const LIMITS = {
   contribNote: { max: 200 },
   contact: { max: 120 },
   email: { max: 120, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/ },
+  /** 微信号：字母开头或纯数字（手机号当微信号），4–30 位 */
+  wechat: { max: 30, pattern: /^[A-Za-z0-9][A-Za-z0-9_.-]{3,29}$/ },
   kids: { min: 0, max: 6 },
   tables: { min: 1, max: 30 },
   seats: { min: 2, max: 12 },
