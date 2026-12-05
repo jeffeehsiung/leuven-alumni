@@ -50,6 +50,7 @@ export default function App() {
     return slug === 'demo' || slug === 'preview' ? slug : ''
   })()
 
+  const [allEvents, setAllEvents] = useState<{ slug: string; name: string; date: string }[]>([])
   const [tab, setTab] = useState(() => {
     try {
       const fromUrl = new URLSearchParams(window.location.search).get('tab')
@@ -94,6 +95,25 @@ export default function App() {
   useEffect(() => {
     void store.init()
   }, [])
+
+  // 切换器要列出「所有活动」，不能只看当前快照里的 events 数组
+  useEffect(() => {
+    if (!needsPasscode()) return
+    let cancelled = false
+    void (async () => {
+      try {
+        const response = await fetch(`${apiBase().replace(/\/$/, '')}/api/events`)
+        if (!response.ok) return
+        const body = (await response.json()) as { events: { slug: string; name: string; date: string }[] }
+        if (!cancelled) setAllEvents(body.events ?? [])
+      } catch {
+        /* 离线就用快照里的 */
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [state.settings.eventDate])
 
   // 滚动入场：只对当前页面的直接子卡片生效，IntersectionObserver 驱动
   useEffect(() => {
@@ -210,9 +230,15 @@ export default function App() {
             }}
             title={t('切换活动')}
           >
-            {state.events.map((event) => (
-              <option key={event.slug} value={event.slug}>
-                {(lang === 'en' && event.titleEn ? event.titleEn : event.title).slice(0, 28)}
+            {(allEvents.length > 0
+              ? allEvents.map((event) => ({ slug: event.slug, label: `${event.name} · ${event.date}` }))
+              : state.events.map((event) => ({
+                  slug: event.slug,
+                  label: `${lang === 'en' && event.titleEn ? event.titleEn : event.title} · ${event.date}`,
+                }))
+            ).map((item) => (
+              <option key={item.slug} value={item.slug}>
+                {item.label.slice(0, 40)}
               </option>
             ))}
           </select>
