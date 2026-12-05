@@ -8,9 +8,9 @@ describe('canonicalTag', () => {
   })
 
   it('英文收敛到同一个中文值（大小写无关）', () => {
-    expect(canonicalTag('Solution Collab')).toBe('技术合作')
-    expect(canonicalTag('solution collab')).toBe('技术合作')
-    expect(canonicalTag('SOLUTION COLLAB')).toBe('技术合作')
+    expect(canonicalTag('Tech collaboration')).toBe('技术合作')
+    expect(canonicalTag('tech collaboration')).toBe('技术合作')
+    expect(canonicalTag('TECH COLLABORATION')).toBe('技术合作')
   })
 
   it('行业、需求类型、活动形式也能收敛', () => {
@@ -31,7 +31,7 @@ describe('canonicalTag', () => {
   })
 
   it('中英混着输入会去重成一条', () => {
-    expect(canonicalTags(['技术合作', 'Solution Collab', '联合研发', 'R&D Collab'])).toEqual([
+    expect(canonicalTags(['技术合作', 'Tech collaboration', '联合研发', 'Joint R&D'])).toEqual([
       '技术合作',
       '联合研发',
     ])

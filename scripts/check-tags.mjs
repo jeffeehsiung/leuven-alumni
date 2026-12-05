@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core'
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const browser = await puppeteer.launch({ executablePath: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser', headless: 'new', args: ['--no-sandbox'] })
+const page = await browser.newPage()
+await page.setCacheEnabled(false)
+await page.goto('http://localhost:4173/?lang=en', { waitUntil: 'networkidle0' })
+await wait(1200)
+await page.evaluate(() => { const b=[...document.querySelectorAll('button.tab')].find(x=>x.textContent.includes('Register')); b?.click() })
+await wait(700)
+const chips = await page.evaluate(() => [...document.querySelectorAll('.chip')].map(c => c.textContent.trim()))
+console.log('标签:', JSON.stringify(chips.slice(0, 12)))
+await browser.close()

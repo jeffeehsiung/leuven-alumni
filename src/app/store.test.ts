@@ -590,8 +590,8 @@ describe('语言不成为隔阂', () => {
       industry: 'Semiconductors' as unknown as RegisterInput['industry'],
       needTypes: ['Partnership'] as unknown as RegisterInput['needTypes'],
       interests: {
-        bizCollab: ['Solution Collab'],
-        bizEvent: ['Tech Salon'],
+        bizCollab: ['Tech collaboration'],
+        bizEvent: ['Tech salon'],
         socialCollab: [],
         socialEvent: [],
       },
