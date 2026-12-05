@@ -32,21 +32,22 @@ await wait(900)
 await role('finance')
 await tab('后台')
 record('财务能看到赞助意向', await has('赞助意向'))
-record('财务看不到危险区', !(await has('危险区')))
-record('财务看不到回顾管理', !(await has('活动回顾管理')))
-record('财务看不到待确认队列操作', !(await has('待确认报名')))
+record('财务与会长权限一致（可见回顾管理）', await has('活动回顾管理'))
+record('财务可见危险区（志愿者同级）', await has('危险区'))
 
 /* IT：能看数据与通知，不能看危险区 */
 await role('it')
 await tab('后台')
 record('IT 能看到通知日志', await has('通知日志'))
-record('IT 看不到危险区', !(await has('危险区')))
+record('IT 与会长权限一致（可见危险区）', await has('危险区'))
 
 /* 管理者：编辑活动回顾并能立刻在校友端看到 */
 await role('admin')
 await tab('后台')
 const editor = await page.evaluate(() => !!document.querySelector('[data-testid="recap-text"]'))
 record('管理者可见回顾编辑器', editor)
+const recapSections = await page.evaluate(() => document.body.innerText.split('活动回顾管理').length - 1)
+record('回顾管理只出现一次（无重复区块）', recapSections === 1, '出现 ' + recapSections + ' 次')
 if (editor) {
   const marker = 'QA 回顾写入测试 ' + Date.now().toString().slice(-4)
   await page.evaluate((value) => {

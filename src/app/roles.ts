@@ -3,7 +3,7 @@
  * 真实部署时应由后端会话决定角色，这里只是让评审能一键体验不同视角。
  */
 import { useSyncExternalStore } from 'react'
-import { ROLE_TABS, type Role, type TabId } from '../domain/config'
+import { ROLE_TABS, isOrganizer, type Role, type TabId } from '../domain/config'
 
 const KEY = 'leuven-role'
 const listeners = new Set<() => void>()
@@ -48,3 +48,5 @@ export function useRole(): Role {
 export function canAccess(current: Role, tab: TabId): boolean {
   return ROLE_TABS[current].includes(tab)
 }
+
+export { isOrganizer }

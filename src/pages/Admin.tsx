@@ -5,7 +5,7 @@ import {
   updateSettings, useApp,
 } from '../app/store'
 import { SPONSOR_STATUSES, SPONSOR_STATUS_LABEL, SPONSOR_STATUS_TONE, type SponsorStatus } from '../domain/config'
-import { useRole } from '../app/roles'
+import { isOrganizer, useRole } from '../app/roles'
 import { download, participantsToCSV, suggestionsToCSV, todayStamp } from '../data/csv'
 import { Card, Field, SectionHead } from '../ui'
 
@@ -15,7 +15,7 @@ export default function Admin() {
   const { feedback, sponsors, notifications } = state
   const role = useRole()
   const pending = participants.filter((p) => p.status === 'pending')
-  const isManager = role === 'president' || role === 'admin'
+  const isManager = isOrganizer(role)
   const pastEvents = state.events.filter((e) => e.status === 'past')
   const [recapId, setRecapId] = useState(pastEvents[0]?.id ?? '')
   const recapEvent = pastEvents.find((e) => e.id === recapId)
@@ -25,6 +25,7 @@ export default function Admin() {
     netdiskCode: recapEvent?.recap?.netdiskCode ?? '',
   })
   const [savedHint, setSavedHint] = useState('')
+  const [inviteCopied, setInviteCopied] = useState(false)
   const avg = (values: number[]) =>
     values.length === 0 ? '—' : (values.reduce((a, b) => a + b, 0) / values.length).toFixed(1)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -204,77 +205,6 @@ export default function Admin() {
         </Card>
       ) : null}
 
-      {isManager && pastEvents.length > 0 ? (
-        <Card className="pad">
-          <SectionHead
-            title="活动回顾管理"
-            desc="活动结束后在这里写回顾、贴百度网盘链接与提取码，校友在「活动」页就能看到。"
-            action={<span className="muted">仅会长 / 管理者可见</span>}
-          />
-          <div className="form-grid">
-            <Field label="选择往届活动">
-              <select
-                className="input"
-                value={recapId}
-                onChange={(e) => {
-                  const next = pastEvents.find((item) => item.id === e.target.value)
-                  setRecapId(e.target.value)
-                  setRecapDraft({
-                    text: next?.recap?.text ?? '',
-                    netdiskUrl: next?.recap?.netdiskUrl ?? '',
-                    netdiskCode: next?.recap?.netdiskCode ?? '',
-                  })
-                }}
-              >
-                {pastEvents.map((item) => (
-                  <option key={item.id} value={item.id}>{item.title}（{item.date}）</option>
-                ))}
-              </select>
-            </Field>
-            <Field label="百度网盘链接">
-              <input
-                className="input"
-                data-testid="recap-url"
-                value={recapDraft.netdiskUrl}
-                onChange={(e) => setRecapDraft({ ...recapDraft, netdiskUrl: e.target.value })}
-                placeholder="https://pan.baidu.com/s/..."
-              />
-            </Field>
-            <Field label="提取码">
-              <input
-                className="input"
-                value={recapDraft.netdiskCode}
-                onChange={(e) => setRecapDraft({ ...recapDraft, netdiskCode: e.target.value })}
-                placeholder="例如 kul26"
-              />
-            </Field>
-          </div>
-          <Field label="回顾正文">
-            <textarea
-              className="input textarea"
-              data-testid="recap-text"
-              rows={4}
-              value={recapDraft.text}
-              onChange={(e) => setRecapDraft({ ...recapDraft, text: e.target.value })}
-            />
-          </Field>
-          <div className="btn-row">
-            <button
-              className="btn btn-primary"
-              data-testid="recap-save"
-              onClick={() => {
-                updateEventRecap(recapId, recapDraft)
-                setSavedHint('已保存，校友端立即可见')
-                setTimeout(() => setSavedHint(''), 3000)
-              }}
-            >
-              保存回顾
-            </button>
-            {savedHint ? <span className="muted small">{savedHint}</span> : null}
-          </div>
-        </Card>
-      ) : null}
-
       {isManager && pending.length > 0 ? (
         <Card className="pad">
           <SectionHead
@@ -302,7 +232,7 @@ export default function Admin() {
         </Card>
       ) : null}
 
-      {role === 'president' || role === 'admin' || role === 'finance' ? (
+      {isManager ? (
         <Card className="pad">
           <SectionHead
             title="活动反馈汇总"
@@ -310,14 +240,19 @@ export default function Admin() {
             action={
               <button
                 className="btn btn-sm btn-ghost"
-                onClick={() => {
-                  const text = `感谢参加 2026 年度聚会！花 1 分钟填个反馈，帮我们把下一次办得更好：${window.location.origin}${window.location.pathname}#feedback`
-                  void navigator.clipboard.writeText(text)
-                  setSavedHint('邀请语已复制')
-                  setTimeout(() => setSavedHint(''), 2500)
+                data-testid="copy-invite"
+                onClick={async () => {
+                  const text = `感谢参加本届校友会活动！花 1 分钟填个反馈，帮我们把下一次办得更好：${window.location.origin}${window.location.pathname}`
+                  try {
+                    await navigator.clipboard.writeText(text)
+                    setInviteCopied(true)
+                    setTimeout(() => setInviteCopied(false), 1600)
+                  } catch {
+                    window.prompt('手动复制：', text)
+                  }
                 }}
               >
-                复制反馈邀请语
+                {inviteCopied ? '已复制 ✓' : '复制反馈邀请语'}
               </button>
             }
           />
@@ -351,7 +286,7 @@ export default function Admin() {
         </Card>
       ) : null}
 
-      {role === 'president' || role === 'admin' || role === 'finance' ? (
+      {isManager ? (
         <Card className="pad">
           <SectionHead
             title="赞助跟进"

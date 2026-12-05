@@ -335,7 +335,7 @@ export const ROLE_DESC: Record<Role, string> = {
   president: '看全局：数据、财务、待确认、回顾与反馈',
   admin: '管报名、活动内容、名单与通知',
   it: '管数据源、同步状态、导出与接口',
-  finance: '管赞助与预算，不看个人联系方式',
+  finance: '管赞助与预算、记账',
   member: '报名、看名片、留反馈',
   observer: '只读：看活动与名帖墙，不报名',
   lurker: '只看公开活动，报名需先加入',
@@ -354,14 +354,34 @@ export type LedgerCategory = (typeof LEDGER_CATEGORIES)[number]
 export const EVENT_KINDS = ['年度聚会', '行业沙龙', '企业参访', '闭门讨论', '亲子活动', '运动局'] as const
 export type EventKind = (typeof EVENT_KINDS)[number]
 
+/**
+ * 组织者角色：会长 / 管理者 / IT / 财务。
+ * 四个人都是无薪志愿者，权限完全一致——区别只在「视角标签」，用于记录谁做了什么，
+ * 不作为访问控制。真正的边界是「组织者 / 校友 / 观察者 / 观望者」。
+ */
+export const ORGANIZER_ROLES = ['president', 'admin', 'it', 'finance'] as const
+
+export const FULL_TABS: readonly TabId[] = [
+  'home', 'events', 'register', 'wall', 'cards', 'needs',
+  'feedback', 'checkin', 'seating', 'ledger', 'admin',
+]
+
+const MEMBER_TABS: readonly TabId[] = [
+  'home', 'events', 'register', 'wall', 'cards', 'needs', 'feedback', 'checkin',
+]
+
 export const ROLE_TABS: Record<Role, readonly TabId[]> = {
-  president: ['home', 'events', 'register', 'wall', 'cards', 'needs', 'feedback', 'checkin', 'seating', 'ledger', 'admin'],
-  admin: ['home', 'events', 'register', 'wall', 'cards', 'needs', 'feedback', 'checkin', 'seating', 'ledger', 'admin'],
-  it: ['home', 'events', 'admin'],
-  finance: ['home', 'events', 'ledger', 'admin'],
-  member: ['home', 'events', 'register', 'wall', 'cards', 'needs', 'feedback', 'checkin'],
+  president: FULL_TABS,
+  admin: FULL_TABS,
+  it: FULL_TABS,
+  finance: FULL_TABS,
+  member: MEMBER_TABS,
   observer: ['home', 'events', 'wall'],
   lurker: ['home', 'events'],
+}
+
+export function isOrganizer(role: Role): boolean {
+  return (ORGANIZER_ROLES as readonly string[]).includes(role)
 }
 
 /* ---------------- 报名状态 ---------------- */
