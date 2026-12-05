@@ -1,0 +1,20 @@
+name: 建议功能
+description: 想加什么、为什么
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你遇到的问题是
+      placeholder: 活动结束后，我不知道谁愿意继续深聊
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你想到的做法
+  - type: dropdown
+    id: who
+    attributes:
+      label: 这个功能主要给谁用
+      options: [会长, 管理者, 财务, IT, 校友, 观察者]

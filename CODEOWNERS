@@ -1,0 +1,8 @@
+# 谁必须 review 哪些路径
+*                       @jeffeehsiung
+
+# 涉及数据与部署的改动，必须维护者看过
+/db/                    @jeffeehsiung
+/server/                @jeffeehsiung
+/src/domain/config.ts   @jeffeehsiung
+/.github/               @jeffeehsiung

@@ -1,0 +1,30 @@
+name: 报告问题
+description: 哪里不对、怎么复现
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      placeholder: 我在「报名」页点提交，页面没反应
+    validations:
+      required: true
+  - type: textarea
+    id: expect
+    attributes:
+      label: 你期待发生什么
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开「报名」
+        2. 填姓名
+        3. 点提交
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 设备与浏览器
+      placeholder: iPhone 15 / Safari 17；或 Windows 11 / Chrome 120

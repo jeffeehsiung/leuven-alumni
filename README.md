@@ -101,6 +101,7 @@ npm run dev:http  # 前端以 Postgres 为数据源
 | [docs/roles/](docs/roles/) | 会长 / 管理者 / 财务 / IT / 校友 / 观察者（非技术，按任务写） |
 | [docs/16-上线部署手册.md](docs/16-上线部署手册.md) | 从零把整套跑上线 |
 | [docs/17-密钥与账号管理.md](docs/17-密钥与账号管理.md) | 账号、密钥、权限、交接 |
+| [docs/18-协作与权限.md](docs/18-协作与权限.md) | 怎么开放贡献、分支保护、Review 成本 |
 
 ## 部署与自动化
 
