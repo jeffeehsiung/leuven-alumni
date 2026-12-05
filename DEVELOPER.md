@@ -454,6 +454,9 @@ e2e 脚本必须显式带 `?lang=zh`（已在脚本里处理）。
 **活动名与地点**：`settings.eventNameEn` / `settings.venueEn` 是可选字段，
 英文模式优先用它们，避免把组织方名称也翻译错。
 
+**每场活动也有英文**：`EventItem.titleEn / venueEn / summaryEn`。活动卡片、详情弹窗、
+发起活动区都按当前语言取值（`eventText()`），留空自动退回中文。
+
 ### 语言不能造成数据分裂
 
 **存储永远是中文常量**，英文只存在于展示层：
