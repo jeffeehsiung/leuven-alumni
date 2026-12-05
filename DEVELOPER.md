@@ -370,6 +370,19 @@ participants（Participant） 一场活动一份，带 L-003 编号与状态
 - 前端切到「管理者」视角时弹窗索要口令，存在 `sessionStorage`
 - **这不是真正的认证**：口令是共享的，也没有用户概念。正式对外前要换成账号体系
 
+## 7.11 构建 vs 类型检查（别再让测试拖垮部署）
+
+`npm run build` 只检查 `src` 里**非测试**文件（`tsconfig.build.json` 排除 `*.test.ts`），
+因为生产包根本不会打包测试。
+
+之前 `tsc --noEmit` 把测试也算了进去，结果**一个测试文件的类型错误让 Vercel 部署挂了**。
+
+| 命令 | 检查范围 | 用在哪 |
+|---|---|---|
+| `npm run build` | 生产代码 | Vercel / GitHub Pages 部署 |
+| `npm run typecheck` | 生产代码 + 测试 | CI |
+| `npm run verify` | typecheck + 单测 + 导入器测试 + build | **提交前自己跑** |
+
 ## 8. 测试
 
 - 单测覆盖领域逻辑与 store 用例（49 个），不需要 DOM。

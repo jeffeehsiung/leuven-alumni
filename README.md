@@ -62,7 +62,8 @@
 ```bash
 npm install
 npm run dev      # 本地开发，默认 http://localhost:5273
-npm run build    # 生产构建（含 tsc --noEmit），产物在 dist/
+npm run verify   # 提交前跑这个：类型 + 单测 + 导入器测试 + 构建
+npm run build    # 生产构建（不含测试），产物在 dist/
 npm test         # 65 个单元测试（vitest）
 npm run test:server  # 7 个导入器单测（node:test，不联网）
 npm run preview  # 预览构建结果，http://localhost:4173

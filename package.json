@@ -6,7 +6,7 @@
   "description": "鲁汶大学上海校友会 · 活动操作台",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc -p tsconfig.build.json --noEmit && vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -17,7 +17,9 @@
     "db:psql": "node scripts/db.mjs",
     "seed:remote": "node scripts/seed-neon.mjs",
     "sandbox": "node scripts/sandbox.mjs",
-    "test:server": "node --test server/importers/importers.test.mjs"
+    "test:server": "node --test server/importers/importers.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run typecheck && npm test && npm run test:server && npm run build"
   },
   "dependencies": {
     "pg": "^8.23.1",

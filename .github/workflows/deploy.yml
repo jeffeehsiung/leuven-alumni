@@ -26,6 +26,7 @@ jobs:
       - run: npm ci
       - name: 单元测试（不通过不部署）
         run: npm test
+      - run: npm run typecheck
       - run: npm run build
         env:
           # 在仓库 Settings → Variables 里设置；不设则回退到本地存储模式
