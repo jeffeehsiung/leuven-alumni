@@ -261,6 +261,22 @@ src/components/PosterStudio.tsx  弹窗：切风格、下载、复制链接
 
 尺寸 1080×1600（2:3），比 A4 略窄，微信朋友圈和打印都合适。
 
+### 英文模板
+
+`renderPoster(canvas, { lang: 'en' })` 时切换成英文排版：
+
+| 差异 | 中文 | 英文 |
+|---|---|---|
+| 招呼语 | 留空则不显示 | 默认 `Welcome to our annual gathering` |
+| 日期 | `2027 年 6 月 12 日 · 周六` | `12 June 2027 · Fri` |
+| 时间条标签 | 报到 / 开始 / 结束 | `CHECK-IN` / `START` / `END`（大写） |
+| 段落标签 | 注意事项 / 着装 | `NOTES` / `DRESS CODE`（大写 + 字距） |
+| 主办 | 主办 | `ORGANISED BY` |
+| 标题字号 | 按中文字数 | 按英文字符数（更长，字号更小） |
+| 活动名/地点 | `title` / `venue` | `settings.eventNameEn` / `venueEn` 优先 |
+
+组织方名称和公众号保持原样（品牌名不翻译）。
+
 这些字段在「生成海报 → 补充信息」里改，改完自动存到活动上，下次打开还在。
 
 ### 风格怎么分配

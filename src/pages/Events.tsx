@@ -40,7 +40,7 @@ function EventCard({ event, onOpen }: { event: EventItem; onOpen: () => void }) 
 }
 
 export default function Events({ go }: { go: (id: string) => void }) {
-  const { events, participants, feedback, sponsors: allSponsors } = useApp()
+  const { events, participants, feedback, sponsors: allSponsors, settings } = useApp()
   const confirmedSponsors = allSponsors.filter(
     (item) => item.status === 'confirmed' || item.status === 'paid',
   )
@@ -291,6 +291,8 @@ export default function Events({ go }: { go: (id: string) => void }) {
         event={{
           slug: posterFor?.slug ?? '',
           title: posterFor?.title ?? '',
+          titleEn: settings.eventNameEn ?? '',
+          venueEn: settings.venueEn ?? '',
           date: posterFor?.date ?? '',
           venue: posterFor?.venue ?? '',
           kind: posterFor?.kind ?? '',

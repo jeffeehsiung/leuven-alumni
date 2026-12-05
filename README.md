@@ -56,7 +56,8 @@ https://jeffeehsiung.github.io/leuven-alumni/?lang=en
 
 - 浏览器语言不是中文时**默认英文**，国际校友打开就是英文
 - 选择记在 localStorage，`?lang=` 会同步到地址栏，方便分享
-- 海报也会跟着切：日期格式、`Organiser`、`Scan to register`、页脚
+- 海报有**独立的英文模板**：默认招呼语、`12 June 2027 · Fri`、`CHECK-IN / START / END`、
+  `ORGANISED BY`、更大的英文标题排版；活动名与地点优先用后台填的英文版本
 
 > 覆盖范围：导航、角色、概览页全部指标与说明、报名表单每个字段与下拉项、
 > 占位符、提示、按钮、名帖墙/需求墙/建议区筛选项、活动状态标签、名片、海报。

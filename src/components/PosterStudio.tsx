@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { tr } from '../i18n'
+import { tr, useI18n } from '../i18n'
 import { autoStyleFor, getPosterStyle, POSTER_STYLES, renderPoster, type PosterEvent } from '../domain/poster'
 import { Modal } from '../ui'
 
@@ -41,6 +41,7 @@ const loadLogo = (url: string): Promise<HTMLImageElement | null> =>
 export default function PosterStudio({
   open, onClose, event, sponsors, savedStyleId, onStyleChange, onDetailsChange,
 }: Props) {
+  const { lang } = useI18n()
   const [details, setDetails] = useState({
     greeting: '', theme: '', checkInTime: '', startTime: '', endTime: '', dressCode: '', notes: '', host: '',
   })
@@ -116,6 +117,7 @@ export default function PosterStudio({
           sponsors: loaded,
         },
         url,
+        lang,
         style: getPosterStyle(activeStyleId),
         qr,
       })
@@ -127,7 +129,7 @@ export default function PosterStudio({
       cancelled = true
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, activeStyleId, eventKey, sponsorsKey, url, details])
+  }, [open, activeStyleId, eventKey, sponsorsKey, url, details, lang])
 
   const download = () => {
     const canvas = canvasRef.current

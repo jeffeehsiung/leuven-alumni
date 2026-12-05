@@ -11,6 +11,9 @@
 
 export interface PosterEvent {
   readonly title: string
+  /** 英文活动名与地点：英文模板优先用 */
+  readonly titleEn?: string
+  readonly venueEn?: string
   readonly date: string
   readonly venue: string
   readonly kind: string
@@ -344,6 +347,8 @@ const formatDate = (date: string): string => {
 }
 
 export interface RenderOptions {
+  /** 海报语言：英文模板会换排版与默认招呼语 */
+  readonly lang?: 'zh' | 'en'
   readonly event: PosterEvent
   readonly url: string
   readonly style: PosterStyle
@@ -367,6 +372,7 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
   style.background(ctx, width, height)
   style.decoration?.(ctx, width, height)
 
+  const isEnglish = (options.lang ?? (translate('报到') === 'Check-in' ? 'en' : 'zh')) === 'en'
   const pad = style.layout?.pad ?? 96
   const contentWidth = width - pad * 2
   let cursor = style.layout?.top ?? 250
@@ -396,22 +402,25 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
     return used
   }
 
-  // 招呼语
-  if (event.greeting) {
+  // 招呼语（英文模板没填时给一句默认的，中文模板保持留白）
+  const greeting = event.greeting || (isEnglish ? 'Welcome to our annual gathering' : '')
+  if (greeting) {
     ctx.fillStyle = style.accent
-    ctx.font = font(26, 600)
-    ctx.letterSpacing = '2px'
-    const greetingLines = wrap(ctx, event.greeting, contentWidth, 2)
+    ctx.font = font(isEnglish ? 22 : 26, 600)
+    ctx.letterSpacing = isEnglish ? '3px' : '2px'
+    const greetingLines = wrap(ctx, greeting, contentWidth, 2)
     greetingLines.forEach((line, index) => {
       ctx.fillText(line, pad, cursor + index * 36)
     })
     ctx.letterSpacing = '0px'
-    cursor += greetingLines.length * 36 + 64
+    cursor += greetingLines.length * (isEnglish ? 32 : 36) + (isEnglish ? 46 : 64)
   }
 
   // 活动名称
-  const title = event.title.trim() || '活动'
-  let titleSize = title.length > 20 ? 64 : title.length > 12 ? 78 : 92
+  const title = (isEnglish ? event.titleEn || event.title : event.title).trim() || (isEnglish ? 'Event' : '活动')
+  let titleSize = isEnglish
+    ? title.length > 46 ? 54 : title.length > 28 ? 64 : 76
+    : title.length > 20 ? 64 : title.length > 12 ? 78 : 92
   let titleLines: string[] = []
   for (let attempt = 0; attempt < 4; attempt += 1) {
     ctx.font = font(titleSize, style.titleWeight ?? 800, style.displayFont)
@@ -438,7 +447,6 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
   const weekdayIndex = /^\d{4}-\d{2}-\d{2}$/.test(event.date)
     ? new Date(`${event.date}T12:00:00+08:00`).getUTCDay()
     : -1
-  const isEnglish = translate('报到') === 'Check-in'
   const [, month, day] = event.date.split('-')
   const dateLine =
     month && day
@@ -471,9 +479,9 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
     times.forEach(([label, value], index) => {
       const x = pad + cell * index + 34
       ctx.fillStyle = style.mutedInk
-      ctx.font = font(22, 600)
-      ctx.letterSpacing = '3px'
-      ctx.fillText(label, x, boxTop + 44)
+      ctx.font = font(isEnglish ? 17 : 22, 600)
+      ctx.letterSpacing = isEnglish ? '3px' : '3px'
+      ctx.fillText(isEnglish ? label.toUpperCase() : label, x, boxTop + 44)
       ctx.letterSpacing = '0px'
       ctx.fillStyle = style.ink
       ctx.font = font(44, 700)
@@ -484,9 +492,10 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
 
 
   // 地点
-  if (event.venue) {
+  const venueText = isEnglish ? event.venueEn || event.venue : event.venue
+  if (venueText) {
     cursor += 10
-    drawWrapped(event.venue, contentWidth, 40, 2, style.ink, 30, 500)
+    drawWrapped(venueText, contentWidth, 40, 2, style.ink, 30, 500)
   }
 
   // 注意事项 + 着装
@@ -574,7 +583,7 @@ export function renderPoster(canvas: HTMLCanvasElement, options: RenderOptions):
   ctx.fillStyle = style.mutedInk
   ctx.font = font(22, 600)
   ctx.letterSpacing = '3px'
-  ctx.fillText(translate('活动方'), pad, qrY - 120)
+  ctx.fillText(isEnglish ? 'ORGANISED BY' : '主办', pad, qrY - 120)
   ctx.letterSpacing = '0px'
   ctx.fillStyle = style.ink
   ctx.font = font(30, 700)
