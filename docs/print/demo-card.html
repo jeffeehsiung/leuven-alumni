@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>演示操作卡 · 鲁汶上海校友会活动操作台</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 12mm; }
+  :root{
+    --ink:#101014; --muted:#5f5f68; --hair:rgba(16,16,20,.12); --brand:#1c3b7a; --gold:#a8874e; --ok:#1f7a55;
+    --sans:'Plus Jakarta Sans','PingFang SC',system-ui,sans-serif; --mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:#fff;font-size:10.5pt;line-height:1.5}
+  .page{width:186mm;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:6mm;border-bottom:1.2px solid var(--ink)}
+  .kicker{font-family:var(--mono);font-size:7.5pt;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+  h1{margin:2mm 0 1mm;font-size:23pt;letter-spacing:-.03em;font-weight:800;line-height:1.05}
+  .sub{font-size:9pt;color:var(--muted)}
+  .stamp{font-family:var(--mono);font-size:7.5pt;color:var(--muted);text-align:right;line-height:1.6}
+  .steps{margin-top:6mm;display:flex;flex-direction:column;gap:4.6mm}
+  .step{display:grid;grid-template-columns:18mm 1fr;gap:5mm;break-inside:avoid}
+  .time{font-family:var(--mono);font-size:7.5pt;color:var(--muted);padding-top:1mm}
+  .time b{display:block;font-size:12pt;color:var(--ink);letter-spacing:-.02em}
+  .body h2{margin:0 0 1.5mm;font-size:12.5pt;letter-spacing:-.02em}
+  .body h2 span{color:var(--brand)}
+  .row{display:grid;grid-template-columns:14mm 1fr;gap:2mm;margin-bottom:1.2mm;font-size:9.5pt}
+  .row .k{font-family:var(--mono);font-size:7pt;letter-spacing:.1em;color:var(--muted);padding-top:.6mm}
+  .say{color:var(--brand);font-weight:500}
+  .warn{font-size:8.7pt;color:#8a5210;background:#fdf6e7;border-radius:2mm;padding:1.4mm 2.4mm;margin-top:1.4mm;display:inline-block}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:5mm}
+  .box{border:1px solid var(--hair);border-radius:3mm;padding:3.4mm 4mm;break-inside:avoid}
+  .box h3{margin:0 0 1.6mm;font-size:9.5pt;letter-spacing:.02em}
+  .box ul{margin:0;padding-left:4mm;font-size:9pt;line-height:1.62}
+  .box li{margin-bottom:.8mm}
+  .danger{border-color:rgba(168,58,46,.35);background:#fdf5f4}
+  footer{margin-top:5mm;padding-top:3mm;border-top:1px solid var(--hair);display:flex;justify-content:space-between;font-family:var(--mono);font-size:7pt;color:var(--muted)}
+  code{font-family:var(--mono);font-size:8.6pt;background:#f4f3ee;border-radius:1.4mm;padding:.2mm 1.2mm}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <div class="kicker">KUL · Alumni Ops</div>
+      <h1>3 分钟演示脚本</h1>
+      <div class="sub">给校友会志愿者的操作卡 · 打印一页带着走</div>
+    </div>
+    <div class="stamp">
+      https://jeffeehsiung.github.io/leuven-alumni/<br>
+      API · leuven-alumni-iota.vercel.app
+    </div>
+  </header>
+
+  <div class="steps">
+    <div class="step">
+      <div class="time"><b>0:00</b>30 秒</div>
+      <div class="body">
+        <h2><span>①</span> 开场：先给一个「这不是模板」的印象</h2>
+        <div class="row"><span class="k">做</span><span>打开线上地址，停在「概览」页。</span></div>
+        <div class="row"><span class="k">说</span><span class="say">「这是我们自己写的，不是买的系统。数据在云上，三十个人同时报名也不会撞号。」</span></div>
+        <div class="warn">第一次打开会慢 1–2 秒：数据库在唤醒，不是卡住。</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="time"><b>0:30</b>60 秒</div>
+      <div class="body">
+        <h2><span>②</span> 一键导入活动 —— 整场最值钱的 60 秒</h2>
+        <div class="row"><span class="k">做</span><span>活动 → <b>智能导入活动</b> → 粘贴活动行链接 → <b>从链接识别</b>。</span></div>
+        <div class="row"><span class="k">说</span><span class="say">「日期、地点、人数、票价全自动填好了，我只改了一个年份。」</span></div>
+        <div class="row"><span class="k">做</span><span>点「创建活动」，活动立刻出现在「即将到来」。</span></div>
+        <div class="warn">识别完扫一眼再创建：OCR 和规则解析都会出错，所以故意留了人工确认这一步。</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="time"><b>1:30</b>45 秒</div>
+      <div class="body">
+        <h2><span>③</span> 报名：名片当场生成</h2>
+        <div class="row"><span class="k">做</span><span>用手机打开同一地址 → 报名 → 填姓名 / 届别 / 行业 / 邮箱 → 提交。</span></div>
+        <div class="row"><span class="k">说</span><span class="say">「名片当场生成，能直接存进手机通讯录；确认邮件里有现场签到编号。」</span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="time"><b>2:15</b>30 秒</div>
+      <div class="body">
+        <h2><span>④</span> 后台确认：无效数据进不来</h2>
+        <div class="row"><span class="k">做</span><span>右上角切视角到「管理者」→ 后台 → <b>待确认报名</b> → 点「确认」。</span></div>
+        <div class="row"><span class="k">说</span><span class="say">「确认之后才进名帖墙和换桌，避免乱填的人污染匹配结果。」</span></div>
+        <div class="row"><span class="k">看</span><span>切回名帖墙，刚才那个人已经出现在卡片里。</span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="time"><b>2:45</b>15 秒</div>
+      <div class="body">
+        <h2><span>⑤</span> 收尾：数据页收口</h2>
+        <div class="row"><span class="k">做</span><span>数据页 → 需求分布 / 同需求的人。</span></div>
+        <div class="row"><span class="k">说</span><span class="say">「谁在找什么、谁能帮什么，一眼看到。这一页所有人都能看。」</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="box">
+      <h3>演示前 3 项检查</h3>
+      <ul>
+        <li>手机和电脑都能打开线上地址</li>
+        <li>用沙盒链接演示：<code>?event=demo</code></li>
+        <li>演示完跑 <code>npm run sandbox reset demo</code></li>
+      </ul>
+    </div>
+    <div class="box danger">
+      <h3>卡住了怎么办</h3>
+      <ul>
+        <li><b>链接抓不到</b> → 改用「粘贴文字」，把活动详情复制进去</li>
+        <li><b>邮件显示未发送</b> → 正常，还没配 Resend</li>
+        <li><b>页面空白</b> → 刷新；仍空白就换 <code>?event=demo</code></li>
+        <li><b>报名撞号</b> → 不会发生，编号由数据库行锁分配</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    <span>鲁汶大学上海校友会 · 活动操作台</span>
+    <span>正式：2027-shanghai　沙盒：demo</span>
+  </footer>
+</div>
+</body>
+</html>
