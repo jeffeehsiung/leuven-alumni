@@ -21,7 +21,7 @@ export default function CheckIn() {
   return (
     <div className="stack">
       <div className="grid grid-3">
-        <Stat label="应到" value={participants.length} />
+        <Stat label={tr("应到")} value={participants.length} />
         <Stat label={tr("已签到")} value={checked.length} />
         <Stat label={tr("签到率")} value={participants.length ? Math.round((checked.length / participants.length) * 100) + '%' : '—'} />
       </div>

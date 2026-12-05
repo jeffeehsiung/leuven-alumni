@@ -43,7 +43,7 @@ export default function Feedback() {
     }
     addSuggestion({ cat, text, author, anonymous })
     setText('')
-    setMsg('已提交。组织者会在下一次复盘时逐条回复。')
+    setMsg(tr('已提交。组织者会在下一次复盘时逐条回复。'))
     setTimeout(() => setMsg(''), 4000)
   }
 
@@ -71,15 +71,15 @@ export default function Feedback() {
   return (
     <div className="stack">
       <div className="grid grid-3">
-        <Stat label={tr("收到建议")} value={suggestions.length} hint="每条都会被记录，不会消失在群聊里" />
-        <Stat label={tr("已回复")} value={replied} hint="回复比采纳更重要" />
-        <Stat label={tr("待回复")} value={pending} hint={pending > 0 ? '这是组织者的欠账' : '全部处理完了'} />
+        <Stat label={tr("收到建议")} value={suggestions.length} hint={tr("每条都会被记录，不会消失在群聊里")} />
+        <Stat label={tr("已回复")} value={replied} hint={tr("回复比采纳更重要")} />
+        <Stat label={tr("待回复")} value={pending} hint={pending > 0 ? tr('这是组织者的欠账') : tr('全部处理完了')} />
       </div>
 
       <Card className="pad">
         <SectionHead
-          title="给组织团队提建议"
-          desc="这里不是群聊。每条建议会被计数、分类、回复，而不是变成一场辩论。"
+          title={tr("给组织团队提建议")}
+          desc={tr("这里不是群聊。每条建议会被计数、分类、回复，而不是变成一场辩论。")}
         />
 
         <Field label={tr("这条建议属于")} required>
@@ -120,9 +120,7 @@ export default function Feedback() {
           <div className="field">
             <span className="field-label">{tr("匿名提交")}</span>
             <label className="check-row">
-              <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
-              不显示我的名字（组织者仍会看到内容）
-            </label>
+              <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />{tr("不显示我的名字（组织者仍会看到内容）")}</label>
           </div>
         </div>
 
@@ -135,9 +133,9 @@ export default function Feedback() {
 
       <Card className="pad">
         <SectionHead
-          title="所有建议"
+          title={tr("所有建议")}
           desc={tr('按赞同数排序。「我也这么觉得」让一个人的抱怨变成一群人的需求。')}
-          action={<span className="muted">{list.length} / {suggestions.length} 条</span>}
+          action={<span className="muted">{list.length} / {suggestions.length} {tr("条")}</span>}
         />
 
         <div className="filter-bar filter-bar-2">
@@ -156,7 +154,7 @@ export default function Feedback() {
         </div>
 
         {list.length === 0 ? (
-          <Empty text="还没有建议。第一条往往是最难写的那个。" />
+          <Empty text={tr("还没有建议。第一条往往是最难写的那个。")} />
         ) : (
           <div className="list">
             {list.map((s) => {
@@ -228,7 +226,7 @@ export default function Feedback() {
                           <button
                             className="btn btn-sm btn-danger"
                             onClick={() => {
-                              if (window.confirm('删除这条建议？')) deleteSuggestion(s.id)
+                              if (window.confirm(tr('删除这条建议？'))) deleteSuggestion(s.id)
                             }}
                           >{tr("删除")}</button>
                         </div>

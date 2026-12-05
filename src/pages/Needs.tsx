@@ -24,8 +24,8 @@ export default function Needs() {
       <Card className="pad">
         <SectionHead
           title={tr("需求墙")}
-          desc="现场那块白板的电子版：写下你要找什么，别人可以点「我能帮」。"
-          action={<span className="muted">{needs.length} 条</span>}
+          desc={tr("现场那块白板的电子版：写下你要找什么，别人可以点「我能帮」。")}
+          action={<span className="muted">{needs.length} {tr("条")}</span>}
         />
 
         <div className="form-grid">
@@ -58,9 +58,9 @@ export default function Needs() {
       </Card>
 
       <Card className="pad">
-        <SectionHead title="墙上的需求" desc="「我能帮」按钮就是现场的破冰动作" />
+        <SectionHead title={tr("墙上的需求")} desc={tr("「我能帮」按钮就是现场的破冰动作")} />
         {needs.length === 0 ? (
-          <Empty text="还没有需求。第一条往往最难，鼓励组织者先贴一条。" />
+          <Empty text={tr("还没有需求。第一条往往最难，鼓励组织者先贴一条。")} />
         ) : (
           <div className="list">
             {needs.map((n) => (
@@ -72,7 +72,7 @@ export default function Needs() {
                     {n.authorName} · {new Date(n.createdAt).toLocaleDateString('zh-CN')}
                     {n.contact ? ' · ' + n.contact : ''}
                   </div>
-                  {n.helpers.length > 0 ? <div className="row-hint">已响应：{n.helpers.join('、')}</div> : null}
+                  {n.helpers.length > 0 ? <div className="row-hint">{tr("已响应：")}{n.helpers.join(" / ")}</div> : null}
                 </div>
                 <button
                   className="btn btn-sm btn-ghost"

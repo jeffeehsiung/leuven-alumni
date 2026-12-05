@@ -24,7 +24,7 @@ function EventCard({ event, onOpen }: { event: EventItem; onOpen: () => void }) 
         <span className="event-date">{event.date}</span>
       </div>
       <div className="event-title">{event.title}</div>
-      <div className="event-meta">{event.venue} · 容量 {event.capacity} 人</div>
+      <div className="event-meta">{event.venue} · {tr('容量')} {event.capacity}</div>
       <div className="event-summary">{event.summary}</div>
       {event.recap ? (
         <div className="event-recap-row">
@@ -158,7 +158,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
       <Card className="pad">
         <SectionHead
           title={tr("活动中心")}
-          desc="往届回顾、报名入口、赞助都在这里。回顾内容含百度网盘原图与提取码。"
+          desc={tr("往届回顾、报名入口、赞助都在这里。回顾内容含百度网盘原图与提取码。")}
           action={
             <div className="btn-row">
               {isManager ? (
@@ -182,7 +182,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
 
         {proposed.length > 0 ? (
           <>
-            <div className="event-section-title">校友发起的活动 · 待审核 {proposed.length}</div>
+            <div className="event-section-title">{tr("校友发起的活动 · 待审核")} {proposed.length}</div>
             <div className="event-grid">
               {proposed.map((event) => (
                 <div className="event-card event-card-proposed" key={event.id}>
@@ -760,7 +760,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
       </Modal>
 
       <Card className="pad">
-        <SectionHead title="你想以什么身份参与" desc="不同角色看到的页面不同，可以在右上角切换。" />
+        <SectionHead title={tr("你想以什么身份参与")} desc={tr("不同角色看到的页面不同，可以在右上角切换。")} />
         <div className="role-grid">
           {ROLES.map((item) => (
             <div className={'role-card' + (role === item ? ' is-active' : '')} key={item}>

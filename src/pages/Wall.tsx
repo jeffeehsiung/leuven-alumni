@@ -64,8 +64,8 @@ export default function Wall() {
       <Card className="pad">
         <SectionHead
           title={tr("名帖墙")}
-          desc="按行业和需求筛选，比「随缘寒暄」高一个数量级的命中率。"
-          action={<span className="muted">{list.length} / {participants.length} 人</span>}
+          desc={tr("按行业和需求筛选，比「随缘寒暄」高一个数量级的命中率。")}
+          action={<span className="muted">{list.length} / {participants.length} {tr("人")}</span>}
         />
 
         <div className="filter-bar">
@@ -88,7 +88,7 @@ export default function Wall() {
         </div>
 
         {list.length === 0 ? (
-          <Empty text="没有匹配的校友，试试放宽筛选条件。" />
+          <Empty text={tr("没有匹配的校友，试试放宽筛选条件。")} />
         ) : (
           <div className="wall-grid">
             {list.map((p) => (
@@ -188,7 +188,7 @@ export default function Wall() {
             </div>
             <div className="btn-row">
               <button className="btn btn-primary" onClick={() => toggleStar(active.id)}>
-                {stars.includes(active.id) ? '★ 取消收藏' : '☆ 收藏这个人'}
+                {stars.includes(active.id) ? `★ ${tr('取消收藏')}` : `☆ ${tr('收藏这个人')}`}
               </button>
               {active.consent.publishContact && active.contact ? (
                 <button className="btn btn-ghost" onClick={() => copyContact(active.contact)}>

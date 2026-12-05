@@ -150,7 +150,7 @@ export default function Cards() {
       <Card className="pad">
         <SectionHead
           title={tr("电子名片")}
-          desc="报名信息自动生成名片。只有勾选了公开意愿的字段才会出现。"
+          desc={tr("报名信息自动生成名片。只有勾选了公开意愿的字段才会出现。")}
           action={
             <select className="input" style={{ width: 'auto' }} value={me.id} onChange={(e) => chooseMe(e.target.value)}>
               {people.map((person) => (

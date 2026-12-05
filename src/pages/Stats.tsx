@@ -33,23 +33,23 @@ export default function Stats() {
     <div className="stack">
       <Card className="pad">
         <SectionHead
-          title="数据看板"
-          desc="需求、兴趣、行业的聚合统计。只有汇总数字和名字，不含任何联系方式。"
-          action={<span className="muted">{people.length} 位已确认校友</span>}
+          title={tr("数据看板")}
+          desc={tr("需求、兴趣、行业的聚合统计。只有汇总数字和名字，不含任何联系方式。")}
+          action={<span className="muted">{people.length} {tr("位已确认校友")}</span>}
         />
 
         <div className="grid grid-4">
-          <Stat label={tr("已确认校友")} value={people.length} hint={`名额 ${capacity.capacity}，剩余 ${capacity.remaining}`} />
-          <Stat label={tr("创始人")} value={founders} hint="自己创业或初创公司" />
-          <Stat label={tr("有创业想法")} value={ideaPeople} hint="可能正在找合伙人" />
-          <Stat label={tr("愿意提供资源")} value={contributing} hint="填了贡献意愿" />
+          <Stat label={tr("已确认校友")} value={people.length} hint={tr('容量') + ' ' + capacity.capacity + ' · ' + capacity.remaining + ' ' + tr('剩余')} />
+          <Stat label={tr("创始人")} value={founders} hint={tr("自己创业或初创公司")} />
+          <Stat label={tr("有创业想法")} value={ideaPeople} hint={tr("可能正在找合伙人")} />
+          <Stat label={tr("愿意提供资源")} value={contributing} hint={tr("填了贡献意愿")} />
         </div>
       </Card>
 
       <Card className="pad">
-        <SectionHead title="需求分布" desc="多少人、多少条、被响应了几条。" />
+        <SectionHead title={tr("需求分布")} desc={tr("多少人、多少条、被响应了几条。")} />
         {needStats.length === 0 ? (
-          <div className="empty">还没有需求数据。</div>
+          <div className="empty">{tr("还没有需求数据。")}</div>
         ) : (
           <div className="bar-list">
             {needStats.map((row) => (
@@ -60,7 +60,7 @@ export default function Stats() {
                 </span>
                 <span className="bar-val">{row.people}</span>
                 <span className="bar-meta">
-                  需求墙 {row.posts} 条 · 已响应 {row.helped}
+                  {tr("需求墙")} {row.posts} {tr("条")} · {tr("已响应")} {row.helped}
                 </span>
               </div>
             ))}
@@ -69,16 +69,16 @@ export default function Stats() {
       </Card>
 
       <Card className="pad">
-        <SectionHead title="同需求的人" desc="同一个需求下都有谁 —— 你们可以直接互相通气。" />
+        <SectionHead title={tr("同需求的人")} desc={tr("同一个需求下都有谁 —— 你们可以直接互相通气。")} />
         {peers.length === 0 ? (
-          <div className="empty">还没有人填写需求。</div>
+          <div className="empty">{tr("还没有人填写需求。")}</div>
         ) : (
           <div className="peer-groups">
             {peers.map((group) => (
               <div className="peer-group" key={group.type}>
                 <div className="peer-head">
                   <span className="tag tag-blue">{group.type}</span>
-                  <span className="muted small">{group.people.length} 人</span>
+                  <span className="muted small">{group.people.length} {tr("人")}</span>
                 </div>
                 <div className="tag-row">
                   {group.people.map((person) => (
@@ -95,7 +95,7 @@ export default function Stats() {
       </Card>
 
       <Card className="pad">
-        <SectionHead title="兴趣热度" desc="四个维度分开统计：有目的的和没目的的，别混在一起。" />
+        <SectionHead title={tr("兴趣热度")} desc={tr("四个维度分开统计：有目的的和没目的的，别混在一起。")} />
         <div className="heat-grid">
           {byDimension.map((dimension) => {
             const top = dimension.rows.slice(0, 8)
@@ -123,7 +123,7 @@ export default function Stats() {
       </Card>
 
       <Card className="pad">
-        <SectionHead title="谁愿意被帮助、也能帮别人" desc="从贡献意愿和反馈里长出来的校友能力地图。" />
+        <SectionHead title={tr("谁愿意被帮助、也能帮别人")} desc={tr("从贡献意愿和反馈里长出来的校友能力地图。")} />
         <div className="tag-row">
           {people
             .filter((person) => person.contrib.types.length > 0)
@@ -133,7 +133,7 @@ export default function Stats() {
                 <em>{person.contrib.types.join('、')}</em>
               </span>
             ))}
-          {contributing === 0 ? <span className="muted small">还没有人填写贡献意愿。</span> : null}
+          {contributing === 0 ? <span className="muted small">{tr("还没有人填写贡献意愿。")}</span> : null}
         </div>
       </Card>
 
