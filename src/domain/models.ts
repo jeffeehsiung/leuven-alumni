@@ -148,6 +148,10 @@ export interface EventItem {
   readonly id: string
   readonly slug: string
   readonly title: string
+  /** 英文标题/地点/简介：英文模式优先显示，留空则用中文 */
+  readonly titleEn?: string
+  readonly venueEn?: string
+  readonly summaryEn?: string
   readonly date: string
   readonly venue: string
   readonly summary: string

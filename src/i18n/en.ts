@@ -631,4 +631,6 @@ export const EN: Record<string, string> = {
   "每行一个人，例如：": "One person per line, e.g.:",
   "导入中…": "Importing…",
   "打开百度网盘": "Open Baidu Netdisk",
+  "智能导入活动": "Smart import",
+  "导入活动": "Import event",
 }

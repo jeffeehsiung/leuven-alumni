@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { tr } from '../i18n'
+import { getLang, tr, useI18n } from '../i18n'
 import {
   addFeedback, addNotification, addSponsor, approveEvent,
   createEvent, proposeEvent, removeEvent, setEventPosterStyle, updateEventDetails, useApp,
@@ -13,6 +13,15 @@ import { useRole } from '../app/roles'
 import { Card, Empty, Field, Modal, SectionHead, Tag } from '../ui'
 import PosterStudio from '../components/PosterStudio'
 
+function eventText(event: EventItem): { title: string; venue: string; summary: string } {
+  const en = getLang() === 'en'
+  return {
+    title: en && event.titleEn ? event.titleEn : event.title,
+    venue: en && event.venueEn ? event.venueEn : event.venue,
+    summary: en && event.summaryEn ? event.summaryEn : event.summary,
+  }
+}
+
 function EventCard({ event, onOpen }: { event: EventItem; onOpen: () => void }) {
   const upcoming = event.status === 'upcoming'
   return (
@@ -23,9 +32,9 @@ function EventCard({ event, onOpen }: { event: EventItem; onOpen: () => void }) 
         </span>
         <span className="event-date">{event.date}</span>
       </div>
-      <div className="event-title">{event.title}</div>
-      <div className="event-meta">{event.venue} · {tr('容量')} {event.capacity}</div>
-      <div className="event-summary">{event.summary}</div>
+      <div className="event-title">{eventText(event).title}</div>
+      <div className="event-meta">{eventText(event).venue} · {tr('容量')} {event.capacity}</div>
+      <div className="event-summary">{eventText(event).summary}</div>
       {event.recap ? (
         <div className="event-recap-row">
           <span className="tag tag-gray">{event.recap.photoCount} {tr(tr('张照片'))}</span>
@@ -40,6 +49,7 @@ function EventCard({ event, onOpen }: { event: EventItem; onOpen: () => void }) 
 }
 
 export default function Events({ go }: { go: (id: string) => void }) {
+  const { lang } = useI18n()
   const { events, participants, feedback, sponsors: allSponsors, settings } = useApp()
   const confirmedSponsors = allSponsors.filter(
     (item) => item.status === 'confirmed' || item.status === 'paid',
@@ -79,6 +89,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
   const [proposeForm, setProposeForm] = useState({
     title: '', date: '', venue: '', capacity: 20, kind: tr('行业沙龙'), summary: '', hostName: '', hostContact: '',
   })
+
 
   const upcoming = useMemo(() => events.filter((e) => e.status === 'upcoming'), [events])
   const past = useMemo(() => events.filter((e) => e.status === 'past'), [events])
@@ -163,7 +174,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
             <div className="btn-row">
               {isManager ? (
                 <button className="btn btn-ghost btn-sm" data-testid="import-open" onClick={() => setImportOpen(true)}>
-                  智能导入活动
+                  {tr('智能导入活动')}
                 </button>
               ) : null}
               {canPropose ? (
@@ -190,9 +201,9 @@ export default function Events({ go }: { go: (id: string) => void }) {
                     <span className="event-status is-proposed">{tr("待审核")}</span>
                     <span className="event-date">{event.date}</span>
                   </div>
-                  <div className="event-title">{event.title}</div>
-                  <div className="event-meta">{event.venue} · {tr("发起人")} {event.hostName} · {tr(event.kind)}</div>
-                  <div className="event-summary">{event.summary}</div>
+                  <div className="event-title">{eventText(event).title}</div>
+                  <div className="event-meta">{eventText(event).venue} · {tr("发起人")} {event.hostName} · {tr(event.kind)}</div>
+                  <div className="event-summary">{eventText(event).summary}</div>
                   {isManager ? (
                     <div className="btn-row" style={{ marginTop: 6 }}>
                       <button className="btn btn-sm btn-primary" onClick={() => approveEvent(event.id)}>通过</button>
@@ -217,16 +228,20 @@ export default function Events({ go }: { go: (id: string) => void }) {
       </Card>
 
       {/* 活动详情 */}
-      <Modal open={detail !== null} onClose={() => setDetail(null)} title={detail?.title ?? ''}>
+      <Modal
+        open={detail !== null}
+        onClose={() => setDetail(null)}
+        title={detail ? eventText(detail).title : ''}
+      >
         {detail ? (
           <div className="stack">
             <div className="event-detail-meta">
-              {detail.date} · {detail.venue} · 容量 {detail.capacity} 人
+              {detail.date} · {eventText(detail).venue} · {tr('容量')} {detail.capacity}
               <span className={'tag ' + (detail.status === 'upcoming' ? 'tag-blue' : 'tag-gray')} style={{ marginLeft: 8 }}>
-                {detail.status === 'upcoming' ? tr(tr('即将到来')) : tr(tr('已结束'))}
+                {detail.status === 'upcoming' ? tr('即将到来') : tr('已结束')}
               </span>
             </div>
-            <p className="muted small">{detail.summary}</p>
+            <p className="muted small">{eventText(detail).summary}</p>
 
             {detail.recap ? (
               <div className="recap-box">
@@ -309,7 +324,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
       />
 
       {/* 智能导入 */}
-      <Modal open={importOpen} onClose={() => { setImportOpen(false); setParsed(null); setImportError('') }} title="智能导入活动">
+      <Modal open={importOpen} onClose={() => { setImportOpen(false); setParsed(null); setImportError('') }} title={tr("智能导入活动")}>
         {created ? (
           <div className="stack center">
             <div className="success-mark">✓</div>
