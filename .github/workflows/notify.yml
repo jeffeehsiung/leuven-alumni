@@ -1,0 +1,21 @@
+name: 校友会提醒推送
+
+on:
+  schedule:
+    # 每天北京时间 10:00（UTC 02:00）
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 发送企业微信群消息
+        env:
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: node scripts/wecom.mjs
