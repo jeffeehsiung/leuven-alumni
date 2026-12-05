@@ -389,6 +389,23 @@ export async function handleRequest(req, res) {
   }
 
   try {
+    if (url.pathname === '/api/events' && req.method === 'GET') {
+      // 头部活动切换器要看到「所有活动」，不能只看当前快照里的 events 数组
+      const rows = await pool.query(
+        'select slug, name, starts_at, venue, capacity from events order by starts_at asc',
+      )
+      json(res, 200, {
+        events: rows.rows.map((row) => ({
+          slug: row.slug,
+          name: row.name,
+          date: new Date(row.starts_at).toISOString().slice(0, 10),
+          venue: row.venue,
+          capacity: row.capacity,
+        })),
+      })
+      return
+    }
+
     if (url.pathname === '/api/health') {
       const { rows } = await pool.query('select 1 as ok')
       json(res, 200, { ok: rows[0].ok === 1 })
