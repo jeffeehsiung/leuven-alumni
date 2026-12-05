@@ -209,7 +209,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
 
         <div className="event-section-title">{tr("往届回顾")}</div>
         <div className="event-grid">
-          {past.length === 0 ? <Empty text="还没有往届活动。" /> : null}
+          {past.length === 0 ? <Empty text={tr("还没有往届活动。")} /> : null}
           {past.map((event) => (
             <EventCard key={event.id} event={event} onOpen={() => setDetail(event)} />
           ))}
