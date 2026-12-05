@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { addParticipant, useApp } from '../store'
-import { DIETARY_HINTS, INDUSTRIES, NEED_TYPES, PROGRAM_HINTS } from '../taxonomy'
+import { CONTRIB_FORMS, CONTRIB_TYPES, DIETARY_HINTS, INDUSTRIES, NEED_TYPES, PROGRAM_HINTS } from '../taxonomy'
 import type { NeedType, Participant } from '../types'
 import { Card, Field, SectionHead } from '../ui'
 
@@ -14,6 +14,9 @@ interface FormState {
   keywords: string
   needTypes: NeedType[]
   needText: string
+  contribTypes: string[]
+  contribForm: string
+  contribNote: string
   contact: string
   kids: number
   dietary: string
@@ -32,6 +35,9 @@ const EMPTY: FormState = {
   keywords: '',
   needTypes: [],
   needText: '',
+  contribTypes: [],
+  contribForm: '',
+  contribNote: '',
   contact: '',
   kids: 0,
   dietary: '无特殊要求',
@@ -54,6 +60,14 @@ export default function Register({ go }: { go: (id: string) => void }) {
       needTypes: f.needTypes.includes(t) ? f.needTypes.filter((x) => x !== t) : [...f.needTypes, t],
     }))
 
+  const toggleContrib = (t: string) =>
+    setForm((f) => ({
+      ...f,
+      contribTypes: f.contribTypes.includes(t)
+        ? f.contribTypes.filter((x) => x !== t)
+        : [...f.contribTypes, t],
+    }))
+
   const submit = () => {
     if (!form.name.trim()) return setError('请填写姓名')
     if (!form.cohort.trim()) return setError('请填写届别，例如 2015')
@@ -72,6 +86,11 @@ export default function Register({ go }: { go: (id: string) => void }) {
       contact: form.contact,
       kids: Number(form.kids) || 0,
       dietary: form.dietary,
+      contrib: {
+        types: form.contribTypes,
+        form: form.contribForm,
+        note: form.contribNote,
+      },
       consent: {
         publishIndustry: form.publishIndustry,
         publishCompany: form.publishCompany,
@@ -105,6 +124,11 @@ export default function Register({ go }: { go: (id: string) => void }) {
                 </span>
               ))}
             </div>
+            {done.contrib.types.length > 0 ? (
+              <div className="tag-row">
+                <span className="tag tag-green">愿贡献：{done.contrib.types.join('、')}</span>
+              </div>
+            ) : null}
           </div>
           <div className="btn-row center-row">
             <button className="btn btn-primary" onClick={() => setDone(null)}>
@@ -200,6 +224,46 @@ export default function Register({ go }: { go: (id: string) => void }) {
             placeholder="我在找……"
           />
         </Field>
+
+        <div className="contrib-box">
+          <div className="contrib-title">
+            如果我促成了一次商务合作，我愿意贡献什么
+            <span className="muted">（选填，但填了会被优先推荐）</span>
+          </div>
+          <div className="chip-row">
+            {CONTRIB_TYPES.map((t) => (
+              <button
+                key={t}
+                type="button"
+                className={'chip' + (form.contribTypes.includes(t) ? ' chip-on-green' : '')}
+                onClick={() => toggleContrib(t)}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+
+          <div className="form-grid" style={{ marginTop: 14 }}>
+            <Field label="贡献形式" hint="提前把边界说清楚，避免事后尴尬">
+              <select className="input" value={form.contribForm} onChange={(e) => set('contribForm', e.target.value)}>
+                <option value="">暂不确定</option>
+                {CONTRIB_FORMS.map((f) => (
+                  <option key={f} value={f}>
+                    {f}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="补充说明" hint="例：可以帮忙对接验证线，前提是技术指标对得上">
+              <input
+                className="input"
+                value={form.contribNote}
+                onChange={(e) => set('contribNote', e.target.value)}
+                placeholder="具体能提供什么，有什么前提"
+              />
+            </Field>
+          </div>
+        </div>
 
         <div className="form-grid">
           <Field label="微信号 / 邮箱" hint="仅在本人授权后才会展示">

@@ -3,7 +3,7 @@ import { useApp } from '../store'
 import { Card, Progress, SectionHead, Stat } from '../ui'
 
 export default function Dashboard({ go }: { go: (id: string) => void }) {
-  const { participants, needs, settings, demo } = useApp()
+  const { participants, needs, suggestions, settings, demo } = useApp()
 
   const checked = participants.filter((p) => p.checkedInAt).length
   const kids = participants.reduce((acc, p) => acc + p.kids, 0)
@@ -18,6 +18,8 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
 
   const tagged = participants.filter((p) => p.industry && p.keywords.length > 0).length
   const withContact = participants.filter((p) => p.consent.publishContact && p.contact).length
+  const contributing = participants.filter((p) => (p.contrib?.types?.length ?? 0) > 0).length
+  const pendingSuggestions = suggestions.filter((s) => !s.reply).length
 
   const health = [
     {
@@ -35,6 +37,22 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
       hint: '哪怕只有 5 条，现场就有一个自然的搭话理由。',
       action: '去看看',
       tab: 'needs',
+    },
+    {
+      ok: contributing > 0,
+      title: '贡献意愿有人填',
+      detail: `${contributing} 人写明了「促成合作愿意贡献什么」`,
+      hint: '有这一栏，谈合作就不用从「你能给我什么」开始，从「我能给什么」开始。',
+      action: '看名帖墙',
+      tab: 'wall',
+    },
+    {
+      ok: pendingSuggestions === 0 && suggestions.length > 0,
+      title: '建议都有回复',
+      detail: `${suggestions.length} 条建议，${pendingSuggestions} 条待回复`,
+      hint: '回复比采纳更重要 —— 不回复的建议，明年就变成不来的人。',
+      action: '去建议区',
+      tab: 'feedback',
     },
     {
       ok: kids > 0,
@@ -89,13 +107,19 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
         </div>
       ) : null}
 
-      <div className="grid grid-3">
+      <div className="grid grid-4">
         <Stat label="报名人数" value={participants.length} hint="含家属登记" />
         <Stat label="行业覆盖" value={industries.length} hint="换桌分组的多样性基数" />
         <Stat label="需求条目" value={needs.length} hint="现场对接的抓手" />
+        <Stat label="愿贡献资源" value={contributing} hint="促成合作时愿意给什么" />
         <Stat label="公开联系方式" value={withContact} hint="仅在本人授权后展示" />
         <Stat label="随行儿童" value={kids} hint="决定儿童区人手" />
-        <Stat label="签到率" value={participants.length ? Math.round((checked / participants.length) * 100) + '%' : '—'} hint="现场实时" />
+        <Stat label="建议反馈" value={suggestions.length} hint={pendingSuggestions + ' 条待回复'} />
+        <Stat
+          label="签到率"
+          value={participants.length ? Math.round((checked / participants.length) * 100) + '%' : '—'}
+          hint="现场实时"
+        />
       </div>
 
       <div className="grid grid-2">
@@ -119,7 +143,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
         </Card>
 
         <Card className="pad">
-          <SectionHead title="筹备健康度" desc="这四项是「参与感」的先行指标" />
+          <SectionHead title="筹备健康度" desc="这六项是「参与感」的先行指标" />
           <div className="list">
             {health.map((h) => (
               <div className="list-row" key={h.title}>

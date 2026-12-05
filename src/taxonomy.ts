@@ -60,3 +60,44 @@ export const DIETARY_HINTS: string[] = [
   '不吃牛肉',
   '过敏（请注明）',
 ]
+
+/** 促成合作时愿意贡献什么 —— 让「交换」变得具体 */
+export const CONTRIB_TYPES: string[] = [
+  '行业资源引荐',
+  '客户 / 渠道对接',
+  '技术咨询',
+  '投融资资源',
+  '招聘岗位',
+  '场地 / 活动支持',
+  '媒体曝光',
+  '导师 / 经验分享',
+  '资金赞助',
+]
+
+/** 贡献的形式 —— 把「可以谈」提前说清楚，避免事后尴尬 */
+export const CONTRIB_FORMS: string[] = [
+  '无偿帮忙',
+  '介绍费 / 佣金',
+  '按项目付费',
+  '股权 / 合作分成',
+  '视情况再谈',
+]
+
+export const SUGGEST_CATS: string[] = [
+  '现场形式',
+  '社交链接',
+  '餐饮',
+  '亲子',
+  '组织与志愿者',
+  '宣传与报名',
+  '其他',
+]
+
+export const SUGGEST_STATUS = ['待处理', '计划中', '已采纳', '暂不采纳'] as const
+
+export const STATUS_COLOR: Record<string, string> = {
+  待处理: 'amber',
+  计划中: 'blue',
+  已采纳: 'green',
+  暂不采纳: 'gray',
+}

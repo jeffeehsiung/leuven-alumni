@@ -466,3 +466,52 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
   .bar-row { grid-template-columns: 96px 1fr 24px; }
   .list-row { flex-wrap: wrap; }
 }
+
+/* ---------- 贡献意愿 ---------- */
+.contrib-box {
+  border: 1px solid #d9e7dd;
+  background: #f6fbf8;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 4px 0 16px;
+}
+.contrib-title { font-size: 13px; font-weight: 650; color: #17694a; margin-bottom: 10px; }
+.contrib-title .muted { font-weight: 400; font-size: 12px; }
+.chip-on-green { background: #17694a; border-color: #17694a; color: #fff; }
+.contrib-line { font-size: 12px; color: #17694a; background: #f0f8f3; border-radius: 8px; padding: 4px 9px; margin-top: 8px; }
+
+/* ---------- 建议区 ---------- */
+.suggest-row { align-items: flex-start; }
+.vote-btn {
+  flex: none;
+  width: 72px;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.15s, background 0.15s;
+}
+.vote-btn:hover:not(:disabled) { border-color: var(--brand); background: #f6f8ff; }
+.vote-btn.on { background: var(--brand); border-color: var(--brand); color: #fff; cursor: default; }
+.vote-num { font-size: 20px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.vote-label { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.vote-btn.on .vote-label { color: rgba(255, 255, 255, 0.85); }
+.reply-box {
+  margin-top: 10px;
+  background: #f7f9fc;
+  border-left: 3px solid var(--brand);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.reply-box b { color: var(--brand); font-weight: 600; margin-right: 4px; }
+.reply-editor { margin-top: 10px; }
+.input-sm { width: auto; font-size: 12.5px; padding: 5px 10px; }
+.filter-bar-2 { grid-template-columns: 1fr 1fr; max-width: 460px; }

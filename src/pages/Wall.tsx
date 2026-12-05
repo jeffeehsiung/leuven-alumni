@@ -124,6 +124,9 @@ export default function Wall() {
                     ))}
                   </div>
                 ) : null}
+                {(p.contrib?.types?.length ?? 0) > 0 ? (
+                  <div className="contrib-line">愿贡献：{p.contrib.types.slice(0, 2).join('、')}</div>
+                ) : null}
               </button>
             ))}
           </div>
@@ -162,6 +165,21 @@ export default function Wall() {
               <span>需求</span>
               <b>{active.needText || '未填写'}</b>
             </div>
+            <div className="kv">
+              <span>愿贡献</span>
+              <b>
+                {active.contrib?.types?.length
+                  ? active.contrib.types.join(' / ') +
+                    (active.contrib.form ? ' · ' + active.contrib.form : '')
+                  : '未填写'}
+              </b>
+            </div>
+            {active.contrib?.note ? (
+              <div className="kv">
+                <span>贡献说明</span>
+                <b>{active.contrib.note}</b>
+              </div>
+            ) : null}
             <div className="kv">
               <span>联系方式</span>
               <b>{active.consent.publishContact ? active.contact || '—' : '未授权公开'}</b>

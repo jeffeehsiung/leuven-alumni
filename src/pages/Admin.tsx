@@ -1,16 +1,19 @@
 import { useRef, useState } from 'react'
 import { clearDemo, deleteParticipant, importState, resetToDemo, updateSettings, useApp } from '../store'
-import { download, participantsToCSV, todayStamp } from '../csv'
+import { download, participantsToCSV, suggestionsToCSV, todayStamp } from '../csv'
 import { Card, Field, SectionHead } from '../ui'
 
 export default function Admin() {
   const state = useApp()
-  const { settings, participants, needs } = state
+  const { settings, participants, needs, suggestions } = state
   const fileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
 
   const exportCSV = () => {
     download('leuven-alumni-' + todayStamp() + '.csv', participantsToCSV(participants), 'text/csv')
+  }
+  const exportSuggestions = () => {
+    download('leuven-suggestions-' + todayStamp() + '.csv', suggestionsToCSV(suggestions), 'text/csv')
   }
   const exportJSON = () => {
     download('leuven-alumni-' + todayStamp() + '.json', JSON.stringify(state, null, 2), 'application/json')
@@ -42,10 +45,13 @@ export default function Admin() {
       </Card>
 
       <Card className="pad">
-        <SectionHead title="数据" desc={`${participants.length} 位校友 · ${needs.length} 条需求 · 全部只存在这台电脑上`} />
+        <SectionHead title="数据" desc={`${participants.length} 位校友 · ${needs.length} 条需求 · ${suggestions.length} 条建议 · 全部只存在这台电脑上`} />
         <div className="btn-row">
           <button className="btn btn-primary" onClick={exportCSV}>
             导出 CSV（Excel 可直接打开）
+          </button>
+          <button className="btn btn-ghost" onClick={exportSuggestions}>
+            导出建议 CSV
           </button>
           <button className="btn btn-ghost" onClick={exportJSON}>
             导出 JSON 备份
