@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import type { AppSnapshot, Participant } from '../domain/models'
+import type { Repository } from '../data/repository'
 import { DEFAULT_EVENT } from '../domain/config'
 import type { RegisterInput } from '../domain/models'
 import { MemoryRepository } from '../data/memoryRepository'
@@ -418,7 +420,7 @@ describe('远端模式下报名', () => {
           consent: { publishIndustry: true, publishCompany: true, publishContact: false },
           contrib: { types: [], form: '', note: '' }, kids: 0, dietary: '',
           registeredAt: new Date().toISOString(), checkedInAt: null, status: 'pending',
-        } as Participant
+        } as unknown as Participant
       },
     } as unknown as Repository
 
