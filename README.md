@@ -16,7 +16,7 @@
 npm install
 npm run dev      # 本地开发，默认 http://localhost:5273
 npm run build    # 生产构建（含 tsc --noEmit），产物在 dist/
-npm test         # 39 个单元测试（vitest，无需浏览器）
+npm test         # 47 个单元测试（vitest，无需浏览器）
 npm run preview  # 预览构建结果，http://localhost:4173
 ```
 

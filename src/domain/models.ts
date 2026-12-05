@@ -145,6 +145,7 @@ export interface SponsorInquiry {
   readonly company: string
   readonly contact: string
   readonly tier: string
+  readonly amount: number
   readonly message: string
   readonly createdAt: string
 }

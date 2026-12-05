@@ -77,7 +77,10 @@ p { margin: 0; }
 @keyframes drift2 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-70px, 50px, 0); } }
 
 .app-shell { min-height: 100dvh; display: flex; flex-direction: column; }
-.topbar, .tabs, .main, .footer { position: relative; z-index: 1; }
+.topbar, .tabs, .footer { position: relative; z-index: 1; }
+/* .main 不设 z-index：否则会形成层叠上下文，把弹层的 z-index 困在里面，
+   导致导航胶囊压在弹窗之上 */
+.main { position: relative; }
 
 /* ---------------- 悬浮胶囊导航 ---------------- */
 .topbar {
@@ -928,3 +931,27 @@ select.input {
 }
 .is-proposed { background: rgba(164, 106, 18, 0.12); color: #8a5210; }
 .event-card-proposed { background: linear-gradient(160deg, #fffdf7 0%, #fbf6e9 100%); }
+
+/* ---------------- 赞助金额档位 ---------------- */
+.sponsor-amounts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.sponsor-amount {
+  font: inherit; font-size: 13.5px; font-weight: 600;
+  padding: 10px 0; border-radius: 12px; border: 0; cursor: pointer;
+  background: #fff; color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  transition: background 300ms var(--ease), box-shadow 300ms var(--ease), transform 300ms var(--ease);
+  font-variant-numeric: tabular-nums;
+}
+.sponsor-amount:hover { box-shadow: inset 0 0 0 1px rgba(16,16,20,.28); }
+.sponsor-amount:active { transform: scale(0.97); }
+.sponsor-amount.is-active { background: var(--ink); color: #f7f5f0; box-shadow: inset 0 0 0 1px var(--ink); }
+.sponsor-custom { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.sponsor-custom .input { max-width: 180px; }
+.band-card { background: rgba(28,59,122,.05); border-radius: 18px; padding: 14px 16px; }
+.band-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.band-name { font-weight: 700; font-size: 15px; color: var(--brand); }
+.band-amount { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+
+@media (max-width: 620px) {
+  .sponsor-amounts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

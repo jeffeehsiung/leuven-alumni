@@ -3,7 +3,7 @@ import {
   addFeedback, addNotification, addSponsor, approveEvent,
   proposeEvent, removeEvent, useApp,
 } from '../app/store'
-import { DEAL_OPTIONS, EVENT_KINDS, ROLE_LABEL, SCORE_LABELS, SPONSOR_TIERS } from '../domain/config'
+import { DEAL_OPTIONS, EVENT_KINDS, ROLE_LABEL, SCORE_LABELS, SPONSOR_AMOUNTS, sponsorBand } from '../domain/config'
 import type { EventItem } from '../domain/models'
 import { useRole } from '../app/roles'
 import { Card, Empty, Field, Modal, SectionHead, Tag } from '../ui'
@@ -41,7 +41,9 @@ export default function Events({ go }: { go: (id: string) => void }) {
   const [reviewFor, setReviewFor] = useState<EventItem | null>(null)
   const [sponsorOpen, setSponsorOpen] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [sponsorForm, setSponsorForm] = useState({ company: '', contact: '', tier: 'partner', message: '' })
+  const [sponsorAmount, setSponsorAmount] = useState<number>(500)
+  const [customAmount, setCustomAmount] = useState('')
+  const [sponsorForm, setSponsorForm] = useState({ company: '', contact: '', message: '' })
   const [sponsorDone, setSponsorDone] = useState(false)
   const [reviewForm, setReviewForm] = useState({
     attended: true,
@@ -76,14 +78,23 @@ export default function Events({ go }: { go: (id: string) => void }) {
     }
   }
 
+  const effectiveAmount = customAmount ? Number(customAmount) || 0 : sponsorAmount
+  const band = sponsorBand(effectiveAmount)
+
   const submitSponsor = () => {
     if (!sponsorForm.company.trim()) return
-    const tier = SPONSOR_TIERS.find((t) => t.id === sponsorForm.tier)
-    addSponsor({ ...sponsorForm, tier: tier?.name ?? sponsorForm.tier })
+    if (effectiveAmount <= 0) return
+    addSponsor({
+      company: sponsorForm.company.trim(),
+      contact: sponsorForm.contact.trim(),
+      message: sponsorForm.message.trim(),
+      amount: effectiveAmount,
+      tier: band.name,
+    })
     addNotification({
       channel: '赞助意向',
-      title: '新的赞助意向：' + sponsorForm.company,
-      body: `档位：${tier?.name ?? sponsorForm.tier}｜联系人：${sponsorForm.contact}｜留言：${sponsorForm.message}`,
+      title: `新的赞助意向：${sponsorForm.company}（${band.name}）`,
+      body: `金额：¥${effectiveAmount.toLocaleString('zh-CN')}｜联系人：${sponsorForm.contact || '—'}｜权益：${band.perks.join('、')}`,
       ok: true,
     })
     setSponsorDone(true)
@@ -302,21 +313,46 @@ export default function Events({ go }: { go: (id: string) => void }) {
           </div>
         ) : (
           <div className="stack">
-            <div className="tier-list">
-              {SPONSOR_TIERS.map((tier) => (
-                <button
-                  key={tier.id}
-                  className={'tier-card' + (sponsorForm.tier === tier.id ? ' is-active' : '')}
-                  onClick={() => setSponsorForm({ ...sponsorForm, tier: tier.id })}
-                >
-                  <span className="tier-name">{tier.name}</span>
-                  <span className="tier-price">{tier.price}</span>
-                  <span className="tier-perks">{tier.perks}</span>
-                </button>
-              ))}
+            <Field label="想支持多少" hint="50 元也是一份心意，名字照样上墙">
+              <div className="sponsor-amounts">
+                {SPONSOR_AMOUNTS.map((amount) => (
+                  <button
+                    key={amount}
+                    className={
+                      'sponsor-amount' +
+                      (!customAmount && sponsorAmount === amount ? ' is-active' : '')
+                    }
+                    onClick={() => { setSponsorAmount(amount); setCustomAmount('') }}
+                  >
+                    ¥{amount >= 10000 ? amount / 1000 + 'k' : amount.toLocaleString('zh-CN')}
+                  </button>
+                ))}
+              </div>
+              <div className="sponsor-custom">
+                <input
+                  className="input"
+                  inputMode="numeric"
+                  placeholder="或输入任意金额"
+                  value={customAmount}
+                  onChange={(e) => setCustomAmount(e.target.value.replace(/[^0-9]/g, ''))}
+                />
+                <span className="muted small">回车不用按，直接填下面的信息</span>
+              </div>
+            </Field>
+
+            <div className="band-card">
+              <div className="band-head">
+                <span className="band-name">{band.name}</span>
+                <span className="band-amount">¥{effectiveAmount.toLocaleString('zh-CN')}</span>
+              </div>
+              <div className="tag-row">
+                {band.perks.map((perk) => (
+                  <span className="tag tag-blue" key={perk}>{perk}</span>
+                ))}
+              </div>
             </div>
             <Field label="公司 / 机构" required>
-              <input className="input" value={sponsorForm.company} onChange={(e) => setSponsorForm({ ...sponsorForm, company: e.target.value })} />
+              <input className="input" data-testid="sponsor-company" value={sponsorForm.company} onChange={(e) => setSponsorForm({ ...sponsorForm, company: e.target.value })} />
             </Field>
             <Field label="联系人（微信 / 邮箱）">
               <input className="input" value={sponsorForm.contact} onChange={(e) => setSponsorForm({ ...sponsorForm, contact: e.target.value })} />

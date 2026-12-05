@@ -74,3 +74,29 @@ describe('personaLabel', () => {
     expect(personaLabel(find('陈思远'))).toBe('大型企业')
   })
 })
+
+
+describe('sponsorBand', () => {
+  it('金额落在对应档位', async () => {
+    const { sponsorBand } = await import('./config')
+    expect(sponsorBand(50).name).toBe('同行者')
+    expect(sponsorBand(300).name).toBe('支持者')
+    expect(sponsorBand(1000).name).toBe('伙伴')
+    expect(sponsorBand(5000).name).toBe('联合')
+    expect(sponsorBand(15000).name).toBe('首席')
+    expect(sponsorBand(30000).name).toBe('冠名')
+  })
+
+  it('边界值不会跳档', async () => {
+    const { sponsorBand } = await import('./config')
+    expect(sponsorBand(299).name).toBe('同行者')
+    expect(sponsorBand(300).name).toBe('支持者')
+    expect(sponsorBand(4999).name).toBe('伙伴')
+    expect(sponsorBand(5000).name).toBe('联合')
+  })
+
+  it('超过最高档仍然给冠名', async () => {
+    const { sponsorBand } = await import('./config')
+    expect(sponsorBand(100000).name).toBe('冠名')
+  })
+})

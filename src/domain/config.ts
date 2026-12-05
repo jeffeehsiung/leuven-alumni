@@ -375,13 +375,42 @@ export const STATUS_LABEL: Record<ParticipantStatus, string> = {
   waitlisted: '候补',
 }
 
-/* ---------------- 赞助档位 ---------------- */
+/* ---------------- 赞助：N 档金额 + 自动权益 ---------------- */
 
-export const SPONSOR_TIERS = [
-  { id: 'friend', name: '同行者', price: '¥5,000', perks: 'Logo 上墙 · 公众号致谢' },
-  { id: 'partner', name: '伙伴', price: '¥15,000', perks: '展位 · 3 分钟分享 · 伴手礼入袋' },
-  { id: 'lead', name: '首席', price: '¥30,000', perks: '主视觉 · 圆桌席位 · 会后对接 15 人' },
+/**
+ * 为什么给 20 个金额而不是 3 个套餐：
+ * 3 档会让人二选一——要么掏 1.5 万，要么不掏。50 元起、间隔渐密的金额梯度，
+ * 让「想支持一下」的人也能体面地参与，而不是被 5000 挡在门外。
+ */
+export const SPONSOR_AMOUNTS = [
+  50, 100, 150, 200, 300, 500, 700, 1000, 3000, 5000,
+  7000, 10000, 13000, 15000, 17000, 20000, 23000, 25000, 27000, 30000,
 ] as const
+
+export interface SponsorBand {
+  readonly min: number
+  readonly name: string
+  readonly perks: readonly string[]
+}
+
+/** 权益按金额区间自动映射，金额档位可以随意增删而不必重写文案 */
+export const SPONSOR_BANDS: readonly SponsorBand[] = [
+  { min: 1, name: '同行者', perks: ['名字上墙', '活动后公开致谢'] },
+  { min: 300, name: '支持者', perks: ['名字上墙', '公众号推文致谢'] },
+  { min: 1000, name: '伙伴', perks: ['名字上墙', '公众号致谢', '伴手礼入袋'] },
+  { min: 5000, name: '联合', perks: ['Logo 上墙', '伴手礼入袋', '现场展位', '3 分钟闪电分享'] },
+  { min: 15000, name: '首席', perks: ['主视觉 Logo', '现场展位', '圆桌嘉宾席位', '会后对接 15 人'] },
+  { min: 30000, name: '冠名', perks: ['主视觉冠名', '圆桌嘉宾席位', '全年活动联合署名', '会后对接不限'] },
+]
+
+/** 时间 O(B)，B = 档位数（≤6） */
+export function sponsorBand(amount: number): SponsorBand {
+  let matched = SPONSOR_BANDS[0]
+  for (const band of SPONSOR_BANDS) {
+    if (amount >= band.min) matched = band
+  }
+  return matched
+}
 
 /* ---------------- 问卷分值 ---------------- */
 

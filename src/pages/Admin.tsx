@@ -351,17 +351,26 @@ export default function Admin() {
 
       {role === 'president' || role === 'admin' || role === 'finance' ? (
         <Card className="pad">
-          <SectionHead title="赞助意向" desc="财务视角：档位、金额与跟进状态。" action={<span className="muted">{sponsors.length} 条</span>} />
+          <SectionHead
+            title="赞助意向"
+            desc="财务视角：档位、金额与跟进状态。"
+            action={
+              <span className="muted">
+                {sponsors.length} 条 · 合计 ¥{sponsors.reduce((sum, item) => sum + (item.amount ?? 0), 0).toLocaleString('zh-CN')}
+              </span>
+            }
+          />
           {sponsors.length === 0 ? (
             <div className="empty">还没有赞助意向。活动页右上角有「我要赞助」入口。</div>
           ) : (
             <div className="table-wrap">
               <table className="table">
-                <thead><tr><th>公司</th><th>档位</th><th>联系人</th><th>留言</th></tr></thead>
+                <thead><tr><th>公司</th><th>金额</th><th>档位</th><th>联系人</th><th>留言</th></tr></thead>
                 <tbody>
                   {sponsors.map((item) => (
                     <tr key={item.id}>
                       <td>{item.company}</td>
+                      <td className="ledger-in">¥{(item.amount ?? 0).toLocaleString('zh-CN')}</td>
                       <td>{item.tier}</td>
                       <td className="mono">{item.contact || '—'}</td>
                       <td>{item.message || '—'}</td>
