@@ -373,11 +373,11 @@ export default function Register({ go }: { go: (id: string) => void }) {
         {restored ? <div className="notice">{tr("已恢复上次未提交的草稿，继续填即可。")}</div> : null}
 
         <div className={'capacity-bar' + (capacity.full ? ' is-full' : '')}>
-          <span>{capacity.full ? '名额已满' : '报名开放中'}</span>
+          <span>{capacity.full ? t('名额已满') : t('报名开放中')}</span>
           <span>
             {capacity.full
-              ? '现在提交会进入候补名单'
-              : '名额有限，报满即止'}
+              ? t('现在提交会进入候补名单')
+              : t('名额有限，报满即止')}
           </span>
         </div>
 
@@ -464,7 +464,7 @@ export default function Register({ go }: { go: (id: string) => void }) {
         </div>
 
         {INTEREST_DIMENSIONS.map((dimension) => (
-          <Field key={dimension.key} label={dimension.label} hint={t('可多选，会直接进入名片与匹配')}>
+          <Field key={dimension.key} label={t(dimension.label)} hint={t('可多选，会直接进入名片与匹配')}>
             <div className="chip-row">
               {dimension.tags.map((tag) => (
                 <button
