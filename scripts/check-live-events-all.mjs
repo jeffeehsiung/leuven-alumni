@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core'
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const browser = await puppeteer.launch({ executablePath: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser', headless: 'new', args: ['--no-sandbox'] })
+const page = await browser.newPage()
+await page.setViewport({ width: 1280, height: 1200, deviceScaleFactor: 2 })
+await page.goto('https://jeffeehsiung.github.io/leuven-alumni/?lang=en&event=belgian-christmas', { waitUntil: 'networkidle0' })
+await wait(2800)
+await page.evaluate(() => { [...document.querySelectorAll('button.tab')].find(x=>x.textContent.includes('Events'))?.click() })
+await wait(1200)
+const cards = await page.evaluate(() => [...document.querySelectorAll('.event-title')].map(n => n.textContent.trim()))
+console.log('belgian-christmas 下看到的活动:', JSON.stringify(cards))
+await page.screenshot({ path: 'screenshots/v62-events-all.png', fullPage: true })
+await browser.close()
