@@ -1,3 +1,5 @@
+![ERD](erd.png)
+
 # 数据库设计（PostgreSQL）
 
 ## 为什么是现在这份 schema
@@ -10,6 +12,9 @@
 3. **能不能支持多届历史**（明年复盘要用）
 
 ## 关系图
+
+上图由 `db/erd.html` 渲染生成（`node scripts/erd-shot.mjs`），改 schema 时同步改它，不要手画。
+
 
 ```
 events 1───N participants

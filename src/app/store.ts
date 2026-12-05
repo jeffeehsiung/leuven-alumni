@@ -2,17 +2,17 @@
  * 应用状态容器（单例 Store + Observer 模式）。
  *
  * 结构：
- *   Snapshot（不可变） ──commit──> Repository（持久化）
- *        │
- *        └──notify──> React（useSyncExternalStore）
+ *   Repository（异步端口） ──load──> Snapshot（不可变）
+ *        ▲                              │
+ *        └────── save（fire & forget）───┘
  *
  * 为什么不用 Context + useReducer：
  * 1. 快照可以整体序列化，天然支持导出/导入/回放；
- * 2. 订阅粒度是"整棵状态"，但状态本身很小，比拆分 selector 更简单可靠；
+ * 2. 订阅粒度是"整棵状态"，状态本身很小，比拆分 selector 更简单可靠；
  * 3. 测试时注入 MemoryRepository 即可，不需要渲染任何组件。
  */
 import { useSyncExternalStore } from 'react'
-import { validateRegistration, type ValidationIssue } from '../domain/validation'
+import { DEFAULT_EVENT } from '../domain/config'
 import {
   formatRegistrationCode,
   isoNow,
@@ -32,26 +32,37 @@ import type {
   Suggestion,
 } from '../domain/models'
 import { fail, ok, type Result } from '../domain/result'
+import { validateRegistration, type ValidationIssue } from '../domain/validation'
+import { createRepository } from '../data/createRepository'
 import { migrateSnapshot } from '../data/migrate'
-import { LocalStorageRepository } from '../data/localRepository'
 import type { Repository } from '../data/repository'
-import { createSeedSnapshot } from '../data/seed'
+import { createEmptySnapshot, createSeedSnapshot } from '../data/seed'
 
 type Listener = () => void
 
+/** idle = 已同步；saving = 正在写；error = 写失败（数据仍在内存里） */
+export type SyncState = 'idle' | 'saving' | 'error'
+
 export class AppStore {
   private snapshot: AppSnapshot
+  private ready = false
+  private sync: SyncState = 'idle'
+  private initialized = false
   private readonly listeners = new Set<Listener>()
 
   constructor(
-    private readonly repository: Repository = new LocalStorageRepository(),
+    private readonly repository: Repository = createRepository(),
     private readonly clock: () => Date = () => new Date(),
   ) {
-    this.snapshot = this.repository.load() ?? createSeedSnapshot(this.clock())
+    this.snapshot = createEmptySnapshot({ ...DEFAULT_EVENT })
   }
 
   /** 必须保持引用稳定：useSyncExternalStore 用它判断是否重渲染 */
   readonly getSnapshot = (): AppSnapshot => this.snapshot
+
+  readonly getReady = (): boolean => this.ready
+
+  readonly getSyncState = (): SyncState => this.sync
 
   readonly subscribe = (listener: Listener): (() => void) => {
     this.listeners.add(listener)
@@ -60,10 +71,43 @@ export class AppStore {
     }
   }
 
+  private notify(): void {
+    for (const listener of this.listeners) listener()
+  }
+
+  /** 幂等：React StrictMode 会调用两次 effect */
+  async init(): Promise<void> {
+    if (this.initialized) return
+    this.initialized = true
+    try {
+      const loaded = await this.repository.load()
+      this.snapshot = loaded ?? createSeedSnapshot(this.clock())
+      this.sync = 'idle'
+    } catch (error) {
+      console.error('[store] load failed, fallback to seed:', error)
+      this.snapshot = createSeedSnapshot(this.clock())
+      this.sync = 'error'
+    }
+    this.ready = true
+    this.notify()
+  }
+
   private commit(next: AppSnapshot): void {
     this.snapshot = next
-    this.repository.save(next)
-    for (const listener of this.listeners) listener()
+    this.notify()
+    this.sync = 'saving'
+    this.notify()
+    void this.repository
+      .save(next)
+      .then(() => {
+        this.sync = 'idle'
+        this.notify()
+      })
+      .catch((error) => {
+        console.error('[store] save failed:', error)
+        this.sync = 'error'
+        this.notify()
+      })
   }
 
   /** 时间 O(N)，N = 已报名人数 */
@@ -76,7 +120,6 @@ export class AppStore {
     return max + 1
   }
 
-  /** 时间 O(1)（不含一次 commit 的 O(N) 拷贝），失败时返回结构化错误 */
   register(input: RegisterInput): Result<Participant, readonly ValidationIssue[]> {
     const validated = validateRegistration(input)
     if (!validated.ok) return fail(validated.error)
@@ -245,7 +288,6 @@ export class AppStore {
     this.commit({ ...this.snapshot, settings: { ...this.snapshot.settings, ...patch } })
   }
 
-  /** 清空所有业务数据，保留活动设置 */
   clearAll(): void {
     this.commit({
       ...this.snapshot,
@@ -281,6 +323,12 @@ export const store = new AppStore()
 
 export function useApp(): AppSnapshot {
   return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
+}
+
+export function useStoreStatus(): { ready: boolean; sync: SyncState } {
+  const ready = useSyncExternalStore(store.subscribe, store.getReady, store.getReady)
+  const sync = useSyncExternalStore(store.subscribe, store.getSyncState, store.getSyncState)
+  return { ready, sync }
 }
 
 /* ---------------- 绑定到单例的用例函数（页面直接调用） ---------------- */

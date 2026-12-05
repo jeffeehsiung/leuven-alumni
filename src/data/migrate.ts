@@ -32,6 +32,8 @@ function normalizeParticipant(raw: unknown): Participant | null {
 
   return {
     ...(raw as unknown as Participant),
+    keywords: asStringArray(raw.keywords),
+    needTypes: asStringArray(raw.needTypes) as Participant['needTypes'],
     title: typeof raw.title === 'string' ? raw.title : '',
     companyStage: typeof raw.companyStage === 'string' ? (raw.companyStage as Participant['companyStage']) : '大型企业',
     isFounder: raw.isFounder === true,
@@ -41,6 +43,9 @@ function normalizeParticipant(raw: unknown): Participant | null {
     contrib,
   }
 }
+
+const asStringArray = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
 
 export function migrateSnapshot(raw: unknown, fallback: () => AppSnapshot): AppSnapshot {
   if (!isRecord(raw)) return fallback()

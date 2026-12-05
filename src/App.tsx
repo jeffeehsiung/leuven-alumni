@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react'
-import { useApp } from './app/store'
+import { useEffect, useMemo, useState } from 'react'
+import { store, useApp, useStoreStatus } from './app/store'
 import Dashboard from './pages/Dashboard'
 import Register from './pages/Register'
 import Wall from './pages/Wall'
+import Cards from './pages/Cards'
 import Needs from './pages/Needs'
 import Feedback from './pages/Feedback'
-import Cards from './pages/Cards'
 import CheckIn from './pages/CheckIn'
 import Seating from './pages/Seating'
 import Admin from './pages/Admin'
@@ -24,14 +24,43 @@ const TABS = [
 
 function daysUntil(dateStr: string): number {
   const target = new Date(dateStr + 'T09:00:00')
-  const now = new Date()
-  return Math.ceil((target.getTime() - now.getTime()) / 86400000)
+  return Math.ceil((target.getTime() - Date.now()) / 86400000)
 }
 
 export default function App() {
   const [tab, setTab] = useState('home')
   const state = useApp()
+  const { ready, sync } = useStoreStatus()
   const days = useMemo(() => daysUntil(state.settings.eventDate), [state.settings.eventDate])
+
+  useEffect(() => {
+    void store.init()
+  }, [])
+
+  // 滚动入场：只对当前页面的直接子卡片生效，IntersectionObserver 驱动
+  useEffect(() => {
+    if (!ready) return
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>('.main .stack > *'))
+    if (nodes.length === 0) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      nodes.forEach((node) => node.classList.add('is-in'))
+      return
+    }
+    nodes.forEach((node) => node.classList.add('reveal'))
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in')
+            observer.unobserve(entry.target)
+          }
+        }
+      },
+      { threshold: 0.06, rootMargin: '0px 0px -8% 0px' },
+    )
+    nodes.forEach((node) => observer.observe(node))
+    return () => observer.disconnect()
+  }, [tab, ready])
 
   const go = (id: string) => {
     setTab(id)
@@ -40,10 +69,12 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <div className="mesh" aria-hidden="true" />
+
       <header className="topbar">
         <div className="brand">
           <div className="brand-mark">KUL</div>
-          <div>
+          <div className="brand-text">
             <div className="brand-title">{state.settings.eventName}</div>
             <div className="brand-sub">
               {state.settings.eventDate} · {state.settings.venue}
@@ -51,41 +82,59 @@ export default function App() {
             </div>
           </div>
         </div>
-        <div className="countdown">
-          <span className="countdown-num">{days >= 0 ? days : 0}</span>
-          <span className="countdown-label">天后开场</span>
+
+        <div className="topbar-right">
+          {sync === 'saving' ? <span className="sync-chip">保存中…</span> : null}
+          {sync === 'error' ? <span className="sync-chip sync-error">同步失败</span> : null}
+          <div className="countdown">
+            <span className="countdown-num">{days >= 0 ? days : 0}</span>
+            <span className="countdown-label">天后开场</span>
+          </div>
         </div>
       </header>
 
       <nav className="tabs" role="tablist">
-        {TABS.map((t) => (
+        {TABS.map((item) => (
           <button
-            key={t.id}
+            key={item.id}
             role="tab"
-            aria-selected={tab === t.id}
-            className={'tab' + (tab === t.id ? ' active' : '')}
-            onClick={() => go(t.id)}
+            aria-selected={tab === item.id}
+            className={'tab' + (tab === item.id ? ' active' : '')}
+            onClick={() => go(item.id)}
           >
-            <span className="tab-icon">{t.icon}</span>
-            {t.label}
+            <span className="tab-icon">{item.icon}</span>
+            {item.label}
           </button>
         ))}
       </nav>
 
       <main className="main">
-        {tab === 'home' && <Dashboard go={go} />}
-        {tab === 'register' && <Register go={go} />}
-        {tab === 'wall' && <Wall />}
-        {tab === 'cards' && <Cards />}
-        {tab === 'needs' && <Needs />}
-        {tab === 'feedback' && <Feedback />}
-        {tab === 'checkin' && <CheckIn />}
-        {tab === 'seating' && <Seating />}
-        {tab === 'admin' && <Admin />}
+        {!ready ? (
+          <div className="loading-shell">
+            <div className="skeleton skeleton-lg" />
+            <div className="skeleton-row">
+              <div className="skeleton" />
+              <div className="skeleton" />
+              <div className="skeleton" />
+            </div>
+          </div>
+        ) : (
+          <>
+            {tab === 'home' && <Dashboard go={go} />}
+            {tab === 'register' && <Register go={go} />}
+            {tab === 'wall' && <Wall />}
+            {tab === 'cards' && <Cards />}
+            {tab === 'needs' && <Needs />}
+            {tab === 'feedback' && <Feedback />}
+            {tab === 'checkin' && <CheckIn />}
+            {tab === 'seating' && <Seating />}
+            {tab === 'admin' && <Admin />}
+          </>
+        )}
       </main>
 
       <footer className="footer">
-        鲁汶大学上海校友会 · 活动操作台 v0.1 · 所有数据仅存于本机浏览器，不会上传
+        鲁汶大学上海校友会 · 活动操作台 v0.2 · 数据存于本机浏览器或你自己的数据库，不会上传第三方
       </footer>
     </div>
   )

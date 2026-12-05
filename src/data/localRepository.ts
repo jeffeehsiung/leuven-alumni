@@ -24,7 +24,7 @@ export class LocalStorageRepository implements Repository {
     }
   }
 
-  load(): AppSnapshot | null {
+  async load(): Promise<AppSnapshot | null> {
     const storage = this.storage
     if (!storage) return this.seed()
     try {
@@ -36,7 +36,7 @@ export class LocalStorageRepository implements Repository {
     }
   }
 
-  save(snapshot: AppSnapshot): void {
+  async save(snapshot: AppSnapshot): Promise<void> {
     const storage = this.storage
     if (!storage) return
     try {
@@ -46,7 +46,7 @@ export class LocalStorageRepository implements Repository {
     }
   }
 
-  clear(): void {
+  async clear(): Promise<void> {
     const storage = this.storage
     if (!storage) return
     try {

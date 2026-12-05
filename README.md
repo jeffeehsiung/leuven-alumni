@@ -16,7 +16,7 @@
 npm install
 npm run dev      # 本地开发，默认 http://localhost:5273
 npm run build    # 生产构建（含 tsc --noEmit），产物在 dist/
-npm test         # 29 个单元测试（vitest，无需浏览器）
+npm test         # 39 个单元测试（vitest，无需浏览器）
 npm run preview  # 预览构建结果，http://localhost:4173
 ```
 
@@ -40,11 +40,24 @@ infrastructure src/data/{repository,          可替换适配器
 
 详见 [docs/12-架构设计.md](docs/12-架构设计.md)。
 
-## 数据库
+## 数据库（已接通）
 
-PostgreSQL schema 已写好：[db/schema.sql](db/schema.sql) —— 枚举类型、数组 + GIN 索引、
-活动级多租户、`v_public_cards` 按授权脱敏视图、GDPR 匿名化函数。
-设计取舍与迁移路径见 [db/README.md](db/README.md)。
+![ERD](db/erd.png)
+
+- Schema：[db/schema.sql](db/schema.sql) —— 7 个枚举、6 张表、5 个视图、GIN 索引、GDPR 匿名化函数
+- API：[server/index.mjs](server/index.mjs) —— node:http + pg，事务内全量替换一届活动的数据
+- 适配器：`src/data/httpRepository.ts`（默认仍走 localStorage）
+
+```bash
+createdb leuven_alumni
+psql -d leuven_alumni -f db/schema.sql
+psql -d leuven_alumni -f db/seed.sql
+
+npm run server    # http://localhost:8787
+npm run dev:http  # 前端以 Postgres 为数据源
+```
+
+设计取舍见 [db/README.md](db/README.md)，接入细节见 [docs/12-架构设计.md](docs/12-架构设计.md)。
 
 `dist/` 是纯静态文件，可以直接拖到 Netlify / Vercel / Cloudflare Pages / GitHub Pages，或者放进任何一台服务器。
 

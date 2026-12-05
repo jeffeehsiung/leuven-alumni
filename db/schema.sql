@@ -270,13 +270,17 @@ $$;
 -- ---------------------------------------------------------------------
 alter table participants enable row level security;
 
-create policy participants_anon_insert on participants
-  for insert to anon with check (true);
+-- 下面三条策略依赖 Supabase 的 anon 角色；本地 PG 没有该角色时自动跳过。
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    execute 'create policy participants_anon_insert on participants for insert to anon with check (true)';
+    execute 'create policy participants_public_read on participants for select to anon using (true)';
+  end if;
+end
+$$;
 
-create policy participants_public_read on participants
-  for select to anon using (true);   -- 对外只暴露视图 v_public_cards
-
-create view v_public_cards with (security_invoker = true) as
+create or replace view v_public_cards as
 select
   id, event_id, code, name, cohort, program,
   case when publish_company then company else '' end as company,

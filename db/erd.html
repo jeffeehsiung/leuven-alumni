@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>ERD · 鲁汶上海校友会活动操作台</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas:#f3f1ec; --ink:#101014; --muted:#5f5f68;
+    --line:rgba(16,16,20,.14); --card:#fcfbf8; --brand:#1c3b7a; --gold:#a8874e;
+    --sans:'Plus Jakarta Sans',system-ui,sans-serif; --mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);font-family:var(--sans);color:var(--ink)}
+  .canvas{position:relative;width:1400px;height:940px;margin:0 auto}
+  .title{position:absolute;left:40px;top:28px}
+  .title h1{margin:0;font-size:26px;letter-spacing:-.03em}
+  .title p{margin:6px 0 0;font-size:13px;color:var(--muted);font-family:var(--mono);letter-spacing:.08em}
+  .legend{position:absolute;right:40px;top:30px;font-size:11.5px;color:var(--muted);font-family:var(--mono);text-align:right;line-height:1.9}
+  .ent{position:absolute;background:var(--card);border-radius:18px;box-shadow:0 0 0 1px var(--line),0 24px 48px -40px rgba(16,16,20,.55);overflow:hidden}
+  .ent-head{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;background:rgba(28,59,122,.06);border-bottom:1px solid var(--line)}
+  .ent-name{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.02em}
+  .ent-badge{font-family:var(--mono);font-size:10px;color:var(--muted);background:rgba(16,16,20,.06);border-radius:999px;padding:1px 8px}
+  .cols{padding:8px 16px 14px;display:flex;flex-direction:column;gap:1px}
+  .col{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;line-height:1.85;color:#2c2c34}
+  .col .type{font-family:var(--mono);font-size:10px;color:#8a8a93}
+  .col.pk .name{color:var(--brand);font-weight:600}
+  .col.fk .name{color:#8a5a10}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+  svg.lines{position:absolute;inset:0;pointer-events:none}
+  .lbl{font-family:var(--mono);font-size:10px;fill:#8a8a93}
+  .note{position:absolute;left:40px;bottom:24px;font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="title">
+    <h1>鲁汶上海校友会 · 活动操作台</h1>
+    <p>ERD · POSTGRESQL 18 · 6 TABLES / 5 VIEWS</p>
+  </div>
+  <div class="legend">─ 实线 = 外键（ON DELETE 级联）<br>▢ 蓝 = 主键 · 棕 = 外键</div>
+
+  <svg class="lines" width="1400" height="940">
+    <path d="M510,140 H455 V360 H420" fill="none" stroke="#c9c6bd" stroke-width="1.6"/>
+    <text class="lbl" x="462" y="252">1:N</text>
+
+    <path d="M700,215 V295" fill="none" stroke="#c9c6bd" stroke-width="1.6"/>
+    <text class="lbl" x="708" y="262">1:N</text>
+
+    <path d="M890,140 H950 V360 H975" fill="none" stroke="#c9c6bd" stroke-width="1.6"/>
+    <text class="lbl" x="898" y="252">1:N</text>
+
+    <path d="M420,400 H505" fill="none" stroke="#c9c6bd" stroke-width="1.6"/>
+    <text class="lbl" x="432" y="392">1:N</text>
+
+    <path d="M700,545 V595" fill="none" stroke="#c9c6bd" stroke-width="1.6"/>
+    <text class="lbl" x="708" y="578">1:N</text>
+
+    <path d="M1170,645 V695" fill="none" stroke="#c9c6bd" stroke-width="1.6"/>
+    <text class="lbl" x="1178" y="678">1:N</text>
+  </svg>
+
+  <!-- events -->
+  <div class="ent" style="left:510px;top:40px;width:380px">
+    <div class="ent-head"><span class="ent-name">events</span><span class="ent-badge">一届一行</span></div>
+    <div class="cols">
+      <div class="col pk"><span class="name">id</span><span class="type">uuid PK</span></div>
+      <div class="col"><span class="name">slug</span><span class="type">text UNIQUE</span></div>
+      <div class="col"><span class="name">name</span><span class="type">text</span></div>
+      <div class="col"><span class="name">starts_at</span><span class="type">timestamptz</span></div>
+      <div class="col"><span class="name">venue</span><span class="type">text</span></div>
+      <div class="col"><span class="name">tables / seats_per_table / rounds</span><span class="type">smallint</span></div>
+    </div>
+  </div>
+
+  <!-- participants -->
+  <div class="ent" style="left:40px;top:300px;width:380px">
+    <div class="ent-head"><span class="ent-name">participants</span><span class="ent-badge">报名 + 名片</span></div>
+    <div class="cols split">
+      <div>
+        <div class="col pk"><span class="name">id</span><span class="type">uuid PK</span></div>
+        <div class="col fk"><span class="name">event_id</span><span class="type">uuid FK</span></div>
+        <div class="col"><span class="name">code</span><span class="type">text</span></div>
+        <div class="col"><span class="name">name</span><span class="type">text</span></div>
+        <div class="col"><span class="name">cohort</span><span class="type">smallint</span></div>
+        <div class="col"><span class="name">program</span><span class="type">text</span></div>
+        <div class="col"><span class="name">title</span><span class="type">text</span></div>
+        <div class="col"><span class="name">company</span><span class="type">text</span></div>
+        <div class="col"><span class="name">company_stage</span><span class="type">enum</span></div>
+        <div class="col"><span class="name">is_founder</span><span class="type">bool</span></div>
+        <div class="col"><span class="name">has_startup_idea</span><span class="type">bool</span></div>
+        <div class="col"><span class="name">startup_idea_note</span><span class="type">text</span></div>
+        <div class="col"><span class="name">city</span><span class="type">text</span></div>
+        <div class="col"><span class="name">industry</span><span class="type">enum</span></div>
+        <div class="col"><span class="name">keywords</span><span class="type">text[]</span></div>
+        <div class="col"><span class="name">interests_all</span><span class="type">text[] GENERATED</span></div>
+      </div>
+      <div>
+        <div class="col"><span class="name">biz_collab</span><span class="type">text[]</span></div>
+        <div class="col"><span class="name">biz_event</span><span class="type">text[]</span></div>
+        <div class="col"><span class="name">social_collab</span><span class="type">text[]</span></div>
+        <div class="col"><span class="name">social_event</span><span class="type">text[]</span></div>
+        <div class="col"><span class="name">need_types</span><span class="type">enum[]</span></div>
+        <div class="col"><span class="name">need_text</span><span class="type">text</span></div>
+        <div class="col"><span class="name">contact</span><span class="type">text</span></div>
+        <div class="col"><span class="name">publish_industry</span><span class="type">bool</span></div>
+        <div class="col"><span class="name">publish_company</span><span class="type">bool</span></div>
+        <div class="col"><span class="name">publish_contact</span><span class="type">bool</span></div>
+        <div class="col"><span class="name">contrib_types</span><span class="type">enum[]</span></div>
+        <div class="col"><span class="name">contrib_form</span><span class="type">enum NULL</span></div>
+        <div class="col"><span class="name">contrib_note</span><span class="type">text</span></div>
+        <div class="col"><span class="name">kids / dietary</span><span class="type">smallint / text</span></div>
+        <div class="col"><span class="name">registered_at</span><span class="type">timestamptz</span></div>
+        <div class="col"><span class="name">checked_in_at</span><span class="type">timestamptz NULL</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- needs -->
+  <div class="ent" style="left:510px;top:300px;width:380px">
+    <div class="ent-head"><span class="ent-name">needs</span><span class="ent-badge">需求墙</span></div>
+    <div class="cols">
+      <div class="col pk"><span class="name">id</span><span class="type">uuid PK</span></div>
+      <div class="col fk"><span class="name">event_id</span><span class="type">uuid FK</span></div>
+      <div class="col fk"><span class="name">author_id</span><span class="type">uuid FK NULL</span></div>
+      <div class="col"><span class="name">author_name</span><span class="type">text</span></div>
+      <div class="col"><span class="name">type</span><span class="type">enum</span></div>
+      <div class="col"><span class="name">body</span><span class="type">text</span></div>
+      <div class="col"><span class="name">contact</span><span class="type">text</span></div>
+      <div class="col"><span class="name">created_at</span><span class="type">timestamptz</span></div>
+    </div>
+  </div>
+
+  <!-- need_helpers -->
+  <div class="ent" style="left:510px;top:600px;width:380px">
+    <div class="ent-head"><span class="ent-name">need_helpers</span><span class="ent-badge">「我能帮」</span></div>
+    <div class="cols">
+      <div class="col pk"><span class="name">need_id</span><span class="type">uuid PK·FK</span></div>
+      <div class="col pk"><span class="name">helper</span><span class="type">text PK</span></div>
+      <div class="col"><span class="name">created_at</span><span class="type">timestamptz</span></div>
+    </div>
+  </div>
+
+  <!-- suggestions -->
+  <div class="ent" style="left:980px;top:300px;width:380px">
+    <div class="ent-head"><span class="ent-name">suggestions</span><span class="ent-badge">建议区</span></div>
+    <div class="cols">
+      <div class="col pk"><span class="name">id</span><span class="type">uuid PK</span></div>
+      <div class="col fk"><span class="name">event_id</span><span class="type">uuid FK</span></div>
+      <div class="col"><span class="name">category</span><span class="type">enum</span></div>
+      <div class="col"><span class="name">body</span><span class="type">text CHECK 1..600</span></div>
+      <div class="col"><span class="name">author_name</span><span class="type">text</span></div>
+      <div class="col"><span class="name">anonymous</span><span class="type">bool CHECK</span></div>
+      <div class="col"><span class="name">status</span><span class="type">enum</span></div>
+      <div class="col"><span class="name">reply / replied_at</span><span class="type">text / tstz</span></div>
+      <div class="col"><span class="name">created_at</span><span class="type">timestamptz</span></div>
+    </div>
+  </div>
+
+  <!-- suggestion_votes -->
+  <div class="ent" style="left:980px;top:700px;width:380px">
+    <div class="ent-head"><span class="ent-name">suggestion_votes</span><span class="ent-badge">「我也这么觉得」</span></div>
+    <div class="cols">
+      <div class="col pk"><span class="name">suggestion_id</span><span class="type">uuid PK·FK</span></div>
+      <div class="col pk"><span class="name">voter_token</span><span class="type">text PK</span></div>
+      <div class="col"><span class="name">created_at</span><span class="type">timestamptz</span></div>
+    </div>
+  </div>
+
+  <div class="note">视图：v_industry_distribution · v_suggestion_ranking · v_needs_open · v_readiness · v_public_cards（按授权脱敏）</div>
+</div>
+</body>
+</html>

@@ -9,15 +9,15 @@ export class MemoryRepository implements Repository {
 
   constructor(private snapshot: AppSnapshot | null = null) {}
 
-  load(): AppSnapshot | null {
+  async load(): Promise<AppSnapshot | null> {
     return this.snapshot
   }
 
-  save(snapshot: AppSnapshot): void {
+  async save(snapshot: AppSnapshot): Promise<void> {
     this.snapshot = snapshot
   }
 
-  clear(): void {
+  async clear(): Promise<void> {
     this.snapshot = null
   }
 }
