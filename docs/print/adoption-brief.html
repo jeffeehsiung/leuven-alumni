@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>校友会活动网页 · 说明</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:'Plus Jakarta Sans','PingFang SC',system-ui,sans-serif; color:#101014; font-size:10pt; line-height:1.55; }
+  .page { width:210mm; min-height:297mm; padding:16mm 16mm 14mm; page-break-after:always; position:relative; }
+  .page:last-child { page-break-after:auto; }
+  .head { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:1.5px solid #101014; padding-bottom:5mm; }
+  .kicker { font-family:'JetBrains Mono',monospace; font-size:7.5pt; letter-spacing:.22em; color:#a8874e; }
+  h1 { font-size:22pt; margin:2mm 0 1mm; letter-spacing:-.03em; }
+  .sub { font-size:9pt; color:#5f5f68; }
+  .meta { font-family:'JetBrains Mono',monospace; font-size:7pt; color:#5f5f68; text-align:right; line-height:1.7; }
+  h2 { font-size:12.5pt; margin:6mm 0 2.5mm; padding-bottom:1.5mm; border-bottom:1px solid rgba(16,16,20,.14); }
+  h2 span { color:#1c3b7a; }
+  table { width:100%; border-collapse:collapse; font-size:9pt; }
+  th { text-align:left; font-size:7.5pt; letter-spacing:.08em; color:#5f5f68; font-weight:600; padding:1.5mm 2mm; border-bottom:1px solid rgba(16,16,20,.2); }
+  td { padding:1.8mm 2mm; border-bottom:1px solid rgba(16,16,20,.07); vertical-align:top; }
+  td:first-child { color:#5f5f68; width:46%; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:5mm 8mm; }
+  ul { margin:0; padding-left:4mm; }
+  li { margin-bottom:1mm; }
+  .box { border:1px solid rgba(16,16,20,.12); border-radius:3mm; padding:3.5mm 4mm; }
+  .box h3 { margin:0 0 1.5mm; font-size:9.5pt; }
+  .brand { border-color:rgba(28,59,122,.28); background:#f5f7fc; }
+  .warn { border-color:rgba(168,135,78,.35); background:#fdf9f0; }
+  .lead { font-size:10.5pt; color:#2c2c34; margin:4mm 0 0; max-width:150mm; }
+  .kv { font-family:'JetBrains Mono',monospace; font-size:8pt; color:#1c3b7a; }
+  footer { position:absolute; left:16mm; right:16mm; bottom:8mm; display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:6.8pt; color:#8a8a93; border-top:1px solid rgba(16,16,20,.1); padding-top:2mm; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="head">
+    <div>
+      <div class="kicker">KU LEUVEN ALUMNI · SHANGHAI</div>
+      <h1>基于校友建议做的一版活动网页</h1>
+      <div class="sub">不用花钱，也不用谁承诺维护。先看看值不值得用。</div>
+    </div>
+    <div class="meta">
+      jeffeehsiung.github.io/leuven-alumni<br>
+      2026.12
+    </div>
+  </div>
+
+  <p class="lead">
+    群里那场讨论我认真看了。与其继续在群里说「以后优化」，不如先做出来给大家看。
+    下面每一条，都是当时有人提过、我在这一版里落地的。
+  </p>
+
+  <h2><span>一</span>　采纳了哪些建议</h2>
+  <table>
+    <thead><tr><th>原始建议</th><th>怎么落地的</th></tr></thead>
+    <tbody>
+      <tr><td>减少长串单人演讲，改成闪电分享</td><td>流程模板：致辞 ≤15 分钟 + 8 人 × 3 分钟 + 圆桌，附主持稿与计时规则</td></tr>
+      <tr><td>破冰只靠随缘寒暄</td><td>名帖墙按行业/需求筛选、需求墙、换桌算法（避开熟人圈与同公司同桌）</td></tr>
+      <tr><td>名帖上加行业和标签</td><td>报名即采集行业、关键词、需求；名片与名帖墙自动带标签</td></tr>
+      <tr><td>亲子只停留在「允许到场」</td><td>报名收集儿童人数 + 亲子区方案（人手比、分龄活动、家长告知书）</td></tr>
+      <tr><td>等餐太久、体验差</td><td>流程表把餐前置，用换桌填满等待时间</td></tr>
+      <tr><td>想要更高效的行业链接</td><td>校友可自己发起沙龙，理事会审核后上架，校友会只提供报名入口</td></tr>
+      <tr><td>建议提了没人管</td><td>建议区：分类、计数、状态流转，组织者必须回复（待回复会标红）</td></tr>
+      <tr><td>志愿者有限、各有主业</td><td>微志愿清单（30 分钟 / 2 小时 / 半天）+ 活动一键导入 + 后台手动录赞助</td></tr>
+      <tr><td>赞助门槛太高</td><td>20 档金额（50 元起），按区间自动给权益，50 元也署名上墙</td></tr>
+      <tr><td>信息不透明</td><td>数据页对所有人开放（含还没报名的观望者），只给聚合数字</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span>二</span>　实现了什么</h2>
+  <div class="two">
+    <div>
+      <div class="box brand">
+        <h3>组织活动</h3>
+        <ul>
+          <li>活动中心：即将到来 / 往届回顾（含网盘链接与提取码）</li>
+          <li><b>一键导入</b>：活动行、Glue Up 链接，或粘文字、传海报图</li>
+          <li><b>海报生成</b>：8 种风格，自带报名二维码，导出 PNG</li>
+          <li>活动反馈：目标达成 / 商务合作 / 交友圈 / 破冰</li>
+        </ul>
+      </div>
+      <div class="box" style="margin-top:4mm">
+        <h3>连接人</h3>
+        <ul>
+          <li>电子名片：报名自动生成，可存通讯录、可「面对面」举给对方看</li>
+          <li>匹配推荐：按商务合作、非商务兴趣、需求互补打分，并说明<b>为什么推荐</b></li>
+          <li>需求墙、换桌分组</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="box">
+        <h3>运营</h3>
+        <ul>
+          <li>报名 → 待确认 → 确认后进名帖墙（防止无效数据）</li>
+          <li>现场签到、记账本、赞助四态跟进</li>
+          <li>建议区、数据页</li>
+        </ul>
+      </div>
+      <div class="box" style="margin-top:4mm">
+        <h3>技术</h3>
+        <ul>
+          <li>手机 / 平板 / 电脑都能用：iOS、Android、鸿蒙、Mac、Windows、Linux</li>
+          <li>数据在云数据库，多人同时报名不会撞号</li>
+          <li><b>0 元/年</b>（GitHub Pages + Vercel + Neon 免费额度）</li>
+          <li>72 个自动化测试 + 30 项端到端检查</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer><span>鲁汶大学上海校友会 · 活动操作台</span><span>1 / 2</span></footer>
+</div>
+
+<div class="page">
+  <h2 style="margin-top:0"><span>三</span>　怎么用（3 分钟能看到全部）</h2>
+  <table>
+    <tbody>
+      <tr><td>0:00</td><td>打开线上地址，说明「这是自己写的，数据在云上」</td></tr>
+      <tr><td>0:30</td><td>活动 → 智能导入 → 贴活动行链接 → 识别 → 创建（日期地点人数票价自动填好）</td></tr>
+      <tr><td>1:10</td><td>生成海报 → 选风格 → 下载 PNG（二维码指向报名页）</td></tr>
+      <tr><td>1:30</td><td>手机扫码报名 → 名片当场生成</td></tr>
+      <tr><td>2:15</td><td>后台待确认 → 确认 → 名帖墙出现</td></tr>
+      <tr><td>2:45</td><td>数据页看需求分布与同需求的人</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span>四</span>　需要大家决定的事</h2>
+  <div class="two">
+    <div class="box brand">
+      <h3>1. 要不要用</h3>
+      <p style="margin:0;font-size:9pt">下一次活动可以试。不想用也不影响什么，代码是开源的。</p>
+    </div>
+    <div class="box brand">
+      <h3>2. 谁一起维护</h3>
+      <p style="margin:0;font-size:9pt">内容（录入/海报/文案）、数据（报名审核/签到）、技术（一个会前端的人就够）。</p>
+    </div>
+    <div class="box">
+      <h3>3. 默认海报风格</h3>
+      <p style="margin:0;font-size:9pt">8 选 1，附对照图。</p>
+    </div>
+    <div class="box">
+      <h3>4. 要不要买域名</h3>
+      <p style="margin:0;font-size:9pt">60–120 元/年。不买也能用现有地址。</p>
+    </div>
+  </div>
+
+  <h2><span>五</span>　我想到、但还没定的事</h2>
+  <div class="box warn">
+    <ul>
+      <li><b>数据归属</b>：现在账号在我这，正式使用前应该把云账号交回理事会</li>
+      <li><b>公众号落款</b>：海报页脚写的是「微信公众号 · 鲁汶华东校友会」，需要确认</li>
+      <li><b>KU Leuven logo</b>：目前用文字字标，用官方 logo 需要学校授权</li>
+      <li><b>报名条款</b>：正式报名前是否加一句照片使用授权</li>
+      <li><b>备份节奏</b>：谁每周导一次 JSON</li>
+      <li><b>明年的复用</b>：沙盒活动用来排练，不碰正式数据</li>
+    </ul>
+  </div>
+
+  <h2><span>六</span>　一句话</h2>
+  <p style="font-size:10.5pt;max-width:155mm">
+    这套东西是<b>校友建议的产物</b>，不是产品提案。花的是我自己的时间，没花校友会的钱，也没要谁承诺维护。
+    觉得有用就接着做，觉得不合适也没关系——至少「大家提的意见到底能不能变成东西」这个问题，现在有答案了。
+  </p>
+
+  <footer><span>线上：jeffeehsiung.github.io/leuven-alumni</span><span>2 / 2</span></footer>
+</div>
+
+</body>
+</html>
