@@ -489,6 +489,32 @@ export async function handleRequest(req, res) {
             [event.id, inserted.rows[0].id, payload.name, needTypes[0], needText, payload.contact ?? ''],
           )
         }
+        // 写进跨活动名录：下次报名（哪怕换一场活动）都能搜到自己，不用重填
+        const personId = String(payload.wechat || payload.email || inserted.rows[0].code)
+        await client.query(
+          `insert into people (id, data) values ($1, $2::jsonb)
+           on conflict (id) do update set data = people.data || excluded.data, updated_at = now()`,
+          [
+            personId,
+            JSON.stringify({
+              id: personId,
+              name: normalized.name,
+              alias: '',
+              cohort: normalized.cohort,
+              wechat: normalized.wechat ?? '',
+              email: normalized.email ?? '',
+              company: normalized.company ?? '',
+              title: normalized.title ?? '',
+              program: normalized.program ?? '',
+              city: normalized.city ?? '',
+              industry: normalized.industry ?? '',
+              keywords: normalized.keywords ?? [],
+              claimedAt: new Date().toISOString(),
+              source: 'registration',
+            }),
+          ],
+        )
+
         await client.query('update events set rev = rev + 1 where id = $1', [event.id])
         await client.query('commit')
         json(res, 201, { participant: mapParticipant(inserted.rows[0]) })

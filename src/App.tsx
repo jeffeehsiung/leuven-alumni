@@ -311,7 +311,7 @@ export default function App() {
         ) : (
           <>
             {activeTab === 'home' && <Dashboard go={go} />}
-            {activeTab === 'events' && <Events go={go} />}
+            {activeTab === 'events' && <Events go={go} allEvents={allEvents} />}
             {activeTab === 'register' && <Register go={go} />}
             {activeTab === 'wall' && <Wall />}
             {activeTab === 'cards' && <Cards go={go} />}

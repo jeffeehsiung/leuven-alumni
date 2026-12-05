@@ -64,7 +64,13 @@ function EventCard({ event, onOpen }: { event: EventItem; onOpen: () => void }) 
   )
 }
 
-export default function Events({ go }: { go: (id: string) => void }) {
+export default function Events({
+  go,
+  allEvents = [],
+}: {
+  go: (id: string) => void
+  allEvents?: { slug: string; name: string; date: string; venue?: string; capacity?: number }[]
+}) {
   const { lang, tv } = useI18n()
   const { events, participants, feedback, sponsors: allSponsors, settings } = useApp()
   const confirmedSponsors = allSponsors.filter(
@@ -108,9 +114,39 @@ export default function Events({ go }: { go: (id: string) => void }) {
   })
 
 
-  const upcoming = useMemo(() => events.filter((e) => e.status === 'upcoming'), [events])
-  const past = useMemo(() => events.filter((e) => e.status === 'past'), [events])
-  const proposed = useMemo(() => events.filter((e) => e.status === 'proposed'), [events])
+  // 快照里的 events 只属于当前活动；全局列表保证「任何一场活动下都能看到全部活动」
+  const merged = useMemo(() => {
+    const today = new Date().toISOString().slice(0, 10)
+    const fromApi = allEvents
+      .filter((item) => !events.some((event) => event.slug === item.slug))
+      .map((item) => ({
+        id: item.slug,
+        slug: item.slug,
+        title: item.name,
+        date: item.date,
+        venue: item.venue ?? '',
+        capacity: item.capacity ?? 0,
+        status: item.date >= today ? 'upcoming' : 'past',
+        summary: '',
+        kind: '年度聚会',
+        hostName: '',
+        hostContact: '',
+        recap: null,
+        posterStyle: '',
+        theme: '',
+        greeting: '',
+        checkInTime: '',
+        startTime: '',
+        endTime: '',
+        dressCode: '',
+        notes: '',
+      }))
+    return [...events, ...fromApi] as EventItem[]
+  }, [events, allEvents])
+
+  const upcoming = useMemo(() => merged.filter((e) => e.status === 'upcoming'), [merged])
+  const past = useMemo(() => merged.filter((e) => e.status === 'past'), [merged])
+  const proposed = useMemo(() => merged.filter((e) => e.status === 'proposed'), [merged])
   const isManager = isOrganizer(role)
   const canPropose = role !== 'observer'
 
