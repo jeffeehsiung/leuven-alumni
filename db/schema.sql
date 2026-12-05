@@ -31,8 +31,20 @@ do $$
 begin
   if not exists (select 1 from pg_type where typname = 'need_type_t') then
     create type need_type_t as enum (
-  '找合作', '招人', '找工作', '找技术伙伴', '找投资', '找客户', '其他'
+  '找合作', '招人', '找工作', '找技术伙伴', '找投资', '找客户', '拓展交友圈', '其他'
 );
+  end if;
+end
+$$;
+
+-- 已有库补值（ADD VALUE 不能在事务块里跑，用单独的 DO 块 + IF NOT EXISTS 语义）
+do $$
+begin
+  if not exists (
+    select 1 from pg_enum e join pg_type t on t.oid = e.enumtypid
+    where t.typname = 'need_type_t' and e.enumlabel = '拓展交友圈'
+  ) then
+    alter type need_type_t add value '拓展交友圈';
   end if;
 end
 $$;
