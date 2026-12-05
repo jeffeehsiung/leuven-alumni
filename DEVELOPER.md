@@ -492,6 +492,17 @@ e2e 脚本必须显式带 `?lang=zh`（已在脚本里处理）。
 「当前快照的 events + `GET /api/events` 的全局列表」合并结果，
 所以切到任何一场活动都能看到全部活动，点卡片照旧深链到那场的报名页。
 
+**切换器的英文名**：`/api/events` 返回 `nameEn`（来自 `event_extras.settings`），
+客户端还有 `src/domain/knownEvents.ts` 的兜底表。新活动要么在后台填
+「活动名称（English）」，要么在兜底表加一行，否则英文界面会退回中文。
+
+**孤儿数据**：删活动只删 `events` 行，`event_extras` 会留孤行。
+清理语句：
+
+```sql
+delete from event_extras where event_slug not in (select slug from events);
+```
+
 **报名自动进名录**：`/api/register` 成功后会把这个人 upsert 进 `people`
 （按 wechat / email 去重，`source: 'registration'`）。
 下次在**任何一场**活动的报名页搜索就能带出资料，改完再提交。
