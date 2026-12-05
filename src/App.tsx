@@ -56,7 +56,30 @@ export default function App() {
   const role = useRole()
   const allowed = TABS.filter((item) => canAccess(role, item.id))
   const activeTab = allowed.some((item) => item.id === tab) ? tab : allowed[0].id
-  const days = useMemo(() => daysUntil(state.settings.eventDate), [state.settings.eventDate])
+  // 顶部展示「最近一场即将到来的活动」；没有就用控制台当前绑定的活动
+  const spotlight = useMemo(() => {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    const upcoming = state.events
+      .filter((event) => event.status === 'upcoming')
+      .filter((event) => new Date(event.date + 'T23:59:59') >= today)
+      .sort((a, b) => a.date.localeCompare(b.date))[0]
+    if (upcoming) {
+      return {
+        title: lang === 'en' && upcoming.titleEn ? upcoming.titleEn : upcoming.title,
+        venue: lang === 'en' && upcoming.venueEn ? upcoming.venueEn : upcoming.venue,
+        date: upcoming.date,
+      }
+    }
+    return {
+      title: lang === 'en' && state.settings.eventNameEn ? state.settings.eventNameEn : state.settings.eventName,
+      venue: lang === 'en' && state.settings.venueEn ? state.settings.venueEn : state.settings.venue,
+      date: state.settings.eventDate,
+    }
+  }, [state.events, state.settings, lang])
+
+  const consoleEvent = lang === 'en' && state.settings.eventNameEn ? state.settings.eventNameEn : state.settings.eventName
+  const days = useMemo(() => daysUntil(spotlight.date), [spotlight.date])
 
   useEffect(() => {
     void store.init()
@@ -112,14 +135,16 @@ export default function App() {
         <div className="brand">
           <div className="brand-mark">KUL</div>
           <div className="brand-text">
-            <div className="brand-title">
-              {lang === 'en' && state.settings.eventNameEn ? state.settings.eventNameEn : state.settings.eventName}
-            </div>
+            <div className="brand-title">{spotlight.title}</div>
             <div className="brand-sub">
-              {state.settings.eventDate} ·{' '}
-              {lang === 'en' && state.settings.venueEn ? state.settings.venueEn : state.settings.venue}
+              {spotlight.date} · {spotlight.venue}
               {state.demo ? <span className="demo-flag">{t('演示数据')}</span> : null}
               {sandboxSlug ? <span className="demo-flag env-flag">{t('预览环境 · 数据会清空')}</span> : null}
+              {consoleEvent && consoleEvent !== spotlight.title ? (
+                <span className="demo-flag" title={t('这是后台正在管理的活动')}>
+                  {tv('控制台：{x}', { x: consoleEvent })}
+                </span>
+              ) : null}
             </div>
           </div>
         </div>
