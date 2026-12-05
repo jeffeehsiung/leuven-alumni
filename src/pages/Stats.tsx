@@ -54,7 +54,7 @@ export default function Stats() {
           <div className="bar-list">
             {needStats.map((row) => (
               <div className="bar-row" key={row.type}>
-                <span className="bar-label">{row.type}</span>
+                <span className="bar-label">{tr(row.type)}</span>
                 <span className="bar-track">
                   <span className="bar-fill" style={{ width: Math.round((row.people / maxNeed) * 100) + '%' }} />
                 </span>
@@ -77,14 +77,14 @@ export default function Stats() {
             {peers.map((group) => (
               <div className="peer-group" key={group.type}>
                 <div className="peer-head">
-                  <span className="tag tag-blue">{group.type}</span>
+                  <span className="tag tag-blue">{tr(group.type)}</span>
                   <span className="muted small">{group.people.length} {tr("人")}</span>
                 </div>
                 <div className="tag-row">
                   {group.people.map((person) => (
                     <span className="peer-chip" key={person.id} title={person.industry}>
                       {person.name}
-                      <em>{person.industry.split('/')[0]}</em>
+                      <em>{tr(person.industry).split('/')[0]}</em>
                     </span>
                   ))}
                 </div>
@@ -102,13 +102,13 @@ export default function Stats() {
             const max = top[0]?.count ?? 1
             return (
               <div className="heat-col" key={dimension.key}>
-                <div className="heat-title">{dimension.dimension}</div>
+                <div className="heat-title">{tr(dimension.dimension)}</div>
                 {top.length === 0 ? (
                   <div className="muted small">暂无</div>
                 ) : (
                   top.map((row) => (
                     <div className="heat-row" key={row.tag}>
-                      <span className="heat-tag">{row.tag}</span>
+                      <span className="heat-tag">{tr(row.tag)}</span>
                       <span className="bar-track heat-track">
                         <span className="bar-fill" style={{ width: Math.round((row.count / max) * 100) + '%' }} />
                       </span>

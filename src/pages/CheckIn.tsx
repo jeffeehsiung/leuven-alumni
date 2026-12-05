@@ -49,19 +49,19 @@ export default function CheckIn() {
                 <span className="code-chip">{p.code}</span>
                 <div className="row-main">
                   <div className="row-title">
-                    {p.name} · {p.cohort} 届
+                    {p.name} · {p.cohort} {tr("届")}
                   </div>
                   <div className="row-sub">
-                    {p.program || '—'} · {p.company || '—'}
+                    {tr(p.program) || '—'} · {p.company || '—'}
                   </div>
                 </div>
-                <span className="tag tag-gray">{p.industry}</span>
-                {p.kids > 0 ? <span className="tag tag-amber">带 {p.kids} 娃</span> : null}
+                <span className="tag tag-gray">{tr(p.industry)}</span>
+                {p.kids > 0 ? <span className="tag tag-amber">{tr("带")} {p.kids} {tr("娃")}</span> : null}
                 <button
                   className={'btn btn-sm ' + (p.checkedInAt ? 'btn-ghost' : 'btn-primary')}
                   onClick={() => toggleCheckIn(p.id)}
                 >
-                  {p.checkedInAt ? '撤销' : tr('签到')}
+                  {p.checkedInAt ? tr('撤销') : tr('签到')}
                 </button>
               </div>
             ))}

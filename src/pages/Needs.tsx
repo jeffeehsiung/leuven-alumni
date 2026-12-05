@@ -65,7 +65,7 @@ export default function Needs() {
           <div className="list">
             {needs.map((n) => (
               <div className="list-row need-row" key={n.id}>
-                <span className={'tag tag-' + (NEED_COLOR[n.type] ?? 'gray')}>{n.type}</span>
+                <span className={'tag tag-' + (NEED_COLOR[n.type] ?? 'gray')}>{tr(n.type)}</span>
                 <div className="row-main">
                   <div className="row-title">{n.text}</div>
                   <div className="row-sub">

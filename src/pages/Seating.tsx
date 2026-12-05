@@ -67,7 +67,7 @@ export default function Seating() {
           <div className="field">
             <span className="field-label">{tr("容量")}</span>
             <div className="capacity">
-              {participants.length} / {capacity} 人
+              {participants.length} / {capacity} {tr("人")}
             </div>
           </div>
         </div>

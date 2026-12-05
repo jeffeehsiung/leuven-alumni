@@ -187,11 +187,11 @@ export default function Events({ go }: { go: (id: string) => void }) {
               {proposed.map((event) => (
                 <div className="event-card event-card-proposed" key={event.id}>
                   <div className="event-top">
-                    <span className="event-status is-proposed">待审核</span>
+                    <span className="event-status is-proposed">{tr("待审核")}</span>
                     <span className="event-date">{event.date}</span>
                   </div>
                   <div className="event-title">{event.title}</div>
-                  <div className="event-meta">{event.venue} · 发起人 {event.hostName} · {event.kind}</div>
+                  <div className="event-meta">{event.venue} · {tr("发起人")} {event.hostName} · {tr(event.kind)}</div>
                   <div className="event-summary">{event.summary}</div>
                   {isManager ? (
                     <div className="btn-row" style={{ marginTop: 6 }}>

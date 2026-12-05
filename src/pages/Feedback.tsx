@@ -173,8 +173,8 @@ export default function Feedback() {
 
                   <div className="row-main">
                     <div className="tag-row" style={{ marginTop: 0 }}>
-                      <span className="tag tag-blue">{s.cat}</span>
-                      <span className={'tag tag-' + (STATUS_COLOR[s.status] ?? 'gray')}>{s.status}</span>
+                      <span className="tag tag-blue">{tr(s.cat)}</span>
+                      <span className={'tag tag-' + (STATUS_COLOR[s.status] ?? 'gray')}>{tr(s.status)}</span>
                     </div>
                     <div className="row-title" style={{ marginTop: 8, fontWeight: 500 }}>
                       {s.text}

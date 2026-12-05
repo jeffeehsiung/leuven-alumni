@@ -239,7 +239,7 @@ export default function Admin() {
       </Card>
 
       <Card className="pad">
-        <SectionHead title="校友名单" desc="删除不可恢复，建议先导出备份。" />
+        <SectionHead title={tr("校友名单")} desc={tr("删除不可恢复，建议先导出备份。")} />
         <div className="table-wrap">
           <table className="table">
             <thead>
@@ -279,7 +279,7 @@ export default function Admin() {
           <SectionHead
             title="活动回顾管理"
             desc={tr("活动结束后在这里写回顾、贴百度网盘链接与提取码，校友在「活动」页就能看到。")}
-            action={<span className="muted">仅会长 / 管理者可见</span>}
+            action={<span className="muted">{tr("仅会长 / 管理者可见")}</span>}
           />
           <div className="form-grid">
             <Field label={tr("选择往届活动")}>
@@ -347,7 +347,7 @@ export default function Admin() {
         <Card className="pad">
           <SectionHead
             title={tr("待确认报名")}
-            desc="确认后才会进入名帖墙、换桌与匹配。拒绝的记录会保留，便于回溯。"
+            desc={tr("确认后才会进入名帖墙、换桌与匹配。拒绝的记录会保留，便于回溯。")}
             action={<span className="tag tag-amber">{pending.length} 人待处理</span>}
           />
           <div className="list">
@@ -369,8 +369,8 @@ export default function Admin() {
       {isManager ? (
         <Card className="pad">
           <SectionHead
-            title="活动反馈汇总"
-            desc="目标达成、破冰、交友圈三个维度，是明年改进的优先级依据。"
+            title={tr("活动反馈汇总")}
+            desc={tr("目标达成、破冰、交友圈三个维度，是明年改进的优先级依据。")}
             action={
               <button
                 className="btn btn-sm btn-ghost"
@@ -423,8 +423,8 @@ export default function Admin() {
       {isManager ? (
         <Card className="pad">
           <SectionHead
-            title="赞助跟进"
-            desc="从「待联系」到「已打款」，每一步都有人负责、有记录。"
+            title={tr("赞助跟进")}
+            desc={tr("从「待联系」到「已打款」，每一步都有人负责、有记录。")}
             action={
               <span className="muted">
                 {sponsors.length} 条 · 意向合计 ¥{sponsors.reduce((sum, item) => sum + (item.amount ?? 0), 0).toLocaleString('zh-CN')}
@@ -563,8 +563,8 @@ export default function Admin() {
 
       <Card className="pad">
         <SectionHead
-          title="通知日志"
-          desc="报名、赞助、反馈都会在这里留痕。接了企业微信 webhook 就会同时推到群里。"
+          title={tr("通知日志")}
+          desc={tr("报名、赞助、反馈都会在这里留痕。接了企业微信 webhook 就会同时推到群里。")}
           action={<span className="muted">{notifications.length} 条</span>}
         />
         {notifications.length === 0 ? (
@@ -587,7 +587,7 @@ export default function Admin() {
 
       {isManager ? (
       <Card className="pad danger-zone">
-        <SectionHead title="危险区" desc="只影响本场活动的报名/需求/建议/赞助；校友名录会保留。操作前建议先导出备份。" />
+        <SectionHead title={tr("危险区")} desc={tr("只影响本场活动的报名/需求/建议/赞助；校友名录会保留。操作前建议先导出备份。")} />
         <div className="btn-row">
           <button className="btn btn-ghost" onClick={resetToDemo}>
             {tr('恢复演示数据')}

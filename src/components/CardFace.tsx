@@ -28,11 +28,11 @@ export default function CardFace({ person, large = false }: { person: Participan
         )}
       </div>
       <div className="ecard-sub">
-        {person.cohort} 届 · {person.program || '—'} · {person.city}
+        {person.cohort} {tr('届')} · {tr(person.program) || '—'} · {tr(person.city)}
       </div>
 
       <div className="tag-row">
-        <span className="tag tag-blue">{person.industry}</span>
+        <span className="tag tag-blue">{tr(person.industry)}</span>
         <span className="tag tag-gray">{person.companyStage}</span>
         {isStartup ? <span className="tag tag-violet">新创</span> : null}
         {person.isFounder ? <span className="tag tag-rose">{tr("创始人")}</span> : null}
@@ -49,7 +49,7 @@ export default function CardFace({ person, large = false }: { person: Participan
           if (tags.length === 0) return null
           return (
             <div className="ecard-interest-row" key={dimension.key}>
-              <span className="ecard-interest-label">{dimension.short}</span>
+              <span className="ecard-interest-label">{tr(dimension.short)}</span>
               <span className="ecard-interest-tags">
                 {tags.map((tag) => (
                   <span className={'tag tag-' + dimension.tone} key={tag}>
@@ -71,8 +71,8 @@ export default function CardFace({ person, large = false }: { person: Participan
           ) : null}
           {person.contrib.types.length > 0 ? (
             <div>
-              <b>可提供</b> {person.contrib.types.join('、')}
-              {person.contrib.form ? `（${person.contrib.form}）` : ''}
+              <b>{tr('可提供')}</b> {person.contrib.types.map((t) => tr(t)).join(' / ')}
+              {person.contrib.form ? ` (${tr(person.contrib.form)})` : ''}
             </div>
           ) : null}
         </div>

@@ -104,7 +104,7 @@ export default function EditProfile({
                 className={'chip' + (form.needTypes.includes(type) ? ' chip-on' : '')}
                 onClick={() => setForm({ ...form, needTypes: toggle(form.needTypes, type) })}
               >
-                {type}
+                {tr(type)}
               </button>
             ))}
           </div>
@@ -120,7 +120,7 @@ export default function EditProfile({
         </Field>
 
         {INTEREST_DIMENSIONS.map((dimension) => (
-          <Field key={dimension.key} label={dimension.label}>
+          <Field key={dimension.key} label={tr(dimension.label)}>
             <div className="chip-row">
               {dimension.tags.map((tag) => (
                 <button
@@ -136,7 +136,7 @@ export default function EditProfile({
                     })
                   }
                 >
-                  {tag}
+                  {tr(tag)}
                 </button>
               ))}
             </div>
@@ -151,7 +151,7 @@ export default function EditProfile({
                 className={'chip' + (form.contribTypes.includes(type) ? ' chip-on' : '')}
                 onClick={() => setForm({ ...form, contribTypes: toggle(form.contribTypes, type) })}
               >
-                {type}
+                {tr(type)}
               </button>
             ))}
           </div>
