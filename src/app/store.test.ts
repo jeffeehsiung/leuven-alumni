@@ -433,3 +433,48 @@ describe('远端模式下报名', () => {
     expect(saved.length).toBe(1)
   })
 })
+
+describe('认领名录', () => {
+  it('认领后写入微信号并标记 claimedAt', async () => {
+    const { store } = await makeStore()
+    store.importRoster([{ name: '周认领', cohort: '2016', industry: '人工智能/数据', company: '某科技' }])
+    const person = store.getSnapshot().people[0]
+    const result = store.claimPerson(person.id, {
+      wechat: 'zhou_claim',
+      title: '算法工程师',
+      company: '某科技',
+      industry: '人工智能/数据',
+      keywords: ['大模型'],
+      needTypes: ['找合作'],
+      needText: '想找落地场景',
+    })
+    expect(result.ok).toBe(true)
+    const updated = store.getSnapshot().people[0]
+    expect(updated.wechat).toBe('zhou_claim')
+    expect(updated.claimedAt).not.toBe('')
+    expect(updated.needTypes).toEqual(['找合作'])
+  })
+
+  it('微信号被占用时拒绝认领', async () => {
+    const { store } = await makeStore()
+    store.importRoster([
+      { name: '甲', cohort: '2016', industry: '金融/投资', company: 'A', wechat: 'same_wx' },
+      { name: '乙', cohort: '2017', industry: '金融/投资', company: 'B' },
+    ])
+    const second = store.getSnapshot().people[1]
+    const result = store.claimPerson(second.id, {
+      wechat: 'SAME_WX', title: '', company: '', industry: '金融/投资', keywords: [], needTypes: [], needText: '',
+    })
+    expect(result.ok).toBe(false)
+  })
+
+  it('不填微信号不能认领', async () => {
+    const { store } = await makeStore()
+    store.importRoster([{ name: '丙', cohort: '2018', industry: '教育/培训', company: 'C' }])
+    const person = store.getSnapshot().people[0]
+    const result = store.claimPerson(person.id, {
+      wechat: '', title: '', company: '', industry: '教育/培训', keywords: [], needTypes: [], needText: '',
+    })
+    expect(result.ok).toBe(false)
+  })
+})

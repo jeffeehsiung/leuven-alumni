@@ -1,11 +1,17 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { computeStats, industryDistribution } from '../app/selectors'
 import { useApp } from '../app/store'
 import { Card, Progress, SectionHead, Stat } from '../ui'
+import ClaimProfile from '../components/ClaimProfile'
 
 export default function Dashboard({ go }: { go: (id: string) => void }) {
   const snapshot = useApp()
   const { settings, demo } = snapshot
+  // 支持分享 ?claim=1 直接打开认领弹窗
+  const [claimOpen, setClaimOpen] = useState(
+    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('claim') === '1',
+  )
+  const unclaimed = snapshot.people.filter((person) => !person.claimedAt).length
 
   // 派生数据统一走 selectors：页面只负责渲染，不负责计算
   const stats = useMemo(() => computeStats(snapshot), [snapshot])
@@ -73,6 +79,20 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
 
   return (
     <div className="stack">
+      {snapshot.people.length > 0 && unclaimed > 0 ? (
+        <div className="claim-banner">
+          <span>
+            校友名录里已经导入了 <b>{snapshot.people.length}</b> 位校友，其中 <b>{unclaimed}</b> 位还没认领。
+            如果你在名单里，花 30 秒认领一下，以后报名不用重填。
+          </span>
+          <button className="btn btn-primary btn-sm" data-testid="claim-open" onClick={() => setClaimOpen(true)}>
+            认领我的资料
+          </button>
+        </div>
+      ) : null}
+
+      <ClaimProfile open={claimOpen} onClose={() => setClaimOpen(false)} />
+
       <section className="hero">
         <div>
           <div className="hero-kicker">校友会活动操作台</div>

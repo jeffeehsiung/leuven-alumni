@@ -139,6 +139,8 @@ export interface PersonRecord {
   readonly contrib: Contribution
   readonly consent: Consent
   readonly updatedAt: string
+  /** 本人认领并补全过的时间；空串 = 只是被导入的占位 */
+  readonly claimedAt: string
   readonly source: 'import' | 'registration'
 }
 

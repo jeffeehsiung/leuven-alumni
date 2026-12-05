@@ -68,6 +68,7 @@ function normalizePerson(raw: unknown): AppSnapshot['people'][number] | null {
     needTypes: Array.isArray(raw.needTypes) ? (raw.needTypes as AppSnapshot['people'][number]['needTypes']) : [],
     needText: typeof raw.needText === 'string' ? raw.needText : '',
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date(0).toISOString(),
+    claimedAt: typeof raw.claimedAt === 'string' ? raw.claimedAt : '',
     source: raw.source === 'registration' ? 'registration' : 'import',
   }
 }

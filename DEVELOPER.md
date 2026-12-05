@@ -320,6 +320,7 @@ participants（Participant） 一场活动一份，带 L-003 编号与状态
 - 报名时 `wechat` **必填**（`LIMITS.wechat` 校验），但不对外展示
 - 上千人必须有微信号，否则同名同届会被合并成一个人
 - 报名成功后 `withPersonRecord()` 把资料写回名录
+- 认领（`?claim=1`）走 `claimPerson()`，只写名录、不产生报名；`claimedAt` 标记已认领
 - 改资料（`updateProfile`）同时更新报名记录与名录
 - **不要在名录里存报名状态**：状态属于某一场活动，不是人
 

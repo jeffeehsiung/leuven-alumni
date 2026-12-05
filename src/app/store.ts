@@ -228,6 +228,7 @@ export class AppStore {
       contrib: person.contrib,
       consent: person.consent,
       updatedAt: now,
+      claimedAt: base?.claimedAt ?? now,
       source: base?.source ?? 'registration',
     }
     const people = [...snapshot.people]
@@ -439,6 +440,7 @@ export class AppStore {
         contrib: { types: [], form: '', note: '' },
         consent: { publishIndustry: true, publishCompany: true, publishContact: false },
         updatedAt: now,
+        claimedAt: '',
         source: 'import',
       })
       created += 1
@@ -446,6 +448,39 @@ export class AppStore {
 
     this.commit({ ...this.snapshot, people })
     return { created, updated }
+  }
+
+  /**
+   * 本人认领名录里的那一行，补全微信号与资料。
+   * 和报名不同：不产生报名记录，只是把名录补全。
+   */
+  claimPerson(
+    personId: string,
+    patch: {
+      wechat: string
+      title: string
+      company: string
+      industry: string
+      keywords: readonly string[]
+      needTypes: PersonRecord['needTypes']
+      needText: string
+    },
+  ): { ok: boolean; error?: string } {
+    const wechat = patch.wechat.trim()
+    if (!wechat) return { ok: false, error: '请填写微信号，用来确认这行是你' }
+    const clash = this.snapshot.people.find(
+      (person) => person.id !== personId && person.wechat.toLowerCase() === wechat.toLowerCase(),
+    )
+    if (clash) return { ok: false, error: `这个微信号已经是「${clash.name}」的，请确认` }
+
+    const now = isoNow(this.clock)
+    const people = this.snapshot.people.map((person) =>
+      person.id === personId
+        ? { ...person, ...patch, wechat, updatedAt: now, claimedAt: now }
+        : person,
+    )
+    this.commit({ ...this.snapshot, people })
+    return { ok: true }
   }
 
   /** 补录 / 修改某个人的微信号；重复会被拒绝 */
@@ -512,6 +547,7 @@ export class AppStore {
       name: person.name,
       alias: index >= 0 ? this.snapshot.people[index].alias : '',
       wechat: person.wechat,
+      claimedAt: index >= 0 ? this.snapshot.people[index].claimedAt : now,
       cohort: person.cohort,
       industry: person.industry,
       company: person.company,
@@ -900,6 +936,8 @@ export const updateProfile = (id: string, patch: Parameters<AppStore['updateProf
 export const registerFromPerson = (personId: string, extra?: Parameters<AppStore['registerFromPerson']>[1]) =>
   store.registerFromPerson(personId, extra)
 export const setPersonWechat = (id: string, wechat: string) => store.setPersonWechat(id, wechat)
+export const claimPerson = (id: string, patch: Parameters<AppStore['claimPerson']>[1]) =>
+  store.claimPerson(id, patch)
 export const removeEvent = (id: string): void => store.removeEvent(id)
 export const addLedgerEntry = (input: Parameters<AppStore['addLedgerEntry']>[0]): void =>
   store.addLedgerEntry(input)
