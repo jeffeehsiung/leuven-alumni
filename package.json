@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "server": "node server/index.mjs",
-    "dev:http": "VITE_DATA_SOURCE=http VITE_API_URL=http://localhost:8787 vite"
+    "dev:http": "VITE_DATA_SOURCE=http VITE_API_URL=http://localhost:8787 vite",
+    "check:env": "node scripts/check-env.mjs"
   },
   "dependencies": {
     "pg": "^8.23.1",
