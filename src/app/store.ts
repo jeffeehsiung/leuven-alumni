@@ -30,6 +30,7 @@ import type {
   NeedPost,
   NotificationLog,
   SponsorInquiry,
+  SponsorStatus,
   NeedType,
   Participant,
   RegisterInput,
@@ -329,13 +330,39 @@ export class AppStore {
     this.commit({ ...this.snapshot, feedback: [entry, ...this.snapshot.feedback] })
   }
 
-  addSponsor(input: Omit<SponsorInquiry, 'id' | 'createdAt'>): void {
+  addSponsor(input: Omit<SponsorInquiry, 'id' | 'createdAt' | 'status' | 'followUpNote' | 'updatedAt'>): void {
+    const now = isoNow(this.clock)
     const entry: SponsorInquiry = {
       ...input,
       id: newSuggestionId(),
-      createdAt: isoNow(this.clock),
+      status: 'new',
+      followUpNote: '',
+      createdAt: now,
+      updatedAt: now,
     }
     this.commit({ ...this.snapshot, sponsors: [entry, ...this.snapshot.sponsors] })
+  }
+
+  setSponsorStatus(id: string, status: SponsorStatus, note?: string): void {
+    const now = isoNow(this.clock)
+    this.commit({
+      ...this.snapshot,
+      sponsors: this.snapshot.sponsors.map((item) =>
+        item.id === id
+          ? { ...item, status, followUpNote: note ?? item.followUpNote, updatedAt: now }
+          : item,
+      ),
+    })
+  }
+
+  updateSponsorNote(id: string, note: string): void {
+    const now = isoNow(this.clock)
+    this.commit({
+      ...this.snapshot,
+      sponsors: this.snapshot.sponsors.map((item) =>
+        item.id === id ? { ...item, followUpNote: note, updatedAt: now } : item,
+      ),
+    })
   }
 
   addNotification(input: Omit<NotificationLog, 'id' | 'createdAt'>): void {
@@ -515,6 +542,10 @@ export const addFeedback = (input: Parameters<AppStore['addFeedback']>[0]): void
   store.addFeedback(input)
 export const addSponsor = (input: Parameters<AppStore['addSponsor']>[0]): void =>
   store.addSponsor(input)
+export const setSponsorStatus = (id: string, status: SponsorStatus, note?: string): void =>
+  store.setSponsorStatus(id, status, note)
+export const updateSponsorNote = (id: string, note: string): void =>
+  store.updateSponsorNote(id, note)
 export const addNotification = (input: Parameters<AppStore['addNotification']>[0]): void =>
   store.addNotification(input)
 export const toggleCheckIn = (id: string): void => store.toggleCheckIn(id)

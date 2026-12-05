@@ -16,7 +16,7 @@
 npm install
 npm run dev      # 本地开发，默认 http://localhost:5273
 npm run build    # 生产构建（含 tsc --noEmit），产物在 dist/
-npm test         # 47 个单元测试（vitest，无需浏览器）
+npm test         # 49 个单元测试（vitest，无需浏览器）
 npm run preview  # 预览构建结果，http://localhost:4173
 ```
 
@@ -92,6 +92,15 @@ npm run dev:http  # 前端以 Postgres 为数据源
 
 首次打开会载入 12 位虚构校友（姓名为示例），右上角有「演示数据」标记。
 点「后台 → 清空演示数据」即可清空。
+
+## 手册
+
+| 文档 | 给谁看 |
+|---|---|
+| [DEVELOPER.md](DEVELOPER.md) | 下一个接手代码的人 |
+| [docs/roles/](docs/roles/) | 会长 / 管理者 / 财务 / IT / 校友 / 观察者（非技术，按任务写） |
+| [docs/16-上线部署手册.md](docs/16-上线部署手册.md) | 从零把整套跑上线 |
+| [docs/17-密钥与账号管理.md](docs/17-密钥与账号管理.md) | 账号、密钥、权限、交接 |
 
 ## 部署与自动化
 

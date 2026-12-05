@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
 import {
   clearDemo, confirmParticipant, deleteParticipant, importState,
-  rejectParticipant, resetToDemo, updateEventRecap, updateSettings, useApp,
+  rejectParticipant, resetToDemo, setSponsorStatus, updateEventRecap,
+  updateSettings, useApp,
 } from '../app/store'
+import { SPONSOR_STATUSES, SPONSOR_STATUS_LABEL, SPONSOR_STATUS_TONE, type SponsorStatus } from '../domain/config'
 import { useRole } from '../app/roles'
 import { download, participantsToCSV, suggestionsToCSV, todayStamp } from '../data/csv'
 import { Card, Field, SectionHead } from '../ui'
@@ -352,34 +354,80 @@ export default function Admin() {
       {role === 'president' || role === 'admin' || role === 'finance' ? (
         <Card className="pad">
           <SectionHead
-            title="赞助意向"
-            desc="财务视角：档位、金额与跟进状态。"
+            title="赞助跟进"
+            desc="从「待联系」到「已打款」，每一步都有人负责、有记录。"
             action={
               <span className="muted">
-                {sponsors.length} 条 · 合计 ¥{sponsors.reduce((sum, item) => sum + (item.amount ?? 0), 0).toLocaleString('zh-CN')}
+                {sponsors.length} 条 · 意向合计 ¥{sponsors.reduce((sum, item) => sum + (item.amount ?? 0), 0).toLocaleString('zh-CN')}
+                {' · '}已打款 ¥{sponsors.filter((i) => i.status === 'paid').reduce((sum, item) => sum + (item.amount ?? 0), 0).toLocaleString('zh-CN')}
               </span>
             }
           />
+
+          <div className="grid grid-4" style={{ marginBottom: 16 }}>
+            {SPONSOR_STATUSES.map((status) => {
+              const count = sponsors.filter((item) => (item.status ?? 'new') === status).length
+              const amount = sponsors
+                .filter((item) => (item.status ?? 'new') === status)
+                .reduce((sum, item) => sum + (item.amount ?? 0), 0)
+              return (
+                <div className="stat" key={status}>
+                  <div className="stat-value">{count}</div>
+                  <div className="stat-label">{SPONSOR_STATUS_LABEL[status]}</div>
+                  <div className="stat-hint">¥{amount.toLocaleString('zh-CN')}</div>
+                </div>
+              )
+            })}
+          </div>
+
           {sponsors.length === 0 ? (
             <div className="empty">还没有赞助意向。活动页右上角有「我要赞助」入口。</div>
           ) : (
             <div className="table-wrap">
               <table className="table">
-                <thead><tr><th>公司</th><th>金额</th><th>档位</th><th>联系人</th><th>留言</th></tr></thead>
+                <thead>
+                  <tr><th>公司</th><th>金额</th><th>档位</th><th>联系人</th><th>状态</th><th>跟进备注</th></tr>
+                </thead>
                 <tbody>
                   {sponsors.map((item) => (
                     <tr key={item.id}>
                       <td>{item.company}</td>
                       <td className="ledger-in">¥{(item.amount ?? 0).toLocaleString('zh-CN')}</td>
-                      <td>{item.tier}</td>
+                      <td><span className="tag tag-gray">{item.tier}</span></td>
                       <td className="mono">{item.contact || '—'}</td>
-                      <td>{item.message || '—'}</td>
+                      <td>
+                        <select
+                          className="input input-sm"
+                          data-testid={'sponsor-status-' + item.id}
+                          value={item.status ?? 'new'}
+                          onChange={(e) => setSponsorStatus(item.id, e.target.value as SponsorStatus)}
+                        >
+                          {SPONSOR_STATUSES.map((status) => (
+                            <option key={status} value={status}>{SPONSOR_STATUS_LABEL[status]}</option>
+                          ))}
+                        </select>
+                      </td>
+                      <td>
+                        <input
+                          className="input input-sm"
+                          defaultValue={item.followUpNote}
+                          placeholder="例：已发权益说明，等财务打款"
+                          onBlur={(e) => {
+                            if (e.target.value !== item.followUpNote) {
+                              setSponsorStatus(item.id, (item.status ?? 'new') as SponsorStatus, e.target.value)
+                            }
+                          }}
+                        />
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
+          <p className="muted small" style={{ marginTop: 10 }}>
+            「已打款」后，请到「记账」页补一笔收入，意向与实际到账分开记。
+          </p>
         </Card>
       ) : null}
 

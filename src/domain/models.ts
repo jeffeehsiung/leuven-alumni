@@ -6,6 +6,7 @@ import type {
   CompanyStage,
   LedgerCategory,
   ParticipantStatus,
+  SponsorStatus,
   ContribForm,
   ContribType,
   Industry,
@@ -17,7 +18,7 @@ import type { NeedId, ParticipantId, RegistrationCode, SuggestionId } from './id
 
 export type {
   CompanyStage, ContribForm, ContribType, Industry, LedgerCategory, NeedType,
-  ParticipantStatus, SuggestCat, SuggestStatus,
+  ParticipantStatus, SponsorStatus, SuggestCat, SuggestStatus,
 }
 
 export interface Consent {
@@ -146,6 +147,9 @@ export interface SponsorInquiry {
   readonly contact: string
   readonly tier: string
   readonly amount: number
+  readonly status: SponsorStatus
+  readonly followUpNote: string
+  readonly updatedAt: string
   readonly message: string
   readonly createdAt: string
 }

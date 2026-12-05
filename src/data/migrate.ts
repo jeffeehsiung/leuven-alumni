@@ -75,9 +75,17 @@ export function migrateSnapshot(raw: unknown, fallback: () => AppSnapshot): AppS
     ledger: Array.isArray(raw.ledger) ? (raw.ledger as AppSnapshot['ledger']) : [],
     events: Array.isArray(raw.events) ? (raw.events as AppSnapshot['events']) : [],
     feedback: Array.isArray(raw.feedback) ? (raw.feedback as AppSnapshot['feedback']) : [],
-    sponsors: Array.isArray(raw.sponsors) ? (raw.sponsors as AppSnapshot['sponsors']) : [],
+
     notifications: Array.isArray(raw.notifications)
       ? (raw.notifications as AppSnapshot['notifications'])
+      : [],
+    sponsors: Array.isArray(raw.sponsors)
+      ? (raw.sponsors as AppSnapshot['sponsors']).map((item) => ({
+          ...item,
+          status: item.status ?? 'new',
+          followUpNote: item.followUpNote ?? '',
+          updatedAt: item.updatedAt ?? item.createdAt,
+        }))
       : [],
     participants,
     needs: Array.isArray(raw.needs) ? (raw.needs as AppSnapshot['needs']) : [],

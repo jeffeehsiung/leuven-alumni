@@ -412,6 +412,25 @@ export function sponsorBand(amount: number): SponsorBand {
   return matched
 }
 
+/* ---------------- 赞助跟进状态 ---------------- */
+
+export const SPONSOR_STATUSES = ['new', 'contacted', 'confirmed', 'paid'] as const
+export type SponsorStatus = (typeof SPONSOR_STATUSES)[number]
+
+export const SPONSOR_STATUS_LABEL: Record<SponsorStatus, string> = {
+  new: '待联系',
+  contacted: '已联系',
+  confirmed: '已确认',
+  paid: '已打款',
+}
+
+export const SPONSOR_STATUS_TONE: Record<SponsorStatus, string> = {
+  new: 'amber',
+  contacted: 'blue',
+  confirmed: 'violet',
+  paid: 'green',
+}
+
 /* ---------------- 问卷分值 ---------------- */
 
 export const SCORE_LABELS = ['完全没达到', '比较弱', '一般', '基本达到', '完全达到'] as const
