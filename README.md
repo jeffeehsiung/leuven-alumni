@@ -65,7 +65,7 @@ npm run dev      # 本地开发，默认 http://localhost:5273
 npm run hooks:install  # 一次性：启用 .githooks（push 前自动跑 verify）
 npm run verify   # 类型 + 单测 + 导入器测试 + 构建
 npm run build    # 生产构建（不含测试），产物在 dist/
-npm test         # 65 个单元测试（vitest）
+npm test         # 106 个单元测试（vitest）
 npm run test:server  # 7 个导入器单测（node:test，不联网）
 npm run preview  # 预览构建结果，http://localhost:4173
 ```
@@ -186,6 +186,9 @@ npm run dev:http  # 前端以 Postgres 为数据源
 | `scripts/e2e-flows.mjs` | 主流程回归：报名→名帖墙→改资料→确认→签到→换桌→记账 |
 | `scripts/e2e-directory.mjs` | 名录→报名带出→提交全链路 |
 | `scripts/e2e-edge.mjs` | 边界：空字段活动出海报、导出 CSV |
+| `scripts/e2e-claim.mjs` | 认领流程：导入占位 → 认领 → 补微信号 |
+| `scripts/e2e-patch.mjs` | 验证前端走 `/api/patch` 单行写入 |
+| `scripts/install-hooks.mjs` | 启用 `.githooks`（push 前跑 verify） |
 | `scripts/qa.mjs` | 主流程自动化测试（19 项断言） |
 | `scripts/qa2.mjs` | 角色边界自动化测试（11 项断言） |
 

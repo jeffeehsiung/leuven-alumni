@@ -15,19 +15,21 @@
 
 ```bash
 npm install
-npm run dev      # http://localhost:5273
-npm test         # 49 个单元测试
-npm run build    # 提交前必须通过
+npm run hooks:install   # 一次性：启用 push 前自动检查
+npm run dev             # http://localhost:5273
+npm run verify          # 类型 + 单测 + 导入器测试 + 构建
 ```
 
 完整说明见 [DEVELOPER.md](DEVELOPER.md)。
 
 ## 提交前必须做的事
 
-- [ ] `npm run build` 通过（含 TypeScript 类型检查）
-- [ ] `npm test` 全绿
-- [ ] 改了 UI 的话，跑一遍 `node scripts/qa.mjs`
+- [ ] `npm run verify` 通过（装了 hook 的话 push 时会自动拦）
+- [ ] 改了 UI 的话，跑一遍 `node scripts/audit.mjs`
 - [ ] 没有提交任何密钥、`.env`、真实校友数据
+
+> `npm run build` 只检查生产代码；测试文件的类型错误由 `npm run typecheck` 抓，
+> 这样测试写坏不会拖垮线上部署。
 
 ## 代码约定（四条）
 
