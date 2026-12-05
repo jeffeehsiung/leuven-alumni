@@ -220,3 +220,49 @@ describe('AppStore 其它用例', () => {
     expect(store.getSnapshot().settings.eventName).toBe(DEFAULT_EVENT.eventName)
   })
 })
+
+describe('updateProfile', () => {
+  it('改需求后，需求墙上的帖子跟着重建', async () => {
+    const { store } = await makeStore()
+    const created = await store.register({ ...input, needTypes: ['找合作'], needText: '想找材料企业' })
+    if (!created.ok) throw new Error('register failed')
+    const person = created.value
+    store.updateProfile(person.id, {
+      keywords: ['新材料'],
+      needTypes: ['找投资'],
+      needText: '想找天使轮',
+      title: person.title,
+      company: person.company,
+      industry: person.industry,
+      interests: person.interests,
+      contrib: person.contrib,
+      consent: person.consent,
+    })
+    const updated = store.snapshot.participants.find((p) => p.id === person.id)!
+    expect(updated.needTypes).toEqual(['找投资'])
+    expect(updated.keywords).toEqual(['新材料'])
+    const posts = store.snapshot.needs.filter((n) => n.authorId === person.id)
+    expect(posts).toHaveLength(1)
+    expect(posts[0].type).toBe('找投资')
+    expect(posts[0].text).toBe('想找天使轮')
+  })
+
+  it('清空需求描述时，帖子被移除', async () => {
+    const { store } = await makeStore()
+    const created = await store.register({ ...input, needTypes: ['找合作'], needText: '想找材料企业' })
+    if (!created.ok) throw new Error('register failed')
+    const person = created.value
+    store.updateProfile(person.id, {
+      keywords: [],
+      needTypes: [],
+      needText: '',
+      title: person.title,
+      company: person.company,
+      industry: person.industry,
+      interests: person.interests,
+      contrib: person.contrib,
+      consent: person.consent,
+    })
+    expect(store.snapshot.needs.filter((n) => n.authorId === person.id)).toHaveLength(0)
+  })
+})

@@ -365,6 +365,39 @@ export class AppStore {
     return { created: created.length, failed }
   }
 
+  /**
+   * 校友自己改资料。只改允许改的字段，编号与状态不动。
+   * 需求墙上的帖子跟着重建，保证「名帖墙写什么，需求墙就是什么」。
+   */
+  updateProfile(
+    id: string,
+    patch: {
+      keywords: readonly string[]
+      needTypes: Participant['needTypes']
+      needText: string
+      title: string
+      company: string
+      industry: string
+      interests: Participant['interests']
+      contrib: Participant['contrib']
+      consent: Participant['consent']
+    },
+  ): void {
+    const participants = this.snapshot.participants.map((person) =>
+      person.id === id ? ({ ...person, ...patch } as Participant) : person,
+    )
+    const updated = participants.find((person) => person.id === id)
+    if (!updated) return
+
+    const others = this.snapshot.needs.filter((need) => need.authorId !== id)
+    const rebuilt =
+      updated.needText.trim() && updated.needTypes.length > 0
+        ? updated.needTypes.map((type) => this.buildNeed(updated, type))
+        : []
+
+    this.commit({ ...this.snapshot, participants, needs: [...rebuilt, ...others] })
+  }
+
   /** 记住某场活动选定的海报风格 */
   setEventPosterStyle(id: string, styleId: string): void {
     const events = this.snapshot.events.map((event) =>
@@ -672,6 +705,8 @@ export const setEventPosterStyle = (id: string, styleId: string): void =>
   store.setEventPosterStyle(id, styleId)
 export const importRoster = (entries: Parameters<AppStore['importRoster']>[0]) =>
   store.importRoster(entries)
+export const updateProfile = (id: string, patch: Parameters<AppStore['updateProfile']>[1]): void =>
+  store.updateProfile(id, patch)
 export const removeEvent = (id: string): void => store.removeEvent(id)
 export const addLedgerEntry = (input: Parameters<AppStore['addLedgerEntry']>[0]): void =>
   store.addLedgerEntry(input)

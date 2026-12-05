@@ -15,6 +15,7 @@ import { personaLabel, rankByMatch, type MatchResult } from '../domain/matching'
 import { downloadVCard, toCardText } from '../data/vcard'
 import { Card, Empty, Modal, SectionHead } from '../ui'
 import CardFace from '../components/CardFace'
+import EditProfile from '../components/EditProfile'
 
 function MatchRow({
   rank,
@@ -77,6 +78,7 @@ export default function Cards() {
   const [active, setActive] = useState<Participant | null>(null)
   const [faceToFace, setFaceToFace] = useState<Participant | null>(null)
   const [copied, setCopied] = useState('')
+  const [editing, setEditing] = useState(false)
 
   const me = people.find((person) => person.id === meId) ?? people[0]
 
@@ -156,7 +158,10 @@ export default function Cards() {
 
           <div className="card-actions">
             <div className="btn-row">
-              <button className="btn btn-primary" onClick={() => copyText(me)}>
+              <button className="btn btn-primary" data-testid="profile-edit" onClick={() => setEditing(true)}>
+                编辑我的信息
+              </button>
+              <button className="btn btn-ghost" onClick={() => copyText(me)}>
                 {copied === me.id ? '已复制 ✓' : '复制名片文本'}
               </button>
               <button className="btn btn-ghost" onClick={() => downloadVCard(me)}>
@@ -308,6 +313,8 @@ export default function Cards() {
           </div>
         ) : null}
       </Modal>
+
+      <EditProfile open={editing} onClose={() => setEditing(false)} person={me} />
 
       <Modal open={faceToFace !== null} onClose={() => setFaceToFace(null)} title="面对面 · 把这块给对方看">
         {faceToFace ? <CardFace person={faceToFace} large /> : null}
