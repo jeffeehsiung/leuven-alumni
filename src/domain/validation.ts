@@ -4,6 +4,7 @@
  */
 import { COMPANY_STAGES, INDUSTRIES, LIMITS, type CompanyStage, type Industry } from './config'
 import type { RegisterInput } from './models'
+import { canonicalTag, canonicalTags } from './canonical'
 import { fail, ok, type Result } from './result'
 
 export interface ValidationIssue {
@@ -31,10 +32,28 @@ const splitKeywords = (raw: string): readonly string[] =>
     .slice(0, LIMITS.keywords.max)
 
 /** 时间 O(k + t)，空间 O(k + t)，t = 兴趣标签总数 */
+/** 中英文输入收敛到同一份存储值 */
+function normalizeInput(input: RegisterInput): RegisterInput {
+  return {
+    ...input,
+    industry: canonicalTag(input.industry),
+    needTypes: canonicalTags(input.needTypes) as RegisterInput['needTypes'],
+    interests: {
+      bizCollab: canonicalTags(input.interests.bizCollab),
+      bizEvent: canonicalTags(input.interests.bizEvent),
+      socialCollab: canonicalTags(input.interests.socialCollab),
+      socialEvent: canonicalTags(input.interests.socialEvent),
+    },
+    contrib: { ...input.contrib, types: canonicalTags(input.contrib.types) as RegisterInput['contrib']['types'] },
+    companyStage: canonicalTag(input.companyStage) as RegisterInput['companyStage'],
+  }
+}
+
 export function validateRegistration(
   input: RegisterInput,
 ): Result<ValidRegistration, readonly ValidationIssue[]> {
   const issues: ValidationIssue[] = []
+  input = normalizeInput(input)
 
   const name = input.name.trim()
   if (!name) issues.push({ field: 'name', message: '请填写姓名' })

@@ -446,6 +446,25 @@ import { tr } from '../i18n'
 **活动名与地点**：`settings.eventNameEn` / `settings.venueEn` 是可选字段，
 英文模式优先用它们，避免把组织方名称也翻译错。
 
+### 语言不能造成数据分裂
+
+**存储永远是中文常量**，英文只存在于展示层：
+
+```
+输入：Solution Collab（英文界面点选）
+  ↓ canonicalTag()
+存储：技术合作
+  ↓ tr()
+展示：Solution Collab
+```
+
+- `domain/canonical.ts`：`canonicalTag()` 把中文或英文收敛到同一个值
+- 入口全过一遍：`validateRegistration`（报名/编辑资料）、`migrateSnapshot`（老数据自愈）
+- 匹配算法比较的是**存储值**，所以中英用户天然互通
+
+不这么做的话，一个人填「技术合作」、另一个人填「Solution Collab」，
+匹配和筛选中就会变成两个不同的标签——这正是要避免的隔阂。
+
 ## 8. 测试
 
 - 单测覆盖领域逻辑与 store 用例（49 个），不需要 DOM。

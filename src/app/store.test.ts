@@ -565,3 +565,52 @@ describe('保存冲突', () => {
     expect(store.getSnapshot().settings.eventName).toBe('别人刚改的')
   })
 })
+
+describe('语言不成为隔阂', () => {
+  it('用英文填的标签会存成中文常量，能和中文用户匹配', async () => {
+    const { store } = await makeStore()
+
+    const zh = await store.register({
+      ...input,
+      name: '中文甲',
+      wechat: 'wx_zh',
+      industry: '半导体/集成电路',
+      needTypes: ['找合作'],
+      interests: {
+        bizCollab: ['技术合作'],
+        bizEvent: ['技术沙龙'],
+        socialCollab: [],
+        socialEvent: [],
+      },
+    })
+    const en = await store.register({
+      ...input,
+      name: 'English Bob',
+      wechat: 'wx_en',
+      industry: 'Semiconductors',
+      needTypes: ['Partnership'],
+      interests: {
+        bizCollab: ['Solution Collab'],
+        bizEvent: ['Tech Salon'],
+        socialCollab: [],
+        socialEvent: [],
+      },
+    })
+    expect(zh.ok && en.ok).toBe(true)
+    if (!zh.ok || !en.ok) return
+
+    const people = store.getSnapshot().participants
+    const bob = people.find((p) => p.name === 'English Bob')!
+    // 存储层只剩中文常量
+    expect(bob.industry).toBe('半导体/集成电路')
+    expect(bob.needTypes).toEqual(['找合作'])
+    expect(bob.interests.bizCollab).toEqual(['技术合作'])
+
+    // 匹配能对上
+    const { scoreMatch } = await import('../domain/matching')
+    const zhPerson = people.find((p) => p.name === '中文甲')!
+    const result = scoreMatch(zhPerson, bob)
+    expect(result.score).toBeGreaterThan(0)
+    expect(result.reasonDetails.some((r) => r.kind === 'bizCollab')).toBe(true)
+  })
+})

@@ -4,6 +4,7 @@
  * 原则：宁可丢弃演示数据重新种子化，也不要把半个对象塞进 UI 里炸掉。
  */
 import { DEFAULT_EVENT, STORAGE } from '../domain/config'
+import { canonicalTag, canonicalTags } from '../domain/canonical'
 import type { AppSnapshot, EventSettings, Participant } from '../domain/models'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -23,17 +24,18 @@ function normalizeParticipant(raw: unknown): Participant | null {
 
   const interests = isRecord(raw.interests)
     ? {
-        bizCollab: Array.isArray(raw.interests.bizCollab) ? (raw.interests.bizCollab as string[]) : [],
-        bizEvent: Array.isArray(raw.interests.bizEvent) ? (raw.interests.bizEvent as string[]) : [],
-        socialCollab: Array.isArray(raw.interests.socialCollab) ? (raw.interests.socialCollab as string[]) : [],
-        socialEvent: Array.isArray(raw.interests.socialEvent) ? (raw.interests.socialEvent as string[]) : [],
+        bizCollab: canonicalTags(asStringArray(raw.interests.bizCollab)),
+        bizEvent: canonicalTags(asStringArray(raw.interests.bizEvent)),
+        socialCollab: canonicalTags(asStringArray(raw.interests.socialCollab)),
+        socialEvent: canonicalTags(asStringArray(raw.interests.socialEvent)),
       }
     : { bizCollab: [], bizEvent: [], socialCollab: [], socialEvent: [] }
 
   return {
     ...(raw as unknown as Participant),
+    industry: canonicalTag(String(raw.industry ?? '')) as Participant['industry'],
     keywords: asStringArray(raw.keywords),
-    needTypes: asStringArray(raw.needTypes) as Participant['needTypes'],
+    needTypes: canonicalTags(asStringArray(raw.needTypes)) as Participant['needTypes'],
     status:
       raw.status === 'confirmed' || raw.status === 'rejected' ||
       raw.status === 'pending' || raw.status === 'waitlisted'
@@ -43,7 +45,7 @@ function normalizeParticipant(raw: unknown): Participant | null {
     wechat: typeof raw.wechat === 'string' ? raw.wechat : '',
     title: typeof raw.title === 'string' ? raw.title : '',
     email: typeof raw.email === 'string' ? raw.email : '',
-    companyStage: typeof raw.companyStage === 'string' ? (raw.companyStage as Participant['companyStage']) : '大型企业',
+    companyStage: canonicalTag(typeof raw.companyStage === 'string' ? raw.companyStage : '') as Participant['companyStage'],
     isFounder: raw.isFounder === true,
     hasStartupIdea: raw.hasStartupIdea === true,
     startupIdeaNote: typeof raw.startupIdeaNote === 'string' ? raw.startupIdeaNote : '',
