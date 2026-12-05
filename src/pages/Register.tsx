@@ -101,6 +101,7 @@ function loadDraft(): { form: FormState; restored: boolean } {
 export default function Register({ go }: { go: (id: string) => void }) {
   const { t, tv, lang } = useI18n()
   const snapshot = useApp()
+  const settings = snapshot.settings
   const { participants } = snapshot
   const capacity = capacityInfo(snapshot)
   const initial = useMemo(loadDraft, [])
@@ -327,6 +328,11 @@ export default function Register({ go }: { go: (id: string) => void }) {
 
   return (
     <div className="stack">
+      <div className="notice notice-soft" data-testid="registering-for">
+        {tv('正在报名：{x}', {
+          x: `${(lang === 'en' && settings.eventNameEn) || settings.eventName} · ${settings.eventDate}`,
+        })}
+      </div>
       <Card className="pad">
         <SectionHead
           title={t('校友报名 / 现场登记')}

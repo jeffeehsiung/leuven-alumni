@@ -481,6 +481,13 @@ e2e 脚本必须显式带 `?lang=zh`（已在脚本里处理）。
 
 **每场活动也有英文**：`EventItem.titleEn / venueEn / summaryEn`。
 
+**报名跳转**：活动卡的「报名 / 详情」会带上 `?event=<slug>&tab=register`，
+控制台切到那场活动再打开报名页。App 启动时读 `?tab=`，切标签也会写回地址栏，
+所以刷新和分享都会停在同一个页面。
+
+**settings 的扩展字段**：`eventNameEn` / `venueEn` 这类列上没有的字段，
+服务端存进 `event_extras.data.settings`，读取时合并回来。列上的字段优先。
+
 **顶部展示哪一场**：取 `events` 里 `status=upcoming` 且未过期、日期最近的那场
 （标题/地点/日期/倒计时都跟着它）。没有就回退到 `settings`。
 控制台的数据仍绑定 `settings` 对应的活动，所以组织者会额外看到

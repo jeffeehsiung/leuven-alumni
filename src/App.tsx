@@ -50,7 +50,14 @@ export default function App() {
     return slug === 'demo' || slug === 'preview' ? slug : ''
   })()
 
-  const [tab, setTab] = useState('home')
+  const [tab, setTab] = useState(() => {
+    try {
+      const fromUrl = new URLSearchParams(window.location.search).get('tab')
+      return fromUrl && TABS.some((item) => item.id === fromUrl) ? fromUrl : 'home'
+    } catch {
+      return 'home'
+    }
+  })
   const state = useApp()
   const { ready, sync } = useStoreStatus()
   const role = useRole()
@@ -126,6 +133,15 @@ export default function App() {
 
   const go = (id: string) => {
     setTab(id)
+    // 同步到地址栏，刷新/分享后还停在同一个标签
+    try {
+      const url = new URL(window.location.href)
+      if (id === 'home') url.searchParams.delete('tab')
+      else url.searchParams.set('tab', id)
+      window.history.replaceState(null, '', url.toString())
+    } catch {
+      /* ignore */
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 

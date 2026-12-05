@@ -167,6 +167,7 @@ async function loadSnapshot(slug) {
     demo: false,
     rev: Number(event.rev),
     settings: {
+      ...(extra.settings ?? {}),
       eventName: event.name,
       eventDate: new Date(event.starts_at).toISOString().slice(0, 10),
       venue: event.venue,
@@ -247,8 +248,12 @@ function participantParams(eventId, p, code) {
 }
 
 async function replaceSnapshot(client, slug, snapshot) {
-  const settings = snapshot.settings
-  const startedAt = `${settings.eventDate}T13:30:00+08:00`
+  const settings = snapshot.settings ?? {}
+  // 日期缺失会让 timestamp 解析炸成 500，这里退回今天
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(settings.eventDate ?? ''))
+    ? settings.eventDate
+    : new Date().toISOString().slice(0, 10)
+  const startedAt = `${date}T13:30:00+08:00`
 
   const eventRow = await client.query(
     `insert into events (slug, name, starts_at, venue, tables, seats_per_table, rounds, capacity)
@@ -258,7 +263,7 @@ async function replaceSnapshot(client, slug, snapshot) {
        tables = excluded.tables, seats_per_table = excluded.seats_per_table,
        rounds = excluded.rounds, capacity = excluded.capacity
      returning id, rev`,
-    [slug, settings.eventName, startedAt, settings.venue, settings.tables, settings.seatsPerTable, settings.rounds, settings.capacity ?? 160],
+    [slug, settings.eventName ?? '未命名活动', startedAt, settings.venue ?? '', settings.tables ?? 6, settings.seatsPerTable ?? 4, settings.rounds ?? 3, settings.capacity ?? 160],
   )
   const eventId = eventRow.rows[0].id
   const currentRev = Number(eventRow.rows[0].rev)
@@ -341,6 +346,8 @@ async function replaceSnapshot(client, slug, snapshot) {
     [
       slug,
       JSON.stringify({
+        // 列上没有的 settings 字段（英文活动名、英文地点…）存这里，避免每次读写丢掉
+        settings: snapshot.settings ?? {},
         events: snapshot.events ?? [],
         feedback: snapshot.feedback ?? [],
         sponsors: snapshot.sponsors ?? [],

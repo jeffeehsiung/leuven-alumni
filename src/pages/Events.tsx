@@ -13,6 +13,18 @@ import { useRole } from '../app/roles'
 import { Card, Empty, Field, Modal, SectionHead, Tag } from '../ui'
 import PosterStudio from '../components/PosterStudio'
 
+/**
+ * 跳到报名页，并把「要报哪一场」写进 URL。
+ * 控制台是按 slug 载入一份快照的，所以换 slug 就等于换活动。
+ */
+function openRegister(slug: string) {
+  if (!slug) return
+  const url = new URL(window.location.href)
+  url.searchParams.set('event', slug)
+  url.searchParams.set('tab', 'register')
+  window.location.href = url.toString()
+}
+
 function eventText(event: EventItem): { title: string; venue: string; summary: string } {
   const en = getLang() === 'en'
   return {
@@ -44,7 +56,9 @@ function EventCard({ event, onOpen }: { event: EventItem; onOpen: () => void }) 
           <span className="event-link">{tr("查看回顾 →")}</span>
         </div>
       ) : (
-        <div className="event-recap-row"><span className="event-link">{tr("报名 / 详情 →")}</span></div>
+        <div className="event-recap-row">
+          <span className="event-link">{tr("报名 / 详情 →")}</span>
+        </div>
       )}
     </button>
   )
@@ -293,7 +307,15 @@ export default function Events({ go }: { go: (id: string) => void }) {
                 {role === 'observer' ? (
                   <div className="notice notice-warn">{tr("你还在观望 —— 报名需要先加入校友会。可先看往届回顾。")}</div>
                 ) : (
-                  <button className="btn btn-ghost" onClick={() => { setDetail(null); go('register') }}>
+                  <button
+                    className="btn btn-ghost"
+                    data-testid="event-register"
+                    onClick={() => {
+                      setDetail(null)
+                      if (detail.slug) openRegister(detail.slug)
+                      else go('register')
+                    }}
+                  >
                     {tr('立即报名')}
                   </button>
                 )}

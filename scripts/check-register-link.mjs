@@ -1,0 +1,21 @@
+import puppeteer from 'puppeteer-core'
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const browser = await puppeteer.launch({ executablePath: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser', headless: 'new', args: ['--no-sandbox'] })
+const page = await browser.newPage()
+await page.setCacheEnabled(false)
+await page.setViewport({ width: 1280, height: 900 })
+await page.goto('http://localhost:4174/?lang=en', { waitUntil: 'networkidle0' }).catch(async () => {
+  await page.goto('http://localhost:4173/?lang=en', { waitUntil: 'networkidle0' })
+})
+await wait(1800)
+await page.evaluate(() => { [...document.querySelectorAll('button.tab')].find(x=>x.textContent.includes('Events'))?.click() })
+await wait(800)
+console.log('活动卡:', await page.evaluate(() => [...document.querySelectorAll('.event-title')].map(n=>n.textContent.trim())))
+// 打开第一场（Belgian Christmas）
+await page.evaluate(() => document.querySelector('.event-card')?.click())
+await wait(700)
+await page.evaluate(() => document.querySelector('[data-testid="event-register"]')?.click())
+await wait(1800)
+console.log('URL:', page.url())
+console.log('页面:', await page.evaluate(() => document.querySelector('[data-testid="registering-for"]')?.textContent?.trim() ?? document.querySelector('.main h1, .main h2')?.textContent?.trim()))
+await browser.close()

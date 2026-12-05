@@ -835,4 +835,5 @@ export const EN: Record<string, string> = {
   "切换到这场活动": "Switch to this event",
   "当前控制台在管理另一场活动": "The console is currently managing another event",
   "{n} 天后开场": "in {n} days",
+  "正在报名：{x}": "Registering for: {x}",
 }

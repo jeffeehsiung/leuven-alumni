@@ -1085,3 +1085,4 @@ select.input {
   border: 1px solid var(--line, #e7e3da);
   font-size: 14px;
 }
+.notice-soft { background: var(--wash, #f4f1e9); color: var(--ink, #1c1a16); }
