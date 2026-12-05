@@ -514,6 +514,7 @@ export async function handleRequest(req, res) {
               needText: normalized.needText ?? '',
               contrib: normalized.contrib ?? { types: [], form: '', note: '' },
               contact: normalized.contact ?? '',
+              consent: normalized.consent ?? { publishIndustry: true, publishCompany: true, publishContact: false },
               claimedAt: new Date().toISOString(),
               source: 'registration',
             }),

@@ -153,9 +153,9 @@ export default function Register({ go }: { go: (id: string) => void }) {
       contact: person.contact,
       email: person.email,
       wechat: person.wechat,
-      publishIndustry: person.consent.publishIndustry,
-      publishCompany: person.consent.publishCompany,
-      publishContact: person.consent.publishContact,
+      publishIndustry: person.consent?.publishIndustry ?? true,
+      publishCompany: person.consent?.publishCompany ?? true,
+      publishContact: person.consent?.publishContact ?? false,
     })
   }
 
