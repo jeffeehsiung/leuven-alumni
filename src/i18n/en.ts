@@ -732,4 +732,5 @@ export const EN: Record<string, string> = {
   "还没手动选过，系统按活动自动分配了一个；点任意风格就会固定下来。": "A style was auto-picked; tap any style to lock it in.",
   "海报生成失败，请刷新页面重试。": "Poster failed to render — refresh and try again.",
   "校友会理事会": "KU Leuven Shanghai Alumni Board",
+  "立即报名": "Register now",
 }

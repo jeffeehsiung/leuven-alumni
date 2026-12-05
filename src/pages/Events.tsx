@@ -277,7 +277,7 @@ export default function Events({ go }: { go: (id: string) => void }) {
                   <div className="notice notice-warn">{tr("你还在观望 —— 报名需要先加入校友会。可先看往届回顾。")}</div>
                 ) : (
                   <button className="btn btn-ghost" onClick={() => { setDetail(null); go('register') }}>
-                    立即报名
+                    {tr('立即报名')}
                   </button>
                 )}
               </div>

@@ -1,0 +1,18 @@
+import puppeteer from 'puppeteer-core'
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const browser = await puppeteer.launch({ executablePath: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser', headless: 'new', args: ['--no-sandbox'] })
+const page = await browser.newPage()
+await page.setViewport({ width: 1320, height: 1000 })
+await page.goto('https://jeffeehsiung.github.io/leuven-alumni/?lang=en', { waitUntil: 'networkidle0' })
+await wait(2200)
+await page.select('[data-testid="role-select"]', 'admin')
+await wait(500)
+const gate = await page.$('[data-testid="admin-passcode"]')
+if (gate) { await page.type('[data-testid="admin-passcode"]', 'kuleuven'); await page.click('[data-testid="admin-passcode-ok"]'); await wait(1500) }
+await page.evaluate(() => { [...document.querySelectorAll('button.tab')].find(x=>x.textContent.includes('Events'))?.click() })
+await wait(800)
+await page.evaluate(() => { document.querySelector('.event-card, .event')?.click() })
+await wait(800)
+console.log('活动弹窗按钮:', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('.modal button')].map(b=>b.textContent.trim()))))
+console.log('弹窗正文:', (await page.evaluate(() => document.querySelector('.modal')?.innerText || '')).replace(/\n+/g,' | ').slice(0, 200))
+await browser.close()
