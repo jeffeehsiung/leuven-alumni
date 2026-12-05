@@ -3,6 +3,7 @@ import { tr } from '../i18n'
 import { useApp } from '../app/store'
 import { confirmedParticipants } from '../app/selectors'
 import { getCardMeId, setCardMeId } from '../app/prefs'
+import { SAMPLE_PERSON } from '../domain/sample'
 import {
   COMPANY_STAGES,
   INDUSTRIES,
@@ -80,13 +81,14 @@ function MatchRow({
   )
 }
 
-export default function Cards() {
+export default function Cards({ go }: { go?: (tab: string) => void }) {
   const { participants: all } = useApp()
   // 能看到自己（哪怕还在待确认），但推荐只用已确认的人
   const people = useMemo(() => all.filter((person) => person.status !== 'rejected'), [all])
   const confirmed = useMemo(() => confirmedParticipants(all), [all])
   const [meId, setMeId] = useState<string>(() => getCardMeId() ?? '')
   const [q, setQ] = useState('')
+  const [q2, setQ2] = useState('')
   const [industry, setIndustry] = useState('全部')
   const [stage, setStage] = useState('全部')
   const [interest, setInterest] = useState('全部')
@@ -97,12 +99,31 @@ export default function Cards() {
   const [copied, setCopied] = useState('')
   const [editing, setEditing] = useState(false)
 
-  const me = people.find((person) => person.id === meId) ?? people[0]
+  const found = people.find((person) => person.id === meId) ?? people[0]
+  const me = found ?? SAMPLE_PERSON
+  const isSample = !found
+  const [pickerOpen, setPickerOpen] = useState(false)
 
   const chooseMe = (id: string) => {
     setMeId(id)
     setCardMeId(id)
+    setPickerOpen(false)
   }
+
+  // 搜索式选择：人多也不用滚一长串
+  const pickerResults = useMemo(() => {
+    const keyword = q2.trim().toLowerCase()
+    return people
+      .filter((person) =>
+        !keyword
+          ? true
+          : [person.name, person.code, person.company, person.title]
+              .join(' ')
+              .toLowerCase()
+              .includes(keyword),
+      )
+      .slice(0, 8)
+  }, [people, q2])
 
   const ranked = useMemo(() => (me ? rankByMatch(me, confirmed) : []), [me, confirmed])
 
@@ -137,14 +158,6 @@ export default function Cards() {
     }
   }
 
-  if (!me) {
-    return (
-      <Card className="pad">
-        <Empty text={tr("还没有任何报名数据。先去「报名」录入一位校友，名片会自动生成。")} />
-      </Card>
-    )
-  }
-
   return (
     <div className="stack">
       <Card className="pad">
@@ -152,17 +165,57 @@ export default function Cards() {
           title={tr("电子名片")}
           desc={tr("报名信息自动生成名片。只有勾选了公开意愿的字段才会出现。")}
           action={
-            <select className="input" style={{ width: 'auto' }} value={me.id} onChange={(e) => chooseMe(e.target.value)}>
-              {people.map((person) => (
-                <option key={person.id} value={person.id}>
-                  {tr('我是')} {person.name}（{person.code}）
-                </option>
-              ))}
-            </select>
+            <div className="card-picker">
+              <button
+                className="btn btn-ghost btn-sm"
+                data-testid="card-picker-open"
+                onClick={() => setPickerOpen((value) => !value)}
+              >
+                {isSample ? tr('示例名片') : `${me.name} · ${me.code}`} ▾
+              </button>
+              {pickerOpen ? (
+                <div className="card-picker-pop">
+                  <input
+                    className="input"
+                    autoFocus
+                    data-testid="card-picker-search"
+                    placeholder={tr('搜名字 / 编号 / 公司')}
+                    value={q2}
+                    onChange={(e) => setQ2(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') setPickerOpen(false)
+                      if (e.key === 'Enter' && pickerResults[0]) chooseMe(pickerResults[0].id)
+                    }}
+                  />
+                  <div className="card-picker-list">
+                    {pickerResults.length === 0 ? (
+                      <div className="muted small" style={{ padding: 8 }}>{tr('没找到这个人')}</div>
+                    ) : (
+                      pickerResults.map((person) => (
+                        <button
+                          key={person.id}
+                          className={'card-picker-item' + (person.id === me.id ? ' is-active' : '')}
+                          onClick={() => chooseMe(person.id)}
+                        >
+                          <span>{person.name}</span>
+                          <span className="muted small">{person.code} · {tr(person.industry)}</span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
+              ) : null}
+            </div>
           }
         />
 
-        {me.status !== 'confirmed' ? (
+        {isSample ? (
+          <div className="notice">
+            {tr('还没有人报名，这是示例名片。报名后这里会自动换成你自己的。')}
+          </div>
+        ) : null}
+
+        {!isSample && me.status !== 'confirmed' ? (
           <div className="notice">
             你的报名还在<strong>{tr("等待确认")}</strong>，名片已经生成；确认后才会出现在名帖墙和推荐里。
           </div>
@@ -175,7 +228,11 @@ export default function Cards() {
 
           <div className="card-actions">
             <div className="btn-row">
-              <button className="btn btn-primary" data-testid="profile-edit" onClick={() => setEditing(true)}>{tr("编辑我的信息")}</button>
+              {isSample ? (
+                <button className="btn btn-primary" onClick={() => go?.('register')}>{tr('去报名')}</button>
+              ) : (
+                <button className="btn btn-primary" data-testid="profile-edit" onClick={() => setEditing(true)}>{tr("编辑我的信息")}</button>
+              )}
               <button className="btn btn-ghost" onClick={() => copyText(me)}>
                 {copied === me.id ? tr('已复制 ✓') : tr('复制名片文本')}
               </button>

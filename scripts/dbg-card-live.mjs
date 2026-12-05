@@ -1,0 +1,15 @@
+import puppeteer from 'puppeteer-core'
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const browser = await puppeteer.launch({ executablePath: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser', headless: 'new', args: ['--no-sandbox'] })
+const page = await browser.newPage()
+const errs = []
+page.on('pageerror', (e) => errs.push(e.message))
+page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 150)) })
+await page.setViewport({ width: 1280, height: 1000 })
+await page.goto('https://jeffeehsiung.github.io/leuven-alumni/?lang=en', { waitUntil: 'networkidle0' })
+await wait(2200)
+await page.evaluate(() => { [...document.querySelectorAll('button.tab')].find(x=>x.textContent.includes('E-Card'))?.click() })
+await wait(1200)
+console.log('正文:', (await page.evaluate(() => document.querySelector('.main')?.innerText || '')).slice(0, 300).replace(/\n+/g,' | '))
+console.log('错误:', JSON.stringify(errs.slice(0,3)))
+await browser.close()

@@ -750,4 +750,9 @@ export const EN: Record<string, string> = {
   "校友会": "Association",
   "填写活动反馈": "Write feedback",
   "校友会只负责审核、宣传与报名入口；场地、内容、现场都由发起人自己搞定。 一年 6 场小活动，每人负责一场，比 4 个志愿者扛一整年更可持续。": "The association handles review, promotion and sign-up only; the host owns venue, content and the day itself. Six small events a year, one owner each, beats four volunteers carrying the whole year.",
+  "搜名字 / 编号 / 公司": "Search name / code / company",
+  "没找到这个人": "No match",
+  "还没有人报名，这是示例名片。报名后这里会自动换成你自己的。": "Nobody has registered yet — this is a sample card. Yours replaces it once you register.",
+  "去报名": "Register",
+  "示例名片": "Sample card",
 }

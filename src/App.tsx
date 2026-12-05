@@ -204,7 +204,7 @@ export default function App() {
             {activeTab === 'events' && <Events go={go} />}
             {activeTab === 'register' && <Register go={go} />}
             {activeTab === 'wall' && <Wall />}
-            {activeTab === 'cards' && <Cards />}
+            {activeTab === 'cards' && <Cards go={go} />}
             {activeTab === 'needs' && <Needs />}
             {activeTab === 'stats' && <Stats />}
             {activeTab === 'feedback' && <Feedback />}
