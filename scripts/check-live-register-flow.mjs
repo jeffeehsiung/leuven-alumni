@@ -1,0 +1,22 @@
+import puppeteer from 'puppeteer-core'
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const browser = await puppeteer.launch({ executablePath: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser', headless: 'new', args: ['--no-sandbox'] })
+const page = await browser.newPage()
+await page.setViewport({ width: 1280, height: 1000, deviceScaleFactor: 2 })
+await page.goto('https://jeffeehsiung.github.io/leuven-alumni/?lang=en', { waitUntil: 'networkidle0' })
+await wait(2500)
+await page.evaluate(() => { [...document.querySelectorAll('button.tab')].find(x=>x.textContent.includes('Events'))?.click() })
+await wait(900)
+// 点 Belgian Christmas 卡片
+await page.evaluate(() => {
+  const card = [...document.querySelectorAll('.event-card')].find(c => c.textContent.includes('Belgian Christmas'))
+  card?.click()
+})
+await wait(800)
+await page.evaluate(() => document.querySelector('[data-testid="event-register"]')?.click())
+await wait(2500)
+console.log('URL:', page.url())
+console.log('报名对象:', await page.evaluate(() => document.querySelector('[data-testid="registering-for"]')?.textContent?.trim()))
+console.log('页头:', await page.evaluate(() => document.querySelector('.brand-title')?.textContent?.trim() + ' | ' + document.querySelector('.brand-sub')?.textContent?.trim().replace(/\s+/g,' ')))
+await page.screenshot({ path: 'screenshots/v57-register-for-event.png' })
+await browser.close()
