@@ -32,7 +32,7 @@ const INDUSTRY_HINTS: ReadonlyArray<readonly [RegExp, string]> = [
   [/金融|投资|基金|券商|银行|私募|VC|PE/i, '金融/投资'],
   [/制造|工业|汽车|机械|供应链|工厂/i, '制造业/工业'],
   [/软件|信息|IT|互联网|SaaS|云计算/i, '信息技术/软件'],
-  [/人工智能|AI|算法|数据|大模型/i, '人工智能/数据'],
+  [/人工智能|AI|算法|数据|大模型|多模[态態]|multimodal/i, '人工智能/数据'],
   [/能源|碳中和|光伏|储能|电力/i, '能源/碳中和'],
   [/咨询|法律|律师|会计|审计/i, '咨询/法律'],
   [/教育|培训|高校|学校/i, '教育/培训'],
@@ -51,6 +51,14 @@ const PROGRAM_HINTS: ReadonlyArray<readonly [RegExp, string]> = [
 
 const SEPARATORS = /[-–—|｜、,，\t\s]+/
 const CJK_NAME = /^[\u4e00-\u9fa5·]{2,4}$/
+/** 英文名/拼音名：Jeffee、Li Lei、O'Brien */
+const LATIN_NAME = /^[A-Za-z][A-Za-z'.-]{1,19}$/
+/** 这几个不是名字，是常见缩写 */
+const LATIN_STOP = /^(ai|cs|it|vc|pe|ee|me|mba|ceo|cto)$/i
+
+/** 像微信号的裸词：够长，或带数字/下划线 */
+const looksLikeWechat = (token: string): boolean =>
+  WECHAT_BARE.test(token) && (token.length >= 8 || /[\d_.-]/.test(token))
 
 /** 从一行里抽出年份：2012 / 12级 / 2012届 */
 function extractCohort(segments: string[]): { cohort: string; rest: string[] } {
@@ -121,10 +129,7 @@ export function parseRoster(text: string): RosterEntry[] {
       INDUSTRY_HINTS.some(([pattern]) => pattern.test(segment)) ||
       /(公司|集团|资本|基金|银行|大学|事务所|实验室)/.test(segment)
 
-    const name = rest.find((segment) => CJK_NAME.test(segment) && !looksLikeRole(segment))
-    if (!name) continue
-
-    // 微信号：先找 wx:xxx 这种，再找像 ID 的裸词
+    // 1) 先认微信号：标注形式优先，否则取「够长 / 带数字」的裸词（取靠后的）
     let wechat = ''
     let wechatSegment = ''
     for (const segment of rest) {
@@ -136,18 +141,30 @@ export function parseRoster(text: string): RosterEntry[] {
       }
     }
     if (!wechat) {
-      const bare = rest.find((segment) => WECHAT_BARE.test(segment) && segment !== name)
+      const candidates = rest.filter((segment) => looksLikeWechat(segment))
+      const bare = candidates[candidates.length - 1]
       if (bare) {
         wechat = bare
         wechatSegment = bare
       }
     }
 
+    // 2) 再认姓名：中文 2-4 字，或英文/拼音（排除 AI/CS 这类缩写）
+    const name = rest.find(
+      (segment) =>
+        segment !== wechatSegment &&
+        !looksLikeRole(segment) &&
+        (CJK_NAME.test(segment) || (LATIN_NAME.test(segment) && !LATIN_STOP.test(segment))),
+    )
+    if (!name) continue
+
     const others = rest.filter((segment) => segment !== name && segment !== wechatSegment)
     const joined = others.join(' ')
+    // 公司名：优先带「公司/资本/科技」这类后缀的，否则取最后一个不像行业词的
+    const companyCandidates = others.filter((segment) => !looksLikeRole(segment))
     const company =
       others.find((segment) => /(公司|集团|资本|基金|科技|银行|大学|事务所|实验室)/.test(segment)) ??
-      others[others.length - 1] ??
+      companyCandidates[companyCandidates.length - 1] ??
       ''
 
     entries.push({

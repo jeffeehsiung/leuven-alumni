@@ -70,3 +70,38 @@ describe('parseRoster · 微信号', () => {
     expect(entry.wechat).toBe('')
   })
 })
+
+describe('parseRoster · 英文名 / 拼音名', () => {
+  it('英文名 + 裸微信号（用户报的 case）', () => {
+    const list = parseRoster('jeffee 2020 多模態模型  jeffeehsiung')
+    expect(list).toHaveLength(1)
+    const [entry] = list
+    expect(entry.name).toBe('jeffee')
+    expect(entry.cohort).toBe('2020')
+    expect(entry.wechat).toBe('jeffeehsiung')
+    expect(entry.industry).toBe('人工智能/数据')
+  })
+
+  it('英文全名带空格', () => {
+    const [entry] = parseRoster('Jeffee Li 2019 AI jeffeehsiung')
+    expect(entry.name).toBe('Jeffee')
+    expect(entry.wechat).toBe('jeffeehsiung')
+  })
+
+  it('拼音名 + 横线分隔', () => {
+    const [entry] = parseRoster('Zhang Wei-2018-半导体-华虹')
+    expect(entry.name).toMatch(/Zhang/i)
+    expect(entry.cohort).toBe('2018')
+  })
+
+  it('多个英文词时，长的是微信号', () => {
+    const [entry] = parseRoster('Amy 2016 消费 retail amy_wx_2024')
+    expect(entry.name).toBe('Amy')
+    expect(entry.wechat).toBe('amy_wx_2024')
+  })
+
+  it('AI/CS 这种缩写不会被当成名字', () => {
+    const [entry] = parseRoster('王芳 2018 AI cs_zhang')
+    expect(entry.name).toBe('王芳')
+  })
+})
