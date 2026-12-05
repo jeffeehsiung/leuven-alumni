@@ -231,10 +231,15 @@ export default function App() {
             title={t('切换活动')}
           >
             {(allEvents.length > 0
-              ? allEvents.map((event) => ({
-                  slug: event.slug,
-                  label: `${(lang === 'en' && event.nameEn) || event.name} · ${event.date}`,
-                }))
+              ? allEvents.map((event) => {
+                  // 服务端没给英文名时，用快照里同 slug 的 titleEn 兜底
+                  const local = state.events.find((item) => item.slug === event.slug)
+                  const english = event.nameEn || (local && local.titleEn) || ''
+                  return {
+                    slug: event.slug,
+                    label: `${(lang === 'en' && english) || event.name} · ${event.date}`,
+                  }
+                })
               : state.events.map((event) => ({
                   slug: event.slug,
                   label: `${lang === 'en' && event.titleEn ? event.titleEn : event.title} · ${event.date}`,
