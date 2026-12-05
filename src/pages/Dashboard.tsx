@@ -140,7 +140,7 @@ export default function Dashboard({ go }: { go: (id: string) => void }) {
             </>
           ) : (
             <>
-              当前是<strong>演示数据</strong>（{stats.registered} 位虚构校友）。正式启用前，请到「后台 → 清空演示数据」。
+              当前是<strong>{tr("演示数据")}</strong>（{stats.registered} 位虚构校友）。正式启用前，请到「后台 → 清空演示数据」。
             </>
           )}
         </div>

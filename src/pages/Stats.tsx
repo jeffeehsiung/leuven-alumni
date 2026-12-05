@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { tr } from '../i18n'
 import { useApp } from '../app/store'
 import { capacityInfo, confirmedParticipants, interestHeat, needPeers, needTypeStats } from '../app/selectors'
 import { Card, SectionHead, Stat, Tag } from '../ui'
@@ -38,10 +39,10 @@ export default function Stats() {
         />
 
         <div className="grid grid-4">
-          <Stat label="已确认校友" value={people.length} hint={`名额 ${capacity.capacity}，剩余 ${capacity.remaining}`} />
-          <Stat label="创始人" value={founders} hint="自己创业或初创公司" />
-          <Stat label="有创业想法" value={ideaPeople} hint="可能正在找合伙人" />
-          <Stat label="愿意提供资源" value={contributing} hint="填了贡献意愿" />
+          <Stat label={tr("已确认校友")} value={people.length} hint={`名额 ${capacity.capacity}，剩余 ${capacity.remaining}`} />
+          <Stat label={tr("创始人")} value={founders} hint="自己创业或初创公司" />
+          <Stat label={tr("有创业想法")} value={ideaPeople} hint="可能正在找合伙人" />
+          <Stat label={tr("愿意提供资源")} value={contributing} hint="填了贡献意愿" />
         </div>
       </Card>
 
@@ -143,9 +144,9 @@ export default function Stats() {
           想看完整名片请到「名帖墙」或「电子名片」，那里也只会显示本人授权过的字段。
         </p>
         <div className="tag-row">
-          <Tag color="gray">不含联系方式</Tag>
-          <Tag color="gray">不含邮箱</Tag>
-          <Tag color="gray">仅已确认校友计入</Tag>
+          <Tag color="gray">{tr("不含联系方式")}</Tag>
+          <Tag color="gray">{tr("不含邮箱")}</Tag>
+          <Tag color="gray">{tr("仅已确认校友计入")}</Tag>
         </div>
       </Card>
     </div>

@@ -71,9 +71,9 @@ export default function Feedback() {
   return (
     <div className="stack">
       <div className="grid grid-3">
-        <Stat label="收到建议" value={suggestions.length} hint="每条都会被记录，不会消失在群聊里" />
-        <Stat label="已回复" value={replied} hint="回复比采纳更重要" />
-        <Stat label="待回复" value={pending} hint={pending > 0 ? '这是组织者的欠账' : '全部处理完了'} />
+        <Stat label={tr("收到建议")} value={suggestions.length} hint="每条都会被记录，不会消失在群聊里" />
+        <Stat label={tr("已回复")} value={replied} hint="回复比采纳更重要" />
+        <Stat label={tr("待回复")} value={pending} hint={pending > 0 ? '这是组织者的欠账' : '全部处理完了'} />
       </div>
 
       <Card className="pad">
@@ -82,7 +82,7 @@ export default function Feedback() {
           desc="这里不是群聊。每条建议会被计数、分类、回复，而不是变成一场辩论。"
         />
 
-        <Field label="这条建议属于" required>
+        <Field label={tr("这条建议属于")} required>
           <div className="chip-row">
             {SUGGEST_CATS.map((c) => (
               <button
@@ -97,7 +97,7 @@ export default function Feedback() {
           </div>
         </Field>
 
-        <Field label="具体建议" required hint={tr("说清楚「下次怎么改」，比「这次不好」有用一百倍")}>
+        <Field label={tr("具体建议")} required hint={tr("说清楚「下次怎么改」，比「这次不好」有用一百倍")}>
           <textarea
             className="input textarea"
             rows={3}
@@ -118,7 +118,7 @@ export default function Feedback() {
             />
           </Field>
           <div className="field">
-            <span className="field-label">匿名提交</span>
+            <span className="field-label">{tr("匿名提交")}</span>
             <label className="check-row">
               <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
               不显示我的名字（组织者仍会看到内容）

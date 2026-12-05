@@ -36,11 +36,11 @@ export default function Needs() {
               ))}
             </select>
           </Field>
-          <Field label="署名" hint={tr("可留空，显示为匿名校友")}>
+          <Field label={tr("署名")} hint={tr("可留空，显示为匿名校友")}>
             <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={tr("例如：张靖 08 材料")} />
           </Field>
         </div>
-        <Field label="需求描述" required>
+        <Field label={tr("需求描述")} required>
           <textarea
             className="input textarea"
             rows={2}

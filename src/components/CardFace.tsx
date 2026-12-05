@@ -35,8 +35,8 @@ export default function CardFace({ person, large = false }: { person: Participan
         <span className="tag tag-blue">{person.industry}</span>
         <span className="tag tag-gray">{person.companyStage}</span>
         {isStartup ? <span className="tag tag-violet">新创</span> : null}
-        {person.isFounder ? <span className="tag tag-rose">创始人</span> : null}
-        {person.hasStartupIdea ? <span className="tag tag-amber">有创业想法</span> : null}
+        {person.isFounder ? <span className="tag tag-rose">{tr("创始人")}</span> : null}
+        {person.hasStartupIdea ? <span className="tag tag-amber">{tr("有创业想法")}</span> : null}
       </div>
 
       {person.hasStartupIdea && person.startupIdeaNote ? (
