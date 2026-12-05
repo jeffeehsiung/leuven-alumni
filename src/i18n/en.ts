@@ -840,4 +840,7 @@ export const EN: Record<string, string> = {
   "演示口令：kuleuven": "Demo passcode: kuleuven",
   "点这里试试管理者的视角——很多志愿者就是这么开始的": "Try the organizer view — that's how most volunteers start",
   "复制口令": "Copy passcode",
+  "编辑我的名片": "Edit my card",
+  "报名参加这场活动": "Register for this event",
+  "我已经报名了，找我的名片": "I already registered — find my card",
 }

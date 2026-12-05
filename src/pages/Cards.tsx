@@ -213,9 +213,18 @@ export default function Cards({ go }: { go?: (tab: string) => void }) {
           <div className="card-actions">
             <div className="btn-row">
               {isSample ? (
-                <button className="btn btn-primary" onClick={() => go?.('register')}>{tr('去报名')}</button>
+                <>
+                  <button className="btn btn-primary" data-testid="card-register" onClick={() => go?.('register')}>
+                    {tr('报名参加这场活动')}
+                  </button>
+                  <button className="btn btn-ghost" data-testid="card-find-me" onClick={() => setPickerOpen(true)}>
+                    {tr('我已经报名了，找我的名片')}
+                  </button>
+                </>
               ) : (
-                <button className="btn btn-primary" data-testid="profile-edit" onClick={() => setEditing(true)}>{tr("编辑我的信息")}</button>
+                <button className="btn btn-primary" data-testid="profile-edit" onClick={() => setEditing(true)}>
+                  {tr('编辑我的名片')}
+                </button>
               )}
               <button className="btn btn-ghost" onClick={() => copyText(me)}>
                 {copied === me.id ? tr('已复制 ✓') : tr('复制名片文本')}
