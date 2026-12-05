@@ -355,6 +355,7 @@ async function replaceSnapshot(client, slug, snapshot) {
 /* ---------------------- 活动链接导入 ---------------------- */
 import { importFromUrl, ImportError, supportedPlatforms } from './importers/index.mjs'
 import { applyOps } from './patch.mjs'
+import { canonicalParticipant } from './canonical.mjs'
 
 export async function handleRequest(req, res) {
   res.__req = req
@@ -436,9 +437,10 @@ export async function handleRequest(req, res) {
         )
         const full = takenRow.rows[0].taken >= event.capacity
         const codeRow = await client.query('select next_participant_code($1) as code', [event.id])
+        const normalized = canonicalParticipant(payload)
         const inserted = await client.query(
           PARTICIPANT_INSERT + ' returning *',
-          participantParams(event.id, { ...payload, status: full ? 'waitlisted' : 'pending' }, codeRow.rows[0].code),
+          participantParams(event.id, { ...normalized, status: full ? 'waitlisted' : 'pending' }, codeRow.rows[0].code),
         )
         // 需求墙的帖子在同一个事务里建，客户端就不用再写一次快照
         const needText = String(payload.needText ?? '').trim()
@@ -455,6 +457,10 @@ export async function handleRequest(req, res) {
         json(res, 201, { participant: mapParticipant(inserted.rows[0]) })
       } catch (error) {
         await client.query('rollback')
+        // 枚举值不合法（行业/阶段/需求类型）属于客户端错误
+        if (error?.code === '22P02') {
+          return json(res, 400, { error: '字段值不在允许范围内（请用界面里的选项）' })
+        }
         throw error
       } finally {
         client.release()

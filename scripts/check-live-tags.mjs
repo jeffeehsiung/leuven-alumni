@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core'
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const browser = await puppeteer.launch({ executablePath: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser', headless: 'new', args: ['--no-sandbox'] })
+const page = await browser.newPage()
+await page.setViewport({ width: 1280, height: 1000, deviceScaleFactor: 2 })
+await page.goto('https://jeffeehsiung.github.io/leuven-alumni/?lang=en', { waitUntil: 'networkidle0' })
+await wait(2000)
+await page.evaluate(() => { const b=[...document.querySelectorAll('button.tab')].find(x=>x.textContent.includes('Register')); b?.click() })
+await wait(700)
+const chips = await page.evaluate(() => [...document.querySelectorAll('.chip')].map(c => c.textContent.trim()))
+console.log('线上标签:', JSON.stringify(chips.filter((c) => ['Tech collaboration','Joint R&D','M&A','Board games','Hiking / running','Food exploration','Music / theatre'].includes(c))))
+await page.screenshot({ path: 'screenshots/v40-tags-restored.png' })
+await browser.close()

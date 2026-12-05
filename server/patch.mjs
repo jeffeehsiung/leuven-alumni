@@ -50,6 +50,8 @@ function participantValues(eventId, person) {
   ]
 }
 
+import { canonicalParticipant } from './canonical.mjs'
+
 const CHUNK = 100
 
 /** 多行 upsert：1000 次单行写 → 10 次批量写 */
@@ -81,7 +83,9 @@ export async function applyOps(client, eventId, slug, ops, options = {}) {
     groups.get(key).push(op)
   }
 
-  let participantUpserts = (groups.get('participant:upsert') ?? []).map((op) => participantValues(eventId, op.data))
+  let participantUpserts = (groups.get('participant:upsert') ?? []).map((op) =>
+    participantValues(eventId, canonicalParticipant(op.data)),
+  )
 
   // 无口令的写入只允许改「自己的资料」，状态与编号一律沿用数据库里的值，
   // 防止校友自己把自己改成「已确认」。

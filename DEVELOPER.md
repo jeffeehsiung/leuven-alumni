@@ -465,6 +465,18 @@ import { tr } from '../i18n'
 不这么做的话，一个人填「技术合作」、另一个人填「Solution Collab」，
 匹配和筛选中就会变成两个不同的标签——这正是要避免的隔阂。
 
+### 服务端也要收敛
+
+客户端会正规化，但 **API 是公开的**：有人直接 `curl` 传英文，数据里就会多一份。
+
+- `server/canonical.mjs`：读 `server/canonical-map.json`（英文 → 中文）
+- `/api/register` 与 `/api/patch` 的 participant 写入前都过一遍
+- 改完译法必须重新生成映射：`npm run gen:canonical`
+- 映射只收「值词表」（行业/需求/标签/阶段/分类），界面文案不进映射，
+  否则自由文本里的 "overview" 会被改写成「概览」
+
+枚举值不合法时返回 **400**（`22P02` → 400），不再 500。
+
 ## 8. 测试
 
 - 单测覆盖领域逻辑与 store 用例（49 个），不需要 DOM。
